@@ -8,6 +8,8 @@ build/
 .env.*
 !.env.example
 .DS_Store
+data/benchmarks/*
+!data/benchmarks/.gitkeep
 runs/*
 !runs/.gitkeep
 .idea/*

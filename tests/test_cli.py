@@ -14,7 +14,7 @@ from unittest.mock import Mock, patch
 import pymupdf
 from openai import APIConnectionError
 
-from voting_nli.cases import load_cases
+from voting_nli.cases import load_cases, read_booklet
 from voting_nli.cli import main
 
 
@@ -144,6 +144,7 @@ class CLITest(unittest.TestCase):
             stdout = io.StringIO()
             with (
                 patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.cases.read_booklet", wraps=read_booklet) as extract_pdf,
                 redirect_stdout(stdout),
                 redirect_stderr(io.StringIO()) as messages,
             ):
@@ -155,6 +156,7 @@ class CLITest(unittest.TestCase):
 
             self.assertEqual(stdout.getvalue(), "")
             self.assertIn(f"Wrote 4 predictions to {output_path}.", messages.getvalue())
+            extract_pdf.assert_called_once_with(pdf)
             predictions = [json.loads(line) for line in output_path.read_text().splitlines()]
             self.assertEqual([row["id"] for row in predictions], [case["id"] for case in cases])
             self.assertEqual([row["label"] for row in predictions], [1, 0, 2, 0])
@@ -369,6 +371,53 @@ class CLITest(unittest.TestCase):
                 self.assertNotIn("Traceback", errors.getvalue())
                 self.assertNotIn("Wrote", errors.getvalue())
 
+    def test_batch_retries_invalid_labels_and_can_skip_failed_cases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            inputs = Path(directory) / "cases.jsonl"
+            outputs = Path(directory) / "predictions.jsonl"
+            cases = [
+                {"id": case_id, "claim": {"text": case_id}, "reference": {"text": "Reference."}}
+                for case_id in ("recovered", "invalid", "following")
+            ]
+            inputs.write_text("".join(json.dumps(case) + "\n" for case in cases), encoding="utf-8")
+            outputs.write_text("previous output\n", encoding="utf-8")
+            args = ["batch", "-i", str(inputs), "-o", str(outputs)]
+            metrics = {"input_tokens": 100, "output_tokens": 8, "inference_time_ms": 10}
+            retry_metrics = {"input_tokens": 120, "output_tokens": 1, "inference_time_ms": 11}
+            responses = [
+                ("2\n\nReasoning: the values conflict.", metrics), (" 2\n", retry_metrics),
+                ("Label: 1", metrics), ("3", retry_metrics), ("0", metrics),
+            ]
+
+            with (
+                patch("voting_nli.cli.Model") as model,
+                redirect_stderr(io.StringIO()) as errors,
+                self.assertRaises(SystemExit) as raised,
+            ):
+                model.return_value.get_response.side_effect = responses
+                main(args)
+            self.assertEqual(raised.exception.code, 1)
+            self.assertIn("Invalid NLI response after two attempts", errors.getvalue())
+            self.assertEqual(outputs.read_text(), "previous output\n")
+            self.assertEqual(model.return_value.get_response.call_count, 4)
+
+            with patch("voting_nli.cli.Model") as model, redirect_stderr(io.StringIO()) as progress:
+                model.return_value.get_response.side_effect = responses
+                main([*args, "--skip-invalid-labels"])
+
+            recovered, following = [json.loads(line) for line in outputs.read_text().splitlines()]
+            self.assertEqual((recovered["id"], recovered["label"]), ("recovered", 2))
+            self.assertEqual(recovered["metrics"], {"input_tokens": 220, "output_tokens": 9, "inference_time_ms": 21})
+            self.assertEqual((following["id"], following["label"]), ("following", 0))
+            self.assertEqual(following["metrics"], metrics)
+            self.assertIn("Skipping case 'invalid' after two invalid labels.", progress.getvalue())
+            self.assertIn("Wrote 2 predictions", progress.getvalue())
+            calls = model.return_value.get_response.call_args_list
+            self.assertEqual(len(calls), 5)
+            first, retry = (call.args[0] for call in calls[:2])
+            self.assertIn("output the label digit alone", retry)
+            self.assertEqual(first.split("Input:", 1)[1], retry.split("Input:", 1)[1])
+
     def test_check_failure_prints_error_without_json(self):
         for failure in (ValueError("Invalid NLI response"), RuntimeError("Cannot read PDF")):
             with (
@@ -415,6 +464,25 @@ class CLITest(unittest.TestCase):
             self.assertEqual(outputs.read_text(), "previous output\n")
             self.assertEqual(set(root.iterdir()), {inputs, outputs, pdf})
             self.assertEqual(stdout.getvalue(), "")
+
+            with (
+                patch("voting_nli.cli.Model") as model,
+                redirect_stderr(io.StringIO()) as progress,
+            ):
+                model.return_value.get_response.side_effect = [
+                    ("0", metrics), ("2", metrics), ("[]", metrics), ("[]", metrics),
+                ]
+                main([
+                    "batch", "--input", str(inputs), "--output", str(outputs),
+                    "--allow-missing-evidence",
+                ])
+
+            reference, booklet = [json.loads(line) for line in outputs.read_text().splitlines()]
+            self.assertEqual(reference["label"], 0)
+            self.assertEqual(booklet["label"], 2)
+            self.assertEqual(booklet["evidence"], [])
+            self.assertEqual(booklet["metrics"], {key: value * 3 for key, value in metrics.items()})
+            self.assertIn("No valid evidence after two attempts", progress.getvalue())
 
     def test_missing_configuration_prints_actionable_error_without_values(self):
         with (

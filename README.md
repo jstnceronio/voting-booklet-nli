@@ -36,8 +36,9 @@ model client is created, so importing the package does not require credentials.
 
 Batch progress and completion messages go to stderr, keeping stdout available
 for machine-readable output. Output directories are created automatically.
-Existing predictions are replaced only after the whole batch succeeds; failures
-and Ctrl+C preserve them. Input errors include the JSONL filename and line number.
+Existing predictions are replaced when the batch completes. A batch that stops
+with an error or Ctrl+C preserves them. Input errors include the JSONL filename
+and line number.
 
 Exit codes are `0` for success or help, `1` for input, configuration, model or
 file errors, `2` for invalid command arguments, and `130` for Ctrl+C during a command.
@@ -99,7 +100,9 @@ unavailable token counts remain `null`. The additional calls increase cost and
 latency. Source membership guarantees quotation provenance, but relevance and
 coverage still require evaluation. Textless PDFs need OCR before use.
 
-Model calls use a 180-second timeout with automatic API retries disabled.
+An invalid label response gets one format retry, and successful predictions
+include the usage from both calls. Model calls use a 180-second timeout with
+automatic API retries disabled.
 Progress messages go to standard error; final JSON remains on standard output.
 
 The direct PDF command is also available:
@@ -107,6 +110,62 @@ The direct PDF command is also available:
 ```sh
 uv run --no-editable voting-nli check --pdf data/booklets/2026_06_14_de.pdf --claim "Die Volksabstimmung findet am 14. Juni 2026 statt."
 ```
+
+## HackApertus benchmark
+
+Run the benchmark from this repository using the bundled HackApertus scripts.
+The `batch` command accepts the generated JSONL directly and uses the Apertus
+credentials from Setup. The scorer dependencies are in the `benchmark` group.
+[HackApertus starter repository](https://gitlab.com/ifsoftware/hackapertus-starter)
+
+```sh
+benchmark_dir=data/benchmarks/smoke
+run_name=nli-smoke
+
+uv run --locked --no-editable python -m voting_nli.prepare_cases \
+  --task both --limit 2 --download-booklets --output-dir "$benchmark_dir"
+
+uv run --locked --no-editable voting-nli batch --allow-missing-evidence --skip-invalid-labels \
+  --input "$benchmark_dir/cases.jsonl" --output "runs/$run_name-predictions.jsonl"
+
+uv run --locked --no-editable --group benchmark python -m voting_nli.evaluate \
+  --predictions "runs/$run_name-predictions.jsonl" \
+  --expected "$benchmark_dir/expected-labels.jsonl" \
+  --cases "$benchmark_dir/cases.jsonl" --json "runs/$run_name-score.json"
+```
+
+For the full public v1.1 benchmark, set `benchmark_dir=data/benchmarks/v1.1` and
+`run_name=nli-v1.1`, then omit `--limit 2` from preparation. Keep the generated
+cases and gold labels from the same preparation run. Give the prediction
+command only the case file.
+
+After preparing v1.1, generate the balanced sample with the first case in each
+task, language pair and gold label combination.
+
+```sh
+uv run --locked --no-editable python scripts/sample_benchmark.py \
+  --source-dir data/benchmarks/v1.1 --output-dir data/benchmarks/balanced
+```
+
+Run the prediction and scoring commands above with
+`benchmark_dir=data/benchmarks/balanced` and `run_name=nli-balanced`.
+
+The score report gives macro-F1 for each task, evidence Hit@5 for Task A, scores
+for each source-to-claim language pair, and mean tokens and model latency per
+case. For separate usage figures, prepare and run each task with `--task A` or
+`--task B` in its own directory. Record the model, starter revision and dataset
+revision with the results. HackApertus final scoring uses a private held-out set.
+
+`--allow-missing-evidence` keeps the predicted label and model usage when both
+evidence selections are invalid or empty. The scorer can assess label accuracy
+and count the missed evidence independently.
+
+`--skip-invalid-labels` logs the case ID if both label responses are invalid and
+continues with the remaining cases. Keep all cases in the gold file so the
+scorer counts skipped predictions as errors.
+
+The initial 54-case live results include token usage and representative errors.
+[Benchmark report](report/nli-benchmark.md)
 
 ## Structure
 
@@ -133,8 +192,8 @@ The batch flow is `main → load_cases → classify_batch → Classifier.classif
 - `config.py` defines environment settings, loaded by `Model` when needed.
 
 All input cases and PDFs are loaded before opening the output file, so invalid
-inputs cannot truncate existing predictions. Booklet paths are also checked to
-prevent overwriting a source PDF.
+inputs cannot truncate existing predictions. Each distinct PDF is read once per
+batch. Booklet paths are checked to prevent overwriting a source PDF.
 
 ## Development
 
