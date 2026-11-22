@@ -62,6 +62,14 @@ Run the included German 2026 booklet example with:
 uv run --no-editable voting-nli batch --input data/examples/booklet_cases.jsonl --output runs/booklet-predictions.jsonl
 ```
 
+The mixed example checks a booklet claim and a reference claim in the same run.
+
+```sh
+uv run --no-editable voting-nli batch --input data/examples/cases.jsonl --output runs/mixed-predictions.jsonl
+```
+
+`data/examples/predictions.jsonl` shows the mixed output with placeholder metrics.
+
 An input JSONL file can mix reference and booklet cases. Each case must contain
 exactly one of `reference` or `booklet`, an `id` and a `claim.text`. The optional
 `vote` name is passed to the classifier as proposal context. Booklet paths resolve
@@ -104,7 +112,7 @@ uv run --no-editable voting-nli check --pdf data/booklets/2026_06_14_de.pdf --cl
 
 - `src/voting_nli/`: application code, starting with the CLI.
 - `tests/`: automated checks using Python's standard-library unittest.
-- `data/booklets/`: original voting booklet PDFs (ignored by Git).
+- `data/booklets/`: voting booklet PDFs, including the checked-in German example.
 - `data/benchmarks/`: official evaluation inputs (ignored by Git).
 - `runs/`: generated predictions, evidence logs, scripts and audio (ignored by Git).
 - `report/`: report, architecture diagram and evaluation summaries.

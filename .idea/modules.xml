@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/voting-nli.iml" filepath="$PROJECT_DIR$/.idea/voting-nli.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/voting-nli@1.iml" filepath="$PROJECT_DIR$/.idea/voting-nli@1.iml" />
     </modules>
   </component>
 </project>

@@ -1,2 +1,2 @@
-{"id": "v1.0-row-1158-A", "label": 2, "label_name": "contradiction", "evidence": [], "metrics": {"input_tokens": 0, "output_tokens": 0, "inference_time_ms": 0}}
-{"id": "v1.0-row-414-B", "label": 1, "label_name": "neutral", "evidence": [], "metrics": {"input_tokens": 0, "output_tokens": 0, "inference_time_ms": 0}}
+{"id": "booklet-2026-06-14-date", "label": 0, "label_name": "entailment", "evidence": [{"page": 1, "text": "Volksabstimmung\n       14. Juni 2026\n\n\n\nErste Vorlage            Volksinitiative\n          «Keine 10-Millionen-Schweiz!\n            (Nachhaltigkeitsinitiative)»\n\n\n\n\nZweite Vorlage         Änderung des\n           Zivildienstgesetzes"}], "metrics": {"input_tokens": 0, "output_tokens": 0, "inference_time_ms": 0}}
+{"id": "v1.0-row-414-B", "label": 0, "label_name": "entailment", "evidence": [], "metrics": {"input_tokens": 0, "output_tokens": 0, "inference_time_ms": 0}}

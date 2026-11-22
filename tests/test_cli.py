@@ -14,10 +14,23 @@ from unittest.mock import Mock, patch
 import pymupdf
 from openai import APIConnectionError
 
+from voting_nli.cases import load_cases
 from voting_nli.cli import main
 
 
 class CLITest(unittest.TestCase):
+    def test_checked_in_examples_load(self):
+        root = Path(__file__).resolve().parents[1]
+        for filename, expected_booklet_cases in (
+            ("data/examples/reference_cases.jsonl", [False]),
+            ("data/examples/booklet_cases.jsonl", [True]),
+            ("data/examples/cases.jsonl", [True, False]),
+            ("examples/cases.jsonl", [True, False]),
+        ):
+            with self.subTest(filename=filename):
+                cases = load_cases(root / filename, root / "runs/predictions.jsonl")
+                self.assertEqual([case.passages is not None for case in cases], expected_booklet_cases)
+
     def test_pdf_check_without_batch_arguments(self):
         with tempfile.TemporaryDirectory() as directory:
             pdf = Path(directory) / "booklet.pdf"
