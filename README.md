@@ -9,23 +9,32 @@ Requires Python 3.11+ and uv. `.python-version` selects Python 3.11 to match
 the course tooling. Run from this directory:
 
 ```sh
-uv sync --locked --no-editable
-uv run --no-editable voting-nli
-uv run --no-editable voting-nli --version
+make setup
+make test
+make help
 ```
 
-Running without arguments shows help. Use `batch --help` or `check --help` for
-command options. Help and version work without API credentials.
-These examples use a non-editable install because editable imports can fail in
-restricted environments. See Development below for running source edits directly.
+`make setup` installs locked dependencies and refreshes the CLI from local source.
+It preserves extra installed tools, such as benchmark evaluation dependencies.
+`make test` uses the current source and mocked services; no API credentials or
+network calls are needed. `make help` shows the current source's CLI help.
+Without Make, the equivalent setup command is
+`uv sync --locked --no-editable --inexact --reinstall-package voting-nli`.
 
 The CLI supports reference NLI and full-document PDF NLI with source-grounded
-evidence using Apertus. Dialogue generation and audio are not implemented yet.
+evidence using Apertus, plus a first one-minute German dialogue/audio milestone.
+The complete 8–12-minute podcast is not implemented yet.
 
 For classification, copy `.env.example` to `.env` and configure `API_KEY`,
 `BASE_URL` and `MODEL`, or set those environment variables. For Apertus, use
 `swiss-ai/Apertus-v1.5-70B-thinking` as the model. Configuration is loaded when a
 model client is created, so importing the package does not require credentials.
+Speech uses a separate `LLMHUB_API_KEY`; all settings can share the same `.env`.
+Do not overwrite an existing `.env` when copying the example.
+
+Run the installed CLI with `uv run --no-sync voting-nli`. Running without arguments
+shows help; every command also has `--help` with examples and recovery instructions.
+Help and version work without API credentials.
 
 ## Commands
 
@@ -33,6 +42,8 @@ model client is created, so importing the package does not require credentials.
 | --- | --- | --- |
 | `voting-nli batch -i cases.jsonl -o predictions.jsonl` | Reference or booklet cases in JSONL | Predictions in a JSONL file |
 | `voting-nli check --pdf booklet.pdf --claim "Claim text"` | One PDF and one claim | A JSON prediction on stdout |
+| `voting-nli dialogue --pdf booklet.pdf --vote "Proposal name" --output-dir runs/excerpt` | PDF and selected proposal | Draft, verification log and verified one-minute German transcript |
+| `voting-nli audio --input runs/excerpt/verification.json --output runs/excerpt/excerpt.wav` | Verified dialogue log | WAV audio via LLMHub |
 
 Batch progress and completion messages go to stderr, keeping stdout available
 for machine-readable output. Output directories are created automatically.
@@ -41,6 +52,95 @@ and Ctrl+C preserve them. Input errors include the JSONL filename and line numbe
 
 Exit codes are `0` for success or help, `1` for input, configuration, model or
 file errors, `2` for invalid command arguments, and `130` for Ctrl+C during a command.
+
+## One-minute dialogue and audio
+
+Generate an introductory excerpt for the civil-service proposal in the included
+German booklet. Run from this directory after `make setup`:
+
+```sh
+uv run --no-sync voting-nli dialogue \
+  --pdf data/booklets/2026_06_14_de.pdf \
+  --vote "Änderung des Zivildienstgesetzes" \
+  --output-dir runs/civil-service-excerpt
+
+uv run --no-sync voting-nli audio \
+  --input runs/civil-service-excerpt/verification.json \
+  --output runs/civil-service-excerpt/excerpt.wav
+```
+
+`dialogue` uses the configured Apertus model to generate 4–8 alternating turns,
+extract atomic factual claims from every turn, and retrieve relevant original
+booklet passage IDs for each claim. Python validates the IDs and resolves their
+original text/pages. The existing NLI/evidence code checks each claim against
+those passages. Neutral or contradicted assertions trigger revision,
+followed by fresh extraction and verification of the entire excerpt. Two revision
+rounds are allowed. Claim checks use up to four workers and completed results are
+saved independently. A verification or API failure prevents finalization.
+
+Each run requires a new output directory, preserving previous runs. Artifacts:
+
+- `draft.json`: the original speaker turns.
+- `verification.json`: source PDF path/hash, model responses and metrics, each draft/revision, extracted
+  claims and their source-turn quotations, NLI labels, page evidence and metrics.
+- `final-script.md`: written only after every extracted final claim is entailed
+  and has source evidence.
+- `excerpt.wav`: generated separately from the final turns in the verified log.
+
+Use the log's status to choose the next step:
+
+| Status | Meaning | Next step |
+| --- | --- | --- |
+| `verified` | Every extracted final claim passed NLI with evidence. | Render with `audio`. |
+| `failed` | An API, format or file operation failed. | Inspect the error and repeat the dialogue command with `--resume` if a round was saved. |
+| `needs_review` | Unsupported claims remain after two revisions. | Edit a copy of `draft.json`, then use `--draft edited-draft.json` with a new `--output-dir`. |
+
+Resume requires the same PDF hash/path, proposal, model and verification method.
+Completed checks are reused. A failure before any verification round was saved
+requires a new output directory. Existing runs are never overwritten without
+`--resume`, and `needs_review` runs cannot resume. Edited drafts pass through the
+same extraction, retrieval and verification steps; `--draft` and `--resume` are
+mutually exclusive.
+
+`verified` describes model-extracted claims checked against retrieved source
+passages. Missing retrieval is conservatively recorded as neutral and prevents
+approval; it does not prove the entire booklet omits the information. Extraction
+can miss facts and NLI can be wrong. Review the transcript and evidence before
+presenting it as fact-checked.
+
+Invalid model JSON or validation errors get one format-repair attempt at each
+generation, extraction, retrieval or revision step. Both responses and their
+usage are retained in the log.
+
+Audio uses LLMHub's OpenAI-compatible `/v1/audio/speech` endpoint with `qwen-tts`.
+Add these settings to `.env` or your environment, using a key from
+[LLMHub API keys](https://llmhub.infs.ai/api-keys):
+
+```dotenv
+LLMHUB_API_KEY=your-llmhub-key
+LLMHUB_BASE_URL=https://api.llmhub.infs.ai/v1
+```
+
+These credentials are separate from the Apertus NLI settings. The URL is optional
+and defaults to the value above. Both clients can read the same `.env` file.
+No macOS speech tools or new dependencies are required, so audio also works on Linux.
+
+The host uses **Ono_anna** and the explainer uses **Ryan**. LLMHub's available voices
+are `default`, `Ono_anna`, `Ryan`, `Vivian` and `Eric`.
+Speech is generated per turn as mono 16-bit PCM WAV at
+24,000 Hz, with a quarter-second pause between turns. The JSON result on stdout
+reports measured duration, model and voices. The one-minute target is approximate;
+listen to the excerpt to assess pronunciation and pacing.
+
+Completed speech segments are cached in `.speech-cache/` beside the WAV, keyed by
+endpoint, model, voice, output format, sample rate and text. Local macOS recordings
+are not reused. A new output filename can reuse the LLMHub segments
+without repeating synthesis. Existing WAV outputs are never overwritten. The audio
+command does not rerun dialogue generation or NLI. Speech requests have a 180-second
+timeout and no automatic retries. If a request fails, rerun the same audio command;
+completed turns remain cached and the final WAV is written only after every turn
+succeeds. `runs/` is ignored by Git; preserve the selected
+transcript, log and audio separately when preparing the assignment submission.
 
 **Syntax change:** batch processing now requires the `batch` command. Update
 existing scripts from `voting-nli --input ... --output ...` to
@@ -103,6 +203,8 @@ uv run --no-editable voting-nli check --pdf data/booklets/2026_06_14_de.pdf --cl
 ## Structure
 
 - `src/voting_nli/`: application code, starting with the CLI.
+- `src/voting_nli/dialogue/`: dialogue workflow, prompts and speech rendering.
+- `src/voting_nli/nli/`: reference/booklet inference and its CLI commands.
 - `tests/`: automated checks using Python's standard-library unittest.
 - `data/booklets/`: original voting booklet PDFs (ignored by Git).
 - `data/benchmarks/`: official evaluation inputs (ignored by Git).
@@ -111,18 +213,34 @@ uv run --no-editable voting-nli check --pdf data/booklets/2026_06_14_de.pdf --cl
 
 ## Reading the code
 
-The batch flow is `main → load_cases → classify_batch → Classifier.classify_with_evidence`.
+The command flow is `main → args.handler(args)`. Each feature registers its own
+arguments and handler through `add_commands(commands)`.
 
-- `cli.py` handles command arguments, command dispatch and prediction output.
-  `build_parser()` defines the interface; `main(argv)` also accepts argument lists
-  directly for tests and embedded use.
+- `cli.py` builds the shared parser, calls the two feature registration functions,
+  dispatches the selected handler and reports shared errors. `main(argv)` also
+  accepts argument lists directly for tests and embedded use.
+- `nli/cli.py` owns the `batch` and `check` arguments, handlers and JSON prediction
+  output. Its batch flow is `load_cases → classify_batch → Classifier.classify_with_evidence`.
+- `dialogue/cli.py` owns the `dialogue` and `audio` arguments, handlers and JSON
+  results. A command selects its handler with argparse's `set_defaults(handler=...)`.
 - `cases.py` validates JSONL input and loads reference text or page-marked PDF
   text into `Case` records, retaining booklet passages for evidence selection.
   `read_booklet` returns a `Booklet` with `reference` and `passages` fields.
-- `nli.py` classifies claims, selects and validates evidence IDs, and resolves
+- `nli/classifier.py` classifies claims, selects and validates evidence IDs, and resolves
   quotations from stored passages. `Classifier.classify` remains label-only.
 - `model.py` calls Apertus and records token usage and timing.
 - `config.py` defines environment settings, loaded by `Model` when needed.
+- `dialogue/workflow.py` owns the workflow: validate input or checkpoint, extract claims,
+  retrieve passages, check pending claims, then finalize or revise. `_verify_round`
+  owns concurrency and checkpoint writes; `_load_failed_run` validates resume data.
+- `dialogue/prompts.py` contains the draft, extraction, retrieval and revision
+  prompts. Edit wording here without changing workflow or checkpoint logic.
+- `dialogue/transcript.py` owns turn validation and the verification gate used before
+  speech generation. It checks claim labels, original turn text, evidence and coverage.
+- `dialogue/audio.py` loads verified turns, obtains cached or generated PCM frames,
+  then joins them with pauses into a WAV. `_speech_frames` owns caching and API calls;
+  `_read_pcm_frames` owns audio-format checks. `MODEL`, `VOICES` and `SAMPLE_RATE`
+  define the speech settings.
 
 All input cases and PDFs are loaded before opening the output file, so invalid
 inputs cannot truncate existing predictions. Booklet paths are also checked to
@@ -130,34 +248,33 @@ prevent overwriting a source PDF.
 
 ## Development
 
-The console command and `python -m voting_nli` run the same CLI. To pick up source
-changes immediately without reinstalling, run from the project directory with
-`PYTHONPATH=src`:
+Start with `make test` and `make help`; both always run the files in `src/`.
+To run another command directly from source without reinstalling:
 
 ```sh
-PYTHONPATH=src uv run --no-editable python -m voting_nli --help
+PYTHONPATH=src uv run --no-sync python -m voting_nli dialogue --help
 ```
 
-Run the tests with placeholder configuration; model calls are mocked, so no API
-access or real credentials are needed:
+The test target uses standard-library unittest with placeholder credentials and
+mocked model calls. Its underlying command is:
 
 ```sh
 API_KEY=test BASE_URL=https://example.invalid MODEL=test PYTHONPATH=src \
-  uv run --no-editable python -m unittest discover -s tests -v
+  uv run --no-sync python -m unittest discover -s tests -v
 ```
 
-To refresh the installed console command after source changes, run
-`uv sync --no-editable --reinstall-package voting-nli`. In environments supporting
-editable imports, `uv sync` followed by `uv run voting-nli ...` also picks up edits
-automatically.
+After editing source, `make setup` refreshes the installed `voting-nli` command.
+The non-editable install also works in restricted environments where editable
+imports fail. Existing commands, verification JSON files and speech-cache keys
+retain their formats.
 
 ## Implementation order
 
 1. Reference NLI with Apertus v1.5 and the official challenge I/O adapter.
 2. Page-aware PDF extraction, evidence retrieval and booklet NLI.
-3. Dialogue generation, factual claim extraction, verification and revision.
-4. Two-speaker audio from the final verified script.
+3. Expand the one-minute dialogue/verification milestone into a complete podcast.
+4. Evaluate speech pronunciation, pacing and dialogue quality.
 5. Evaluation results, report and live demonstration.
 
-Both official NLI tasks and dialogue verification will share the same NLI code.
+Both official NLI tasks and dialogue verification share the same NLI code.
 Add modules as each step is implemented.
