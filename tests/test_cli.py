@@ -9,9 +9,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import pymupdf
+from httpx2 import Request
 from openai import APIConnectionError
 
 from voting_nli.cli import main
@@ -355,7 +356,7 @@ class CLITest(unittest.TestCase):
     def test_failed_or_interrupted_batch_preserves_output_and_cleans_up(self):
         failures = [
             ValueError("Invalid NLI response: 'unknown'"),
-            APIConnectionError(request=Mock()),
+            APIConnectionError(request=Request("POST", "https://example.invalid/v1/chat/completions")),
             OSError("Cannot write predictions"),
             KeyboardInterrupt(),
         ]
