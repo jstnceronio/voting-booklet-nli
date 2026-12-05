@@ -13,11 +13,12 @@ from voting_nli.nli.cli import add_commands as add_nli_commands
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="voting-nli",
-        description="Check claims and create verified voting-booklet dialogue excerpts.",
+        description="Check claims and generate voting-booklet podcasts with a factual review.",
         epilog=(
             "Examples:\n"
             "  voting-nli batch --input cases.jsonl --output runs/predictions.jsonl\n"
             '  voting-nli check --pdf booklet.pdf --claim "The vote is in June."\n'
+            '  voting-nli podcast --pdf booklet.pdf --vote "Proposal" --output-dir runs/podcast\n'
             '  voting-nli dialogue --pdf booklet.pdf --vote "Proposal" --output-dir runs/excerpt\n'
             "  voting-nli audio --input runs/excerpt/verification.json --output runs/excerpt/excerpt.wav\n\n"
             "Run voting-nli COMMAND --help for command options.\n"

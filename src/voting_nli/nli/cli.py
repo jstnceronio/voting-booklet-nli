@@ -78,11 +78,11 @@ def classify_batch(cases: list[Case], output_path: Path) -> None:
         temporary_path.replace(output_path)
 
 
-def check_booklet(pdf_path: Path, claim: str) -> dict:
+def check_booklet(pdf_path: Path, claim: str, *, vote: str | None = None) -> dict:
     booklet = read_booklet(pdf_path)
     classifier = Classifier(Model())
     label, evidence, metrics = classifier.classify_with_evidence(
-        booklet.reference, claim, passages=booklet.passages,
+        booklet.reference, claim, vote=vote, passages=booklet.passages,
     )
     return {
         "label": label,

@@ -22,8 +22,8 @@ Without Make, the equivalent setup command is
 `uv sync --locked --no-editable --inexact --reinstall-package voting-nli`.
 
 The CLI supports reference NLI and full-document PDF NLI with source-grounded
-evidence using Apertus, plus a first one-minute German dialogue/audio milestone.
-The complete 8–12-minute podcast is not implemented yet.
+evidence using Apertus, plus German dialogue and audio generation. Use the default
+one-minute excerpt for quick checks or `podcast` for the complete on-demand pipeline.
 
 For classification, copy `.env.example` to `.env` and configure `API_KEY`,
 `BASE_URL` and `MODEL`, or set those environment variables. For Apertus, use
@@ -38,11 +38,19 @@ Help and version work without API credentials.
 
 ## Commands
 
+For a local browser alternative, run `npm --prefix prototype install` once, then
+`make ui` and open <http://127.0.0.1:8765>. The UI checks claims with original
+page evidence and generates a German podcast of at least eight minutes, with
+audio playback/download, a transcript, factual review and checkpoint resume.
+It uses the same root `.env` as the CLI. See [prototype/README.md](prototype/README.md)
+for details and the local-only hosting limits.
+
 | Command | Input | Output |
 | --- | --- | --- |
 | `voting-nli batch -i cases.jsonl -o predictions.jsonl` | Reference or booklet cases in JSONL | Predictions in a JSONL file |
 | `voting-nli check --pdf booklet.pdf --claim "Claim text"` | One PDF and one claim | A JSON prediction on stdout |
-| `voting-nli dialogue --pdf booklet.pdf --vote "Proposal name" --output-dir runs/excerpt` | PDF and selected proposal | Draft, verification log and verified one-minute German transcript |
+| `voting-nli podcast --pdf booklet.pdf --vote "Proposal name" --output-dir runs/podcast` | PDF and selected proposal | Automatically generated, verified script and 8–12-minute WAV |
+| `voting-nli dialogue --pdf booklet.pdf --vote "Proposal name" --output-dir runs/excerpt` | PDF and selected proposal; optional `--full` | Draft, verification log and verified German transcript |
 | `voting-nli audio --input runs/excerpt/verification.json --output runs/excerpt/excerpt.wav` | Verified dialogue log | WAV audio via LLMHub |
 
 Batch progress and completion messages go to stderr, keeping stdout available
@@ -70,10 +78,20 @@ uv run --no-sync voting-nli audio \
 ```
 
 `dialogue` uses the configured Apertus model to generate 4–8 alternating turns,
-extract atomic factual claims from every turn, and retrieve relevant original
+extract factual claims as verbatim spans from every turn, and retrieve relevant original
 booklet passage IDs for each claim. Python validates the IDs and resolves their
-original text/pages. The existing NLI/evidence code checks each claim against
-those passages. Neutral or contradicted assertions trigger revision,
+original text/pages. Checks include up to two neighboring pages in either direction
+to retain explanations split across pages; `verification_passage_ids` records the
+exact context. The existing NLI/evidence code checks each claim against those
+passages. Original dialogue context resolves references and attribution; it is never
+supporting evidence. If extraction paraphrases a claim, Python checks that entire
+original turn instead, so extraction cannot silently correct a spoken mistake or
+change its meaning. Every assertion in that turn must be supported. A model-added
+full stop at a source clause boundary is removed while copying the original span; words, numbers and units
+are never rewritten. An entailed dialogue claim is checked
+again against just its selected citations; disagreement is conservatively treated as
+unsupported. These extra checks apply to dialogue, leaving Tasks A/B unchanged.
+Neutral or contradicted assertions trigger revision,
 followed by fresh extraction and verification of the entire excerpt. Two revision
 rounds are allowed. Claim checks use up to four workers and completed results are
 saved independently. A verification or API failure prevents finalization.
@@ -96,8 +114,8 @@ Use the log's status to choose the next step:
 | `needs_review` | Unsupported claims remain after two revisions. | Edit a copy of `draft.json`, then use `--draft edited-draft.json` with a new `--output-dir`. |
 
 Resume requires the same PDF hash/path, proposal, model and verification method.
-Completed checks are reused. A failure before any verification round was saved
-requires a new output directory. Existing runs are never overwritten without
+Completed checks are reused. If generation failed before a round was saved,
+resume retries that draft. Existing runs are never overwritten without
 `--resume`, and `needs_review` runs cannot resume. Edited drafts pass through the
 same extraction, retrieval and verification steps; `--draft` and `--resume` are
 mutually exclusive.
@@ -141,6 +159,68 @@ timeout and no automatic retries. If a request fails, rerun the same audio comma
 completed turns remain cached and the final WAV is written only after every turn
 succeeds. `runs/` is ignored by Git; preserve the selected
 transcript, log and audio separately when preparing the assignment submission.
+
+## On-demand podcast
+
+The normal flow is booklet and proposal → complete dialogue → speech → measured
+minimum duration → advisory factual review. The recording is generated before any
+claim extraction or NLI calls. Rejected claims and checking failures never prevent
+publication, and the review never rewrites the recorded text.
+
+```sh
+PYTHONPATH=src uv run --no-sync python -m voting_nli podcast \
+  --pdf data/booklets/2026_06_14_de.pdf \
+  --vote "Änderung des Zivildienstgesetzes" \
+  --output-dir runs/generated-podcast
+```
+
+Both model settings and `LLMHUB_API_KEY` are checked before generation. The ten
+sections cover introduction, background, current law, proposed changes, practical
+implications, arguments for and against, official recommendations, caveats and a
+recap. Earlier dialogue is supplied as context. Word targets guide generation;
+a section outside the previous 90–200-word limit is still usable. Speaker order,
+turn IDs, non-empty plain speech and valid audio remain required.
+
+The recording must contain at least 480 seconds, measured from exact PCM sample
+counts. If it is short, the pipeline adds substantive follow-up dialogue and
+renders the extended script using the existing speech cache. Earlier turns are
+preserved and their speech is reused. A slightly longer recording is accepted;
+the pipeline never pads or changes playback speed to meet the minimum.
+
+The output directory contains:
+
+- `podcast.wav`: complete recording, available before review starts.
+- `draft.json`: the exact recorded turns, source identity and section mapping.
+- `final-script.md`: the original transcript with section headings.
+- `review.html`: transcript highlights and source quotations, linked to the recording.
+- `review.json`: extracted claims, NLI labels, evidence, metrics and incomplete checks.
+- `pipeline.json`: stage, generation calls, measured durations and final artifact paths.
+- `.speech-cache/`: validated speech segments reused after interruptions or extensions.
+- `speech-*.wav`: intermediate short recordings retained if more dialogue was needed.
+
+Highlights distinguish **contradicted** (source conflicts), **unsupported**
+(sufficient support was not found), and **unchecked** (the check did not finish).
+Missing evidence is not proof that a statement is false. These automated findings
+are advisory and may be wrong. Post-recording extraction and checking use the
+existing verbatim-span validation, full-booklet NLI and source evidence checks.
+There are no automatic factual revisions in the `podcast` flow.
+
+Repeat the same command with `--resume` after a generation/speech failure or an
+incomplete review. Completed sections, speech and successful checks are reused.
+Review retries leave the recording and its transcript unchanged. A completed
+recording has pipeline status `complete` even if `review_status` is `partial` or
+`failed`; incomplete checks remain visible in the report. A fully completed resume
+makes no new paid calls. PDF, proposal, model and speech settings must match, and
+changing a transcript after speech generation requires a new output directory.
+Older verification-first runs require a new output directory for this pipeline.
+An operating-system file lock prevents two processes from writing the same run.
+External service outages can still interrupt generation or speech; completed work
+is checkpointed for resumption.
+
+The separate `dialogue`, `dialogue --full` and `audio` commands retain their strict
+verification workflow. They require supported claims before rendering verified
+excerpts or podcasts. Their verification logs remain distinct from an advisory
+`review.json`; a draft is never relabelled as verified to bypass those checks.
 
 **Syntax change:** batch processing now requires the `batch` command. Update
 existing scripts from `voting-nli --input ... --output ...` to
@@ -191,7 +271,19 @@ unavailable token counts remain `null`. The additional calls increase cost and
 latency. Source membership guarantees quotation provenance, but relevance and
 coverage still require evaluation. Textless PDFs need OCR before use.
 
-Model calls use a 180-second timeout with automatic API retries disabled.
+Model calls use a 180-second timeout per attempt and up to two automatic retries
+(three attempts total), using the SDK's backoff for transient transport and server
+failures. A retry repeats only the failed API request: an evidence-selection timeout
+does not repeat successful classification, and completed claim checks stay cached.
+Permanent request/authentication errors and invalid model output are not transport
+retries. The existing one-attempt format repair remains separate.
+
+If the retry budget is exhausted, the error names the stage and underlying timeout
+type, such as `evidence selection` and `ReadTimeout`; the run is checkpointed and
+audio remains blocked. A later `--resume` reuses completed work. The reported
+inference time includes retries and backoff; token counts cover successful responses
+only, so timed-out attempts may incur additional unreported usage. Speech requests
+retain their separate timeout/cache behavior described above.
 Progress messages go to standard error; final JSON remains on standard output.
 
 The direct PDF command is also available:
@@ -235,8 +327,14 @@ arguments and handler through `add_commands(commands)`.
   owns concurrency and checkpoint writes; `_load_failed_run` validates resume data.
 - `dialogue/prompts.py` contains the draft, extraction, retrieval and revision
   prompts. Edit wording here without changing workflow or checkpoint logic.
-- `dialogue/transcript.py` owns turn validation and the verification gate used before
-  speech generation. It checks claim labels, original turn text, evidence and coverage.
+- `dialogue/podcast.py` defines the full podcast's section plan, reuses the excerpt
+  workflow per section and combines verified results with unique turn/claim IDs.
+- `dialogue/pipeline.py` generates the full draft, renders and measures speech, extends
+  short recordings, then starts advisory review. It checkpoints completed work.
+- `dialogue/review.py` checks the recorded text once, preserves partial results and
+  writes an escaped HTML transcript with contradicted, unsupported and unchecked highlights.
+- `dialogue/transcript.py` separates speech-structure validation from the verification
+  gate used by the strict audio command. It checks claim labels, original turn text, evidence and coverage.
 - `dialogue/audio.py` loads verified turns, obtains cached or generated PCM frames,
   then joins them with pauses into a WAV. `_speech_frames` owns caching and API calls;
   `_read_pcm_frames` owns audio-format checks. `MODEL`, `VOICES` and `SAMPLE_RATE`
@@ -265,14 +363,15 @@ API_KEY=test BASE_URL=https://example.invalid MODEL=test PYTHONPATH=src \
 
 After editing source, `make setup` refreshes the installed `voting-nli` command.
 The non-editable install also works in restricted environments where editable
-imports fail. Existing commands, verification JSON files and speech-cache keys
-retain their formats.
+imports fail. Existing commands and speech-cache keys retain their formats. The new
+verification protocol requires fresh dialogue/podcast runs; the separate `audio`
+command can still read previously verified transcripts.
 
 ## Implementation order
 
 1. Reference NLI with Apertus v1.5 and the official challenge I/O adapter.
 2. Page-aware PDF extraction, evidence retrieval and booklet NLI.
-3. Expand the one-minute dialogue/verification milestone into a complete podcast.
+3. Excerpt and complete section-based podcast generation with claim verification.
 4. Evaluate speech pronunciation, pacing and dialogue quality.
 5. Evaluation results, report and live demonstration.
 

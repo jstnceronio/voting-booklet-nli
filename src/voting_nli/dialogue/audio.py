@@ -10,7 +10,7 @@ import wave
 from openai import APITimeoutError, OpenAI
 
 from voting_nli.config import SpeechSettings
-from voting_nli.dialogue.transcript import load_verified_turns
+from voting_nli.dialogue.transcript import load_verified_turns, validate_script
 
 
 MODEL = "qwen-tts"
@@ -19,6 +19,17 @@ SAMPLE_RATE = 24_000
 SAMPLE_WIDTH = 2  # 16-bit PCM
 PAUSE_SECONDS = 0.25
 API_TIMEOUT_SECONDS = 180
+
+
+class AudioDurationError(ValueError):
+    """The synthesized podcast does not meet the required duration."""
+
+    def __init__(self, duration_seconds: float):
+        self.duration_seconds = duration_seconds
+        super().__init__(
+            f"Podcast audio is {duration_seconds:.6f}s; required duration is 480–720s. "
+            "Final audio was not published. Speech segments remain cached."
+        )
 
 
 def _read_pcm_frames(path: Path) -> bytes:
@@ -78,9 +89,16 @@ def _speech_frames(
 
 def render_audio(verification_path: Path, output_path: Path) -> dict:
     """Join verified turns into a WAV, publishing the file only after every turn succeeds."""
+    turns = load_verified_turns(verification_path)
+    full = json.loads(verification_path.read_text(encoding="utf-8")).get("format") == "podcast"
+    return render_turns(turns, output_path, full=full)
+
+
+def render_turns(turns: list[dict], output_path: Path, *, full: bool = False) -> dict:
+    """Render validated speech; the draft podcast pipeline measures its own duration."""
     if output_path.suffix.lower() != ".wav":
         raise ValueError("Audio output must use the .wav extension.")
-    turns = load_verified_turns(verification_path)
+    turns = validate_script({"turns": turns})
     if output_path.exists():
         raise ValueError(f"Audio output already exists: {output_path}. Choose a new --output filename.")
 
@@ -95,7 +113,7 @@ def render_audio(verification_path: Path, output_path: Path) -> dict:
 
     with client, TemporaryDirectory(dir=output_path.parent, prefix=".audio.") as directory:
         temporary_dir = Path(directory)
-        assembled_wav = temporary_dir / "excerpt.wav"
+        assembled_wav = temporary_dir / "dialogue.wav"
         with wave.open(str(assembled_wav), "wb") as output:
             output.setnchannels(1)
             output.setsampwidth(SAMPLE_WIDTH)
@@ -108,12 +126,19 @@ def render_audio(verification_path: Path, output_path: Path) -> dict:
                 if index:
                     output.writeframes(silence)
                 output.writeframes(frames)
-            duration_seconds = round(output.getnframes() / SAMPLE_RATE, 2)
+            frame_count = output.getnframes()
+            duration_seconds = frame_count / SAMPLE_RATE
+        if full and not 480 * SAMPLE_RATE <= frame_count <= 720 * SAMPLE_RATE:
+            raise AudioDurationError(duration_seconds)
         assembled_wav.replace(output_path)
 
-    return {
+    result = {
         "path": str(output_path),
-        "duration_seconds": duration_seconds,
+        "duration_seconds": round(duration_seconds, 3),
         "model": MODEL,
         "voices": VOICES,
     }
+    if full:
+        result["target_duration_seconds"] = [480, 720]
+        result["meets_duration_target"] = True
+    return result

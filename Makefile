@@ -1,5 +1,9 @@
 .DEFAULT_GOAL := help
-.PHONY: setup test help
+.PHONY: setup test help ui
+
+ui:
+	cd prototype && npm run build
+	PYTHONPATH=src uv run --no-sync python -m voting_nli.web
 
 setup:
 	uv sync --locked --no-editable --inexact --reinstall-package voting-nli
