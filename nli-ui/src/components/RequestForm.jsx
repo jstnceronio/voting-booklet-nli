@@ -1,0 +1,99 @@
+import { ArrowRight, ChevronDown, Headphones, LoaderCircle, Search } from 'lucide-react';
+import { Alert, AlertDescription } from './ui/alert';
+import { Button } from './ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Separator } from './ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Textarea } from './ui/textarea';
+
+const examples = [
+  'Die Abstimmung findet am 14. Juni 2026 statt.',
+  'Die Abstimmung findet am 14. Juni 2027 statt.',
+  'Die Vorlage hat keine finanziellen Folgen.',
+];
+
+export const proposals = ['Nachhaltigkeitsinitiative', 'Änderung des Zivildienstgesetzes'];
+
+export function RequestForm({ mode, onModeChange, proposal, onProposalChange, claim, onClaimChange,
+  onSubmit, error, submitting, runningJob, onSelectJob, ready }) {
+  const checking = mode === 'check';
+  const busy = submitting || Boolean(runningJob);
+
+  return (
+    <Tabs value={mode} onValueChange={onModeChange} className="gap-6">
+      <TabsList className="h-11 w-full" aria-label="Arbeitsbereich">
+        <TabsTrigger value="check" disabled={submitting} className="gap-2"><Search />Prüfen</TabsTrigger>
+        <TabsTrigger value="podcast" disabled={submitting} className="gap-2"><Headphones />Podcast</TabsTrigger>
+      </TabsList>
+
+      <form onSubmit={onSubmit} className="space-y-5">
+        <fieldset disabled={submitting} className="min-w-0 space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="proposal">Vorlage</Label>
+            <Select value={proposal} onValueChange={onProposalChange} disabled={submitting}>
+              <SelectTrigger id="proposal" className="h-11 w-full min-w-0 text-base"><SelectValue /></SelectTrigger>
+              <SelectContent position="popper">
+                {proposals.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <TabsContent value="check" className="space-y-2">
+            <Label htmlFor="claim">Ihre Behauptung</Label>
+            <Textarea id="claim" value={claim} onChange={event => onClaimChange(event.target.value)}
+              maxLength={1200} required rows={6} className="min-h-40 resize-y text-base md:text-base"
+              placeholder="Welche Aussage möchten Sie überprüfen?" aria-describedby="claim-hint claim-count" />
+            <div className="flex justify-between gap-3 text-sm text-muted-foreground">
+              <span id="claim-hint">Eine Aussage pro Prüfung.</span>
+              <span id="claim-count" className="tabular-nums">{claim.length}/1200</span>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="podcast" className="space-y-5">
+            <p className="text-base leading-relaxed text-muted-foreground">Anna und Ryan erklären die Vorlage und die Argumente beider Seiten.</p>
+            <dl className="space-y-3 text-sm">
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Sprache</dt><dd>Deutsch</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Dauer</dt><dd>Mindestens 8 Minuten</dd></div>
+              <Separator />
+              <div className="space-y-1"><dt className="text-muted-foreground">Ausgabe</dt><dd>Audio, Transkript und Prüfbericht</dd></div>
+            </dl>
+          </TabsContent>
+
+          {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+          <Button type="submit" className="h-11 w-full" disabled={!ready || busy}>
+            {busy && <LoaderCircle className="animate-spin" />}
+            {submitting ? 'Auftrag wird gestartet …' : runningJob ? 'Auftrag läuft …'
+              : checking ? 'Behauptung prüfen' : 'Podcast erstellen'}
+            {!busy && <ArrowRight />}
+          </Button>
+        </fieldset>
+
+        {runningJob && (
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <p>Ein Auftrag für «{runningJob.vote}» läuft bereits.</p>
+            <Button type="button" variant="link" className="h-auto p-0" onClick={() => onSelectJob(runningJob)}>Fortschritt anzeigen</Button>
+          </div>
+        )}
+      </form>
+
+      {checking && (
+        <Collapsible className="group/examples border-t pt-4">
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" className="w-full justify-between px-0 text-muted-foreground hover:bg-transparent">
+              Beispiel verwenden<ChevronDown className="transition-transform group-data-[state=open]/examples:rotate-180" />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="space-y-1 pt-2">
+            {examples.map(example => (
+              <Button key={example} variant="ghost" disabled={submitting}
+                className="h-auto w-full justify-start whitespace-normal px-2 py-3 text-left font-normal"
+                onClick={() => onClaimChange(example)}>{example}</Button>
+            ))}
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+    </Tabs>
+  );
+}
