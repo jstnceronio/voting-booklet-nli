@@ -5,15 +5,19 @@ from openai import APITimeoutError, OpenAI
 from voting_nli.config import Settings
 
 
+REQUEST_TIMEOUT_SECONDS = 180
+MAX_REQUEST_RETRIES = 2
+
+
 class Model:
     def __init__(self):
         self.settings = Settings()
         self.client = OpenAI(
             api_key=self.settings.api_key, base_url=self.settings.base_url,
-            timeout=180.0, max_retries=0,
+            timeout=REQUEST_TIMEOUT_SECONDS, max_retries=MAX_REQUEST_RETRIES,
         )
 
-    def get_response(self, message: str) -> tuple[str | None, dict]:
+    def get_response(self, message: str, *, stage: str = "model") -> tuple[str | None, dict]:
         started = perf_counter()
         try:
             response = self.client.chat.completions.create(
@@ -23,8 +27,10 @@ class Model:
                 ],
             )
         except APITimeoutError as error:
+            cause = type(error.__cause__).__name__ if error.__cause__ is not None else type(error).__name__
             raise TimeoutError(
-                "Model API timed out (timeout: 180 seconds); request was not retried."
+                f"{stage} request timed out after {MAX_REQUEST_RETRIES + 1} attempts "
+                f"({REQUEST_TIMEOUT_SECONDS}s timeout per attempt; cause={cause})."
             ) from error
         elapsed_ms = (perf_counter() - started) * 1000
         usage = response.usage
