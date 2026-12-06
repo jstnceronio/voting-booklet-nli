@@ -1,11 +1,54 @@
 import json
+import re
 import sys
+import unicodedata
 
 from voting_nli.cases import Passage
 from voting_nli.model import Model
 
 
 LABEL_NAMES = ["entailment", "neutral", "contradiction"]
+MAX_EVIDENCE_QUOTES = 5
+PAGE_QUOTE_SLOTS = 2
+EXCERPT_BOUNDARY = re.compile(r"(?<=[.!?])\s+|\n\s*\n")
+
+
+def _character_trigrams(text: str) -> set[str]:
+    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFKD", text).lower())
+    return {
+        word[offset:offset + 3]
+        for word in words if len(word) > 3
+        for offset in range(len(word) - 2)
+    }
+
+
+def _include_evidence_excerpts(evidence: list[dict], claim: str) -> list[dict]:
+    """Keep the strongest page quotes and surface specific passages from them."""
+    # shortcut: lexical ranking misses translated paraphrases, revisit after a held-out multilingual comparison.
+    claim_trigrams = _character_trigrams(claim)
+    excerpt_scores: dict[tuple[int, str], float] = {}
+    for item in evidence:
+        page_text = item["text"].strip()
+        for span in EXCERPT_BOUNDARY.split(item["text"]):
+            excerpt = span.strip()
+            if not 70 <= len(excerpt) <= 500 or not excerpt.endswith((".", "!", "?")):
+                continue
+            if excerpt == page_text:
+                continue
+            excerpt_trigrams = _character_trigrams(excerpt)
+            overlap = len(claim_trigrams & excerpt_trigrams)
+            if overlap:
+                # Discount longer excerpts that overlap simply because they contain more text.
+                excerpt_scores[item["page"], excerpt] = overlap / len(excerpt_trigrams) ** 0.5
+    if not excerpt_scores:
+        return evidence
+    ranked_excerpts = sorted(excerpt_scores, key=excerpt_scores.__getitem__, reverse=True)
+    excerpt_slots = MAX_EVIDENCE_QUOTES - PAGE_QUOTE_SLOTS
+    excerpt_quotes = [
+        {"page": page, "text": text} for page, text in ranked_excerpts[:excerpt_slots]
+    ]
+    quotes = evidence[:PAGE_QUOTE_SLOTS] + excerpt_quotes + evidence[PAGE_QUOTE_SLOTS:]
+    return quotes[:MAX_EVIDENCE_QUOTES]
 
 
 def _sum_metrics(first: dict, second: dict) -> dict:
@@ -138,7 +181,7 @@ class Classifier:
                         for item in ids
                     ]
                 if not (
-                    isinstance(ids, list) and 1 <= len(ids) <= 5
+                    isinstance(ids, list) and 1 <= len(ids) <= MAX_EVIDENCE_QUOTES
                     and all(isinstance(item, str) and item in source for item in ids)
                     and len(set(ids)) == len(ids)
                 ):
@@ -159,9 +202,12 @@ class Classifier:
                     "then return only the requested JSON list of supplied passage IDs."
                 )
                 continue
-            return [
+            evidence = [
                 {"page": source[item].page, "text": source[item].text} for item in ids
-            ], metrics
+            ]
+            if claim_context is None:
+                evidence = _include_evidence_excerpts(evidence, claim)
+            return evidence, metrics
 
     def classify_with_evidence(
         self, reference: str, claim: str, vote: str | None = None,
