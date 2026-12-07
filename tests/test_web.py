@@ -23,6 +23,13 @@ class WebTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+        self.pdf = self.root / 'source.pdf'
+        with pymupdf.open() as document:
+            document.new_page().insert_text((40, 60), 'Die Kosten steigen.')
+            document.save(self.pdf)
+        pdf = patch('voting_nli.web.PDF', self.pdf)
+        pdf.start()
+        self.addCleanup(pdf.stop)
         self.jobs = Jobs(self.root)
         for name in ('Settings', 'SpeechSettings'):
             context = patch(f'voting_nli.web.{name}')
@@ -235,11 +242,6 @@ class WebTest(unittest.TestCase):
         check.assert_not_called()
 
     def test_saved_claim_highlights_are_cached_and_downloadable_as_a_real_pdf(self):
-        pdf = self.root / 'source.pdf'
-        with pymupdf.open() as document:
-            page = document.new_page()
-            page.insert_text((40, 60), 'Die Kosten steigen.')
-            document.save(pdf)
         job_id = 'e' * 32
         directory = self.root / job_id
         directory.mkdir()
@@ -247,8 +249,8 @@ class WebTest(unittest.TestCase):
                  'status': 'complete', 'result': {'label': 2, 'evidence': [{'page': 1, 'text': 'Die Kosten steigen.'}]}}
         (directory / 'check.json').write_text(json.dumps(saved))
         self.jobs.jobs[job_id] = saved.copy()
-        original = pdf.read_bytes()
-        with patch('voting_nli.web.PDF', pdf), patch('voting_nli.web.check_booklet') as check:
+        original = self.pdf.read_bytes()
+        with patch('voting_nli.web.check_booklet') as check:
             status, data = self.request('GET', f'/api/jobs/{job_id}/highlights')
             self.assertEqual(status, 200)
             self.assertTrue(data['evidence'][0]['rects'])
@@ -262,7 +264,7 @@ class WebTest(unittest.TestCase):
                 self.assertEqual(self.request('HEAD', data['pdf_url']), (200, b''))
                 self.assertEqual(self.request('GET', data['pdf_url'], headers={'Range': 'bytes=0-3'}), (206, b'%PDF'))
             check.assert_not_called()
-        self.assertEqual(pdf.read_bytes(), original)
+        self.assertEqual(self.pdf.read_bytes(), original)
         self.assertNotIn(str(self.root), json.dumps(data))
 
     def test_highlight_routes_reject_unfinished_jobs_and_leave_failed_highlighting_retryable(self):
