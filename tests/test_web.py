@@ -1,0 +1,286 @@
+"""Exercise the local API over HTTP with model/speech calls mocked."""
+
+import http.client
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import tempfile
+import threading
+import time
+import unittest
+from functools import partial
+from http.server import ThreadingHTTPServer
+from unittest.mock import patch
+
+from pydantic import ValidationError
+import pymupdf
+
+from voting_nli.web import Handler, Jobs, PROPOSALS
+
+
+class WebTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.pdf = self.root / 'source.pdf'
+        with pymupdf.open() as document:
+            document.new_page().insert_text((40, 60), 'Die Kosten steigen.')
+            document.save(self.pdf)
+        pdf = patch('voting_nli.web.PDF', self.pdf)
+        pdf.start()
+        self.addCleanup(pdf.stop)
+        self.jobs = Jobs(self.root)
+        for name in ('Settings', 'SpeechSettings'):
+            context = patch(f'voting_nli.web.{name}')
+            context.start()
+            self.addCleanup(context.stop)
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, jobs=self.jobs))
+        threading.Thread(target=self.server.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def request(self, method, path, body=None, *, headers=None, raw=None):
+        connection = http.client.HTTPConnection(*self.server.server_address, timeout=3)
+        payload = raw if raw is not None else json.dumps(body).encode() if body is not None else None
+        connection.request(method, path, payload, headers or {'Content-Type': 'application/json'})
+        response = connection.getresponse()
+        data = response.read()
+        status = response.status
+        content_type = response.getheader('Content-Type')
+        connection.close()
+        return status, json.loads(data) if data and content_type and content_type.startswith('application/json') else data
+
+    def wait(self, job_id):
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            job = self.jobs.snapshot(job_id)
+            if job['status'] not in {'queued', 'running'}:
+                return job
+            time.sleep(0.005)
+        self.fail('Job did not complete')
+
+    def test_claim_uses_real_checker_with_selected_proposal_and_returns_evidence(self):
+        result = {'label': 2, 'label_name': 'contradiction', 'evidence': [{'page': 7, 'text': 'Source'}], 'metrics': {}}
+        with patch('voting_nli.web.check_booklet', return_value=result) as check:
+            status, job = self.request('POST', '/api/check', {'claim': 'A claim', 'vote': PROPOSALS[1]})
+            self.assertEqual(status, 202)
+            self.assertEqual(self.wait(job['id'])['result'], result)
+            check.assert_called_once()
+            self.assertEqual(check.call_args.args[1], 'A claim')
+            self.assertEqual(check.call_args.kwargs, {'vote': PROPOSALS[1]})
+            self.assertEqual(self.request('GET', f"/api/jobs/{job['id']}")[1]['result'], result)
+
+    def test_podcast_outputs_progress_downloads_and_incomplete_review_resume(self):
+        calls = []
+
+        def generate(pdf, vote, directory, resume=False):
+            calls.append(resume)
+            directory.mkdir(exist_ok=True)
+            (directory / 'draft.json').write_text('{}')
+            (directory / 'podcast.wav').write_bytes(b'RIFF example audio')
+            (directory / 'review.html').write_text('<h1>Review</h1>')
+            (directory / 'final-script.md').write_text('Transcript')
+            state = {'vote': vote, 'stage': 'complete', 'audio': {'duration_seconds': 481.2},
+                     'result': {'review_status': 'complete' if resume else 'partial'}}
+            (directory / 'pipeline.json').write_text(json.dumps(state))
+
+        with patch('voting_nli.web.create_podcast', side_effect=generate):
+            status, job = self.request('POST', '/api/podcasts', {'vote': PROPOSALS[0]})
+            self.assertEqual(status, 202)
+            done = self.wait(job['id'])
+            self.assertEqual(done['duration_seconds'], 481.2)
+            self.assertEqual(done['review_status'], 'partial')
+            self.assertTrue(done['can_resume'])
+            self.assertEqual(self.request('GET', done['artifacts']['podcast.wav']), (200, b'RIFF example audio'))
+            self.assertEqual(self.request('HEAD', done['artifacts']['podcast.wav']), (200, b''))
+            self.assertEqual(self.request('GET', done['artifacts']['podcast.wav'], headers={'Range': 'bytes=0-3'}), (206, b'RIFF'))
+            self.assertEqual(self.request('GET', done['artifacts']['podcast.wav'], headers={'Range': 'bytes=-5'}), (206, b'audio'))
+            self.assertEqual(self.request('GET', done['artifacts']['podcast.wav'], headers={'Range': 'bytes=999-'}), (416, b''))
+            self.assertEqual(self.request('GET', done['artifacts']['review.html'])[0], 200)
+            self.assertEqual(self.request('GET', done['artifacts']['final-script.md']), (200, b'Transcript'))
+            self.assertNotIn(str(self.root), json.dumps(done))
+            for name in ('pipeline.json', 'draft.json', '..%2Fpipeline.json', '../pipeline.json'):
+                self.assertEqual(self.request('GET', f"/api/jobs/{job['id']}/{name}")[0], 404)
+            status, resumed = self.request('POST', f"/api/jobs/{job['id']}/resume", {})
+            self.assertEqual(status, 202)
+            self.assertFalse(self.wait(resumed['id'])['can_resume'])
+            self.assertEqual(calls, [False, True])
+
+    def test_browser_refresh_and_server_restart_recover_saved_podcasts(self):
+        job_id = 'a' * 32
+        directory = self.root / job_id
+        directory.mkdir()
+        (directory / 'draft.json').write_text('{}')
+        (directory / 'pipeline.json').write_text(json.dumps({'vote': PROPOSALS[0], 'stage': 'audio'}))
+        recovered = Jobs(self.root).snapshot(job_id)
+        self.assertEqual(recovered['status'], 'interrupted')
+        self.assertTrue(recovered['can_resume'])
+        self.assertEqual(recovered['stage'], 'audio')
+        self.jobs.jobs[job_id] = {'id': job_id, 'kind': 'podcast', 'vote': PROPOSALS[0], 'status': 'failed'}
+        self.assertEqual(self.request('GET', '/api/jobs')[1]['jobs'][0]['id'], job_id)
+
+    def test_failed_claim_does_not_expose_upstream_secrets_or_fake_a_result(self):
+        with patch('voting_nli.web.check_booklet', side_effect=RuntimeError('secret-token')):
+            _, job = self.request('POST', '/api/check', {'claim': 'A claim', 'vote': PROPOSALS[0]})
+            failed = self.wait(job['id'])
+            self.assertEqual(failed['status'], 'failed')
+            self.assertNotIn('secret-token', json.dumps(failed))
+            self.assertNotIn('result', failed)
+
+    def test_failed_dialogue_reports_format_error_after_server_restart(self):
+        job_id = 'b' * 32
+        directory = self.root / job_id
+        directory.mkdir()
+        (directory / 'pipeline.json').write_text(json.dumps({
+            'vote': PROPOSALS[0], 'stage': 'dialogue', 'status': 'failed', 'error_type': 'ValueError',
+            'model_calls': [{'validation_error': 'Upstream detail secret-token'}],
+        }))
+        recovered = Jobs(self.root).snapshot(job_id)
+        self.assertEqual(recovered['status'], 'failed')
+        self.assertIn('Dialogformat', recovered['error'])
+        self.assertNotIn('Serverkonfiguration', recovered['error'])
+        self.assertNotIn('secret-token', recovered['error'])
+        self.assertTrue(recovered['can_resume'])
+
+    def test_configuration_error_does_not_expose_values(self):
+        error = ValidationError.from_exception_data('Settings', [{'type': 'missing', 'loc': ('api_key',), 'input': {'secret': 'secret-token'}}])
+        with patch('voting_nli.web.Settings', side_effect=error):
+            status, data = self.request('POST', '/api/check', {'claim': 'A claim', 'vote': PROPOSALS[0]})
+        self.assertEqual(status, 503)
+        self.assertIn('API_KEY', data['error'])
+        self.assertNotIn('secret-token', json.dumps(data))
+        self.assertEqual(self.jobs.all(), [])
+
+    def test_rejects_invalid_inputs_unknown_routes_and_remote_origins_before_model_calls(self):
+        with patch('voting_nli.web.check_booklet') as check:
+            for body in ([], {}, {'vote': PROPOSALS[0], 'claim': ' '}, {'vote': PROPOSALS[0], 'claim': 'x' * 1201}, {'vote': '../../.env', 'claim': 'text'}):
+                self.assertEqual(self.request('POST', '/api/check', body)[0], 400)
+            self.assertEqual(self.request('POST', '/api/check', raw=b'{')[0], 400)
+            self.assertEqual(self.request('POST', '/api/check', {}, headers={'Content-Type': 'text/plain'})[0], 415)
+            self.assertEqual(self.request('POST', '/api/check', {}, headers={'Content-Type': 'application/json', 'Origin': 'https://untrusted.example'})[0], 403)
+            self.assertEqual(self.request('GET', '/api/jobs', headers={'Host': 'untrusted.example'})[0], 403)
+            self.assertEqual(self.request('POST', '/api/unknown', {})[0], 404)
+            self.assertEqual(self.request('GET', '/api/jobs/' + 'f' * 32)[0], 404)
+            self.assertEqual(self.request('GET', '/api/unknown')[0], 404)
+            check.assert_not_called()
+
+    def test_running_job_blocks_duplicate_requests(self):
+        release = threading.Event()
+        started = threading.Event()
+
+        def check(*args, **kwargs):
+            started.set()
+            release.wait(3)
+            return {'label': 1, 'evidence': []}
+
+        with patch('voting_nli.web.check_booklet', side_effect=check):
+            try:
+                _, job = self.request('POST', '/api/check', {'claim': 'A claim', 'vote': PROPOSALS[0]})
+                self.assertTrue(started.wait(1))
+                status, _ = self.request('POST', '/api/check', {'claim': 'Another claim', 'vote': PROPOSALS[1]})
+                self.assertEqual(status, 409)
+            finally:
+                release.set()
+                self.wait(job['id'])
+
+    def test_completed_claim_survives_restart_and_download_preserves_evidence(self):
+        result = {'label': 0, 'evidence': [{'page': 3, 'text': 'Original quotation'}], 'metrics': {}}
+        with patch('voting_nli.web.check_booklet', return_value=result):
+            _, job = self.request('POST', '/api/check', {'claim': '  A claim  ', 'vote': PROPOSALS[0]})
+            done = self.wait(job['id'])
+        restored = Jobs(self.root).snapshot(job['id'])
+        self.assertEqual(restored['result'], result)
+        self.assertEqual(restored['claim'], 'A claim')
+        self.assertEqual(restored['created_at'], done['created_at'])
+        status, downloaded = self.request('GET', restored['artifacts']['check.json'])
+        self.assertEqual(status, 200)
+        self.assertEqual(downloaded['result'], result)
+        self.assertNotIn(str(self.root), json.dumps(downloaded))
+
+    def test_interrupted_claim_can_be_reopened_and_corrupt_history_does_not_block_startup(self):
+        for job_id, content in [('c' * 32, '{'), ('d' * 32, json.dumps({
+            'id': 'd' * 32, 'kind': 'check', 'vote': PROPOSALS[0], 'claim': 'Saved claim', 'status': 'running',
+        }))]:
+            directory = self.root / job_id
+            directory.mkdir()
+            (directory / 'check.json').write_text(content)
+        with self.assertLogs(level='WARNING'):
+            recovered = Jobs(self.root).all()
+        self.assertEqual(len(recovered), 1)
+        self.assertEqual(recovered[0]['claim'], 'Saved claim')
+        self.assertEqual(recovered[0]['status'], 'interrupted')
+        self.assertFalse(recovered[0]['can_resume'])
+
+    def test_readiness_reports_missing_configuration_without_exposing_values(self):
+        error = ValidationError.from_exception_data('SpeechSettings', [
+            {'type': 'missing', 'loc': ('api_key',), 'input': {'secret': 'secret-token'}},
+        ])
+        settings = SimpleNamespace(api_key='secret-token', base_url='https://private.example', model='model')
+        with patch('voting_nli.web.Settings', return_value=settings), \
+                patch('voting_nli.web.SpeechSettings', side_effect=error):
+            status, response = self.request('GET', '/api/jobs')
+        self.assertEqual(status, 200)
+        self.assertTrue(response['configuration']['check_ready'])
+        self.assertFalse(response['configuration']['podcast_ready'])
+        self.assertIn('LLMHUB_API_KEY', response['configuration']['issues'][0])
+        self.assertNotIn('secret-token', json.dumps(response))
+        self.assertNotIn('private.example', json.dumps(response))
+        with patch('voting_nli.web.PDF', self.root / 'missing.pdf'):
+            configuration = self.request('GET', '/api/jobs')[1]['configuration']
+        self.assertFalse(configuration['check_ready'])
+        self.assertFalse(configuration['podcast_ready'])
+
+    def test_storage_failure_returns_actionable_error_without_starting_inference(self):
+        with patch('voting_nli.web.write_json', side_effect=OSError('secret path')), \
+                patch('voting_nli.web.check_booklet') as check:
+            status, response = self.request('POST', '/api/check', {'claim': 'A claim', 'vote': PROPOSALS[0]})
+        self.assertEqual(status, 500)
+        self.assertIn('Schreibrechte', response['error'])
+        self.assertNotIn('secret path', response['error'])
+        self.assertEqual(self.jobs.all(), [])
+        check.assert_not_called()
+
+    def test_saved_claim_highlights_are_cached_and_downloadable_as_a_real_pdf(self):
+        job_id = 'e' * 32
+        directory = self.root / job_id
+        directory.mkdir()
+        saved = {'id': job_id, 'kind': 'check', 'vote': PROPOSALS[0], 'claim': 'A claim',
+                 'status': 'complete', 'result': {'label': 2, 'evidence': [{'page': 1, 'text': 'Die Kosten steigen.'}]}}
+        (directory / 'check.json').write_text(json.dumps(saved))
+        self.jobs.jobs[job_id] = saved.copy()
+        original = self.pdf.read_bytes()
+        with patch('voting_nli.web.check_booklet') as check:
+            status, data = self.request('GET', f'/api/jobs/{job_id}/highlights')
+            self.assertEqual(status, 200)
+            self.assertTrue(data['evidence'][0]['rects'])
+            self.assertEqual(data['pdf_url'], f'/api/jobs/{job_id}/evidence.pdf')
+            self.assertEqual(self.jobs.snapshot(job_id)['result'], saved['result'])
+            with patch('voting_nli.web.highlight_evidence', side_effect=AssertionError('must reuse cache')):
+                self.assertEqual(Jobs(self.root).highlights(job_id), data)
+                status, annotated = self.request('GET', data['pdf_url'])
+                self.assertEqual(status, 200)
+                self.assertTrue(annotated.startswith(b'%PDF'))
+                self.assertEqual(self.request('HEAD', data['pdf_url']), (200, b''))
+                self.assertEqual(self.request('GET', data['pdf_url'], headers={'Range': 'bytes=0-3'}), (206, b'%PDF'))
+            check.assert_not_called()
+        self.assertEqual(self.pdf.read_bytes(), original)
+        self.assertNotIn(str(self.root), json.dumps(data))
+
+    def test_highlight_routes_reject_unfinished_jobs_and_leave_failed_highlighting_retryable(self):
+        job_id = 'f' * 32
+        (self.root / job_id).mkdir()
+        job = {'id': job_id, 'kind': 'check', 'vote': PROPOSALS[0], 'status': 'running',
+               'result': {'label': 1, 'evidence': []}}
+        self.jobs.jobs[job_id] = job
+        self.assertEqual(self.request('GET', f'/api/jobs/{job_id}/highlights')[0], 409)
+        job['status'] = 'complete'
+        with patch('voting_nli.web.highlight_evidence', side_effect=OSError('secret path')):
+            status, response = self.request('GET', f'/api/jobs/{job_id}/highlights')
+        self.assertEqual(status, 503)
+        self.assertNotIn('secret path', response['error'])
+        self.assertEqual(self.jobs.snapshot(job_id)['status'], 'complete')
+        status, data = self.request('GET', f'/api/jobs/{job_id}/highlights')
+        self.assertEqual(status, 200)
+        self.assertEqual(data, {'evidence': [], 'pdf_url': None})
+        self.assertEqual(self.request('GET', f'/api/jobs/{job_id}/evidence.pdf')[0], 404)

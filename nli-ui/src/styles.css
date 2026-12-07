@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: 'Source Sans';
+  src: url('/fonts/source-sans-400.ttf');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Sans';
+  src: url('/fonts/source-sans-600.ttf');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Sans';
+  src: url('/fonts/source-sans-700.ttf');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  font-family: 'Source Sans', sans-serif;
+  font-synthesis: none;
+  --radius: 0.625rem;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: #132f52;
+  --primary-foreground: #fff;
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.53 0.18 27);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.86 0 0);
+  --ring: oklch(0.55 0.04 250);
+}
+
+@theme inline {
+  --font-sans: 'Source Sans', sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply m-0 min-w-80 bg-background font-sans text-base text-foreground antialiased; }
+  button:not(:disabled), summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  a { text-underline-offset: 4px; }
+  ::selection { background: #dce6f0; color: #132f52; }
+  [hidden] { display: none !important; }
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.task-panel {
+  min-width: 0;
+  padding: 28px 24px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+}
+
+.task-controls {
+  position: sticky;
+  top: 28px;
+}
+
+.main-content {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, min(44%, 760px)) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.source-panel {
+  position: sticky;
+  top: 24px;
+}
+
+.focus-region {
+  scroll-margin-top: 28px;
+  outline: none;
+}
+
+.document-preview {
+  height: calc(100dvh - 300px);
+  min-height: 360px;
+  overflow: auto;
+}
+
+@media (max-width: 1279px) {
+  .review-grid { grid-template-columns: minmax(0, 1fr); }
+  .source-panel { position: static; }
+  .document-preview { height: 560px; }
+}
+
+@media (max-width: 767px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .task-panel { padding: 24px 20px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .task-controls { position: static; }
+  .main-content { padding: 20px; }
+  .review-grid { gap: 20px; }
+  .document-preview { height: 480px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

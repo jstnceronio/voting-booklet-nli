@@ -67,6 +67,8 @@ def draft(source: str, vote: str, section: dict | None = None) -> str:
         Your section title: {section['title'] if section else 'Introduction'}.
         Your section assignment: {section['brief'] if section else 'Introduce the proposal and both sides'}.
         Cover this assignment specifically. Do not retell the introduction or other sections.
+        End with the explainer. If the assignment asks for a recap or closing, put it
+        in the explainer's sixth turn. Do not add a seventh turn for the host.
     """
 
 

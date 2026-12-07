@@ -1,11 +1,54 @@
 import json
+import re
 import sys
+import unicodedata
 
 from voting_nli.cases import Passage
 from voting_nli.model import Model
 
 
 LABEL_NAMES = ["entailment", "neutral", "contradiction"]
+MAX_EVIDENCE_QUOTES = 5
+PAGE_QUOTE_SLOTS = 2
+EXCERPT_BOUNDARY = re.compile(r"(?<=[.!?])\s+|\n\s*\n")
+
+
+def _character_trigrams(text: str) -> set[str]:
+    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFKD", text).lower())
+    return {
+        word[offset:offset + 3]
+        for word in words if len(word) > 3
+        for offset in range(len(word) - 2)
+    }
+
+
+def _include_evidence_excerpts(evidence: list[dict], claim: str) -> list[dict]:
+    """Keep the strongest page quotes and surface specific passages from them."""
+    # shortcut: lexical ranking misses translated paraphrases, revisit after a held-out multilingual comparison.
+    claim_trigrams = _character_trigrams(claim)
+    excerpt_scores: dict[tuple[int, str], float] = {}
+    for item in evidence:
+        page_text = item["text"].strip()
+        for span in EXCERPT_BOUNDARY.split(item["text"]):
+            excerpt = span.strip()
+            if not 70 <= len(excerpt) <= 500 or not excerpt.endswith((".", "!", "?")):
+                continue
+            if excerpt == page_text:
+                continue
+            excerpt_trigrams = _character_trigrams(excerpt)
+            overlap = len(claim_trigrams & excerpt_trigrams)
+            if overlap:
+                # Discount longer excerpts that overlap simply because they contain more text.
+                excerpt_scores[item["page"], excerpt] = overlap / len(excerpt_trigrams) ** 0.5
+    if not excerpt_scores:
+        return evidence
+    ranked_excerpts = sorted(excerpt_scores, key=excerpt_scores.__getitem__, reverse=True)
+    excerpt_slots = MAX_EVIDENCE_QUOTES - PAGE_QUOTE_SLOTS
+    excerpt_quotes = [
+        {"page": page, "text": text} for page, text in ranked_excerpts[:excerpt_slots]
+    ]
+    quotes = evidence[:PAGE_QUOTE_SLOTS] + excerpt_quotes + evidence[PAGE_QUOTE_SLOTS:]
+    return quotes[:MAX_EVIDENCE_QUOTES]
 
 
 def _sum_metrics(first: dict, second: dict) -> dict:
@@ -97,7 +140,7 @@ class Classifier:
 
             Select source evidence for the supplied NLI prediction.
             0 = entailment; 2 = contradiction.
-            Return only a JSON list of 1 to 5 distinct passage IDs, most relevant first.
+            Return only a JSON list of up to 5 distinct passage IDs, most relevant first.
             Each item must be an ID string, for example ["p1:0"], not an object.
             For entailment, select evidence supporting the entire claim.
             For contradiction, select evidence establishing a conflict with the claim.
@@ -137,20 +180,23 @@ class Classifier:
                         item["id"] if isinstance(item, dict) and item.keys() == {"id"} else item
                         for item in ids
                     ]
+                    if attempt == 1 and claim_context is not None and all(isinstance(item, str) for item in ids):
+                        valid_ids = list(dict.fromkeys(item for item in ids if item in source))
+                        ids = valid_ids[:MAX_EVIDENCE_QUOTES] or ids
                 if not (
-                    isinstance(ids, list) and 1 <= len(ids) <= 5
+                    isinstance(ids, list) and len(ids) <= MAX_EVIDENCE_QUOTES
                     and all(isinstance(item, str) and item in source for item in ids)
                     and len(set(ids)) == len(ids)
                 ):
                     count = len(ids) if isinstance(ids, list) else "not a list"
                     raise ValueError(
-                        f"Expected 1 to 5 distinct supplied passage IDs; received {count}. "
+                        f"Expected a list of up to 5 distinct supplied passage IDs; received {count}. "
                         "Remove excess entries, duplicates and unknown IDs."
                     )
             except ValueError as error:
                 if attempt == 1:
                     raise ValueError(
-                        "Invalid or empty evidence selection after two attempts. "
+                        "Invalid evidence selection after two attempts. "
                         f"Validation error: {error}. Last response: {response!r:.200}"
                     ) from error
                 prompt += (
@@ -159,9 +205,12 @@ class Classifier:
                     "then return only the requested JSON list of supplied passage IDs."
                 )
                 continue
-            return [
+            evidence = [
                 {"page": source[item].page, "text": source[item].text} for item in ids
-            ], metrics
+            ]
+            if claim_context is None:
+                evidence = _include_evidence_excerpts(evidence, claim)
+            return evidence, metrics
 
     def classify_with_evidence(
         self, reference: str, claim: str, vote: str | None = None,
@@ -173,14 +222,16 @@ class Classifier:
         if passages is not None and label in {0, 2}:
             evidence, evidence_metrics = self.select_evidence(passages, claim, label, vote, claim_context=claim_context)
             metrics = _sum_metrics(metrics, evidence_metrics)
-            if label == 0 and claim_context is not None:
-                # Broad booklet agreement must also hold against the actual cited passages.
+            if not evidence:
+                return 1, [], metrics
+            if claim_context is not None:
+                # The booklet verdict must also hold against the actual cited passages.
                 cited_reference = "\n\n".join(f"[Page {item['page']}]\n{item['text']}" for item in evidence)
                 if cited_reference != reference:
                     grounded_label, grounding_metrics = self.classify(
                         cited_reference, claim, vote, claim_context=claim_context,
                     )
                     metrics = _sum_metrics(metrics, grounding_metrics)
-                    if grounded_label != 0:
+                    if grounded_label != label:
                         return 1, [], metrics
         return label, evidence, metrics

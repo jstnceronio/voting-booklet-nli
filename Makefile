@@ -2,7 +2,7 @@
 .PHONY: setup test help ui
 
 ui:
-	cd prototype && npm run build
+	cd nli-ui && npm run build
 	PYTHONPATH=src uv run --no-sync python -m voting_nli.web
 
 setup:

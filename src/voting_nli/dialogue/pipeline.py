@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import wave
 
-from voting_nli.cases import read_booklet
+from voting_nli.cases import read_booklet, required_text
 from voting_nli.config import Settings, SpeechSettings
 from voting_nli.dialogue import prompts
 from voting_nli.dialogue.audio import MODEL as SPEECH_MODEL, SAMPLE_RATE, VOICES, _read_pcm_frames, render_turns
@@ -25,9 +25,25 @@ TARGET_SECONDS = 540
 def _validate_generated_section(data: object) -> list[dict]:
     # Generated IDs are bookkeeping; Python assigns them without changing speech or speakers.
     if isinstance(data, dict) and isinstance(data.get("turns"), list):
+        turns = data["turns"]
+        if len(turns) >= 3 and len(turns) % 2 and all(
+            isinstance(turn, dict)
+            and turn.get("speaker") == "explainer"
+            and {"id", "speaker", "text"} <= turn.keys() <= {"id", "speaker", "text", "word_count"}
+            for turn in turns[-2:]
+        ):
+            # The model can put the recap in a separate entry for the same speaker.
+            answer, recap = turns[-2:]
+            text = f"{required_text(answer, 'text')} {required_text(recap, 'text')}"
+            turns = [*turns[:-2], {**answer, "text": text}]
+        if len(turns) % 2:
+            raise ValueError(
+                f"Received {len(turns)} turns. Return six turns in three host/explainer pairs. "
+                "Put any recap or closing in the final explainer turn instead of adding a host turn."
+            )
         data = {**data, "turns": [
             {**turn, "id": f"t{number:03d}"} if isinstance(turn, dict) and "id" in turn else turn
-            for number, turn in enumerate(data["turns"], start=1)
+            for number, turn in enumerate(turns, start=1)
         ]}
     return validate_script(data)
 

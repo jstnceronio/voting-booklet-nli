@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local design tooling and visual verification artifacts
+.impeccable/
+qa/

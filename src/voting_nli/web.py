@@ -1,0 +1,357 @@
+"""Local browser interface; inference and checkpoint recovery stay in Python."""
+
+from datetime import datetime, timezone
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import logging
+from pathlib import Path
+import re
+import threading
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from pydantic import ValidationError
+
+from voting_nli.config import Settings, SpeechSettings
+from voting_nli.dialogue.pipeline import create_podcast
+from voting_nli.dialogue.workflow import write_json
+from voting_nli.nli.cli import check_booklet
+from voting_nli.pdf_evidence import highlight_evidence
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PDF = ROOT / "data/booklets/2026_06_14_de.pdf"
+PROPOSALS = ("Nachhaltigkeitsinitiative", "Änderung des Zivildienstgesetzes")
+ARTIFACTS = {"podcast.wav": "audio/wav", "review.html": "text/html; charset=utf-8",
+             "final-script.md": "text/plain; charset=utf-8", "check.json": "application/json; charset=utf-8",
+             "evidence.pdf": "application/pdf"}
+ACTIVE = {"queued", "running"}
+JOB_PATH = re.compile(r"/api/jobs/([0-9a-f]{32})(?:/([^/]+))?")
+
+
+def configuration() -> dict:
+    """Report readiness without returning credentials or validation inputs."""
+    issues = []
+    try:
+        settings = Settings()
+        if not all((settings.api_key.strip(), settings.base_url.strip(), settings.model.strip())):
+            issues.append("API_KEY, BASE_URL und MODEL in .env prüfen.")
+    except ValidationError:
+        issues.append("API_KEY, BASE_URL und MODEL in .env ergänzen.")
+    if not PDF.is_file():
+        issues.append("Das Abstimmungsbüchlein fehlt im Ordner data/booklets/.")
+    check_ready = not issues
+    try:
+        SpeechSettings()
+    except ValidationError:
+        issues.append("Für Podcasts zusätzlich LLMHUB_API_KEY in .env ergänzen.")
+    return {"check_ready": check_ready, "podcast_ready": not issues, "issues": issues}
+
+
+class Jobs:
+    def __init__(self, directory: Path):
+        self.directory = directory
+        self.lock = threading.Lock()
+        self.jobs = {}
+        # Reuse the pipeline's checkpoints rather than persisting a second job database.
+        checkpoints = [*directory.glob("*/pipeline.json"), *directory.glob("*/check.json")]
+        for checkpoint in sorted(checkpoints, key=lambda p: p.stat().st_mtime):
+            if not re.fullmatch(r"[0-9a-f]{32}", checkpoint.parent.name):
+                continue
+            try:
+                state = json.loads(checkpoint.read_text(encoding="utf-8"))
+                if state.get("vote") not in PROPOSALS:
+                    raise ValueError("Unknown proposal")
+                if checkpoint.name == "check.json":
+                    if state.get("id") != checkpoint.parent.name or state.get("kind") != "check":
+                        raise ValueError("Invalid saved check")
+                    if state["status"] in ACTIVE:
+                        state.update(status="interrupted", error="Die Prüfung wurde unterbrochen. Starten Sie sie erneut.")
+                    self.jobs[state["id"]] = state
+                    continue
+            except (OSError, ValueError, KeyError, AttributeError):
+                logging.warning("Skipping unreadable UI checkpoint: %s", checkpoint)
+                continue
+            complete = state.get("stage") == "complete"
+            self.jobs[checkpoint.parent.name] = {
+                "id": checkpoint.parent.name, "kind": "podcast", "vote": state["vote"],
+                "status": "complete" if complete else "failed" if state.get("status") == "failed" else "interrupted",
+                "created_at": datetime.fromtimestamp(checkpoint.parent.stat().st_mtime, timezone.utc).isoformat(),
+            }
+
+    def snapshot(self, job_id: str) -> dict:
+        with self.lock:
+            job = self.jobs[job_id].copy()
+        job.update(stage=job["status"], artifacts={}, can_resume=False)
+        if job["kind"] == "check" and (self.directory / job_id / "check.json").is_file():
+            job["artifacts"]["check.json"] = f"/api/jobs/{job_id}/check.json"
+            if (self.directory / job_id / "evidence.pdf").is_file():
+                job["artifacts"]["evidence.pdf"] = f"/api/jobs/{job_id}/evidence.pdf"
+        if job["kind"] == "podcast":
+            directory = self.directory / job_id
+            checkpoint = directory / "pipeline.json"
+            if checkpoint.exists():
+                state = json.loads(checkpoint.read_text(encoding="utf-8"))
+                job.update(stage=state.get("stage", job["status"]),
+                           duration_seconds=state.get("audio", {}).get("duration_seconds"),
+                           review_status=state.get("result", {}).get("review_status", "pending"))
+                if job["status"] == "failed":
+                    job.setdefault("error", "Der Auftrag ist fehlgeschlagen. Setzen Sie den gespeicherten Auftrag fort.")
+                    calls = state.get("model_calls", [])
+                    if state.get("error_type") == "ValueError" and calls and calls[-1].get("validation_error"):
+                        job["error"] = ("Die KI-Antwort hatte ein ungültiges Dialogformat. "
+                                        "Die fertigen Abschnitte sind gespeichert. Setzen Sie den Auftrag fort.")
+                job["can_resume"] = job["status"] not in ACTIVE and (
+                    job["status"] != "complete" or job["review_status"] != "complete"
+                )
+            job["artifacts"] = {
+                name: f"/api/jobs/{job_id}/{name}"
+                for name in ARTIFACTS if (directory / name).is_file()
+            }
+        return job
+
+    def all(self) -> list[dict]:
+        with self.lock:
+            ids = list(self.jobs)
+        return [self.snapshot(job_id) for job_id in ids]
+
+    def highlights(self, job_id: str) -> dict:
+        """Build display artifacts lazily, including for checks saved before this feature."""
+        with self.lock:
+            job = self.jobs[job_id]
+            if job["kind"] != "check" or job["status"] != "complete":
+                raise ValueError("Highlights require a completed claim check.")
+            directory = self.directory / job_id
+            metadata = directory / "evidence-highlights.json"
+            output = directory / "evidence.pdf"
+            if metadata.is_file():
+                saved = json.loads(metadata.read_text(encoding="utf-8"))
+                if not saved.get("pdf_url") or output.is_file():
+                    return saved
+            data, annotated = highlight_evidence(PDF, job["result"]["evidence"])
+            data["pdf_url"] = None
+            if annotated:
+                temporary = output.with_suffix(".tmp")
+                temporary.write_bytes(annotated)
+                temporary.replace(output)
+                data["pdf_url"] = f"/api/jobs/{job_id}/evidence.pdf"
+            write_json(metadata, data)
+            return data
+
+    def start(self, kind: str, vote: str, claim: str = "", *, resume_id: str | None = None) -> dict:
+        Settings()
+        if kind == "podcast":
+            SpeechSettings()
+        with self.lock:
+            if any(job["kind"] == kind and job["status"] in ACTIVE for job in self.jobs.values()):
+                raise RuntimeError("Ein Auftrag dieser Art läuft bereits. Bitte warten Sie.")
+            job_id = resume_id or uuid4().hex
+            job = {"id": job_id, "kind": kind, "vote": vote, "claim": claim.strip() if kind == "check" else "",
+                   "status": "queued", "created_at": datetime.now(timezone.utc).isoformat()}
+            if kind == "check":
+                (self.directory / job_id).mkdir(parents=True)
+                write_json(self.directory / job_id / "check.json", job)
+            self.jobs[job_id] = job
+        threading.Thread(target=self._run, args=(job_id, bool(resume_id)), daemon=True).start()
+        return self.snapshot(job_id)
+
+    def _run(self, job_id: str, resume: bool) -> None:
+        with self.lock:
+            job = self.jobs[job_id]
+            job["status"] = "running"
+        try:
+            if job["kind"] == "check":
+                result = check_booklet(PDF, job["claim"], vote=job["vote"])
+            else:
+                create_podcast(PDF, job["vote"], self.directory / job_id, resume=resume)
+                result = None
+            completed = {**job, "status": "complete", "result": result}
+            if job["kind"] == "check":
+                write_json(self.directory / job_id / "check.json", completed)
+            with self.lock:
+                job.update(completed)
+        except Exception as error:
+            # Upstream exceptions may contain credentials or request data; expose only the type.
+            with self.lock:
+                job.update(status="failed", error=f"Auftrag fehlgeschlagen ({type(error).__name__}). "
+                           "Prüfen Sie die Serverkonfiguration und versuchen Sie es erneut.")
+                if job["kind"] == "check":
+                    try:
+                        write_json(self.directory / job_id / "check.json", job)
+                    except OSError:
+                        logging.warning("Could not save failed UI check %s", job_id)
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, jobs: Jobs, **kwargs):
+        self.jobs = jobs
+        super().__init__(*args, directory=str(ROOT / "nli-ui/dist/client"), **kwargs)
+
+    def _json(self, status: int, value: dict) -> None:
+        data = json.dumps(value, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _artifact(self, path: Path) -> None:
+        size = path.stat().st_size
+        start, end = 0, size - 1
+        requested = self.headers.get("Range")
+        if requested:
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", requested)
+            if match and any(match.groups()):
+                first, last = match.groups()
+                start = int(first) if first else max(0, size - int(last))
+                end = min(int(last), size - 1) if first and last else size - 1
+            if not match or not any(match.groups()) or not 0 <= start <= end < size:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+        self.send_response(206 if requested else 200)
+        self.send_header("Content-Type", ARTIFACTS[path.name])
+        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if requested:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with path.open("rb") as source:
+            source.seek(start)
+            remaining = end - start + 1
+            while remaining:
+                chunk = source.read(min(64 * 1024, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
+
+    def _local_request(self) -> bool:
+        host = urlsplit(f"http://{self.headers.get('Host', '')}").hostname
+        origin = self.headers.get("Origin")
+        return host in {"localhost", "127.0.0.1"} and (
+            not origin or origin in {"http://127.0.0.1:4173", "http://localhost:4173",
+                                    "http://127.0.0.1:8765", "http://localhost:8765"}
+        )
+
+    def do_GET(self) -> None:
+        if not self._local_request():
+            self._json(403, {"error": "Nur lokaler Zugriff ist erlaubt."})
+            return
+        path = urlsplit(self.path).path
+        if path == "/api/jobs":
+            self._json(200, {"jobs": self.jobs.all(), "configuration": configuration()})
+            return
+        match = JOB_PATH.fullmatch(path)
+        if match:
+            job_id, artifact = match.groups()
+            try:
+                job = self.jobs.snapshot(job_id)
+            except KeyError:
+                self._json(404, {"error": "Auftrag nicht gefunden."})
+                return
+            if artifact is None:
+                self._json(200, job)
+            elif artifact in {"highlights", "evidence.pdf"}:
+                if job["kind"] != "check" or job["status"] != "complete":
+                    self._json(409, {"error": "Markierungen sind nur für abgeschlossene Prüfungen verfügbar."})
+                    return
+                try:
+                    data = self.jobs.highlights(job_id)
+                    if artifact == "highlights":
+                        self._json(200, data)
+                    elif data["pdf_url"]:
+                        self._artifact(self.jobs.directory / job_id / "evidence.pdf")
+                    else:
+                        self._json(404, {"error": "Keine markierbaren Belegstellen gefunden."})
+                except (OSError, RuntimeError, ValueError):
+                    self._json(503, {"error": "Belegstellen konnten nicht markiert werden. Versuchen Sie es erneut."})
+            elif artifact in job["artifacts"]:
+                # Only public outputs of this run are downloadable; never logs or arbitrary paths.
+                self._artifact(self.jobs.directory / job_id / artifact)
+            else:
+                self._json(404, {"error": "Datei noch nicht verfügbar."})
+            return
+        if path.startswith("/api/"):
+            self._json(404, {"error": "API-Endpunkt nicht gefunden."})
+            return
+        if self.command == "HEAD":
+            super().do_HEAD()
+        else:
+            super().do_GET()
+
+    def do_HEAD(self) -> None:
+        self.do_GET()
+
+    def do_POST(self) -> None:
+        if not self._local_request():
+            self._json(403, {"error": "Nur lokaler Zugriff ist erlaubt."})
+            return
+        if self.headers.get_content_type() != "application/json":
+            self._json(415, {"error": "JSON erforderlich."})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 8192:
+                raise ValueError("Anfrage fehlt oder ist zu gross.")
+            body = json.loads(self.rfile.read(length))
+            if not isinstance(body, dict):
+                raise ValueError("JSON-Objekt erforderlich.")
+            path = urlsplit(self.path).path
+            match = JOB_PATH.fullmatch(path)
+            if match and match[2] == "resume":
+                saved = self.jobs.snapshot(match[1])
+                if not saved["can_resume"]:
+                    self._json(409, {"error": "Dieser Auftrag kann nicht fortgesetzt werden."})
+                    return
+                job = self.jobs.start("podcast", saved["vote"], resume_id=saved["id"])
+            elif path in {"/api/check", "/api/podcasts"}:
+                vote = body.get("vote")
+                if vote not in PROPOSALS:
+                    raise ValueError("Bitte wählen Sie eine gültige Vorlage.")
+                claim = body.get("claim", "")
+                if path == "/api/check" and (not isinstance(claim, str) or not 1 <= len(claim.strip()) <= 1200):
+                    raise ValueError("Bitte geben Sie eine Behauptung mit 1–1200 Zeichen ein.")
+                job = self.jobs.start("check" if path == "/api/check" else "podcast", vote, claim)
+            else:
+                self._json(404, {"error": "API-Endpunkt nicht gefunden."})
+                return
+            self._json(202, job)
+        except ValidationError:
+            self._json(503, {"error": "Serverkonfiguration fehlt oder ist ungültig. "
+                        "Setzen Sie API_KEY, BASE_URL und MODEL in .env; für Podcasts zusätzlich LLMHUB_API_KEY."})
+        except (ValueError, UnicodeError):
+            self._json(400, {"error": "Ungültige Anfrage. Vorlage wählen und eine Behauptung mit 1–1200 Zeichen eingeben."})
+        except KeyError:
+            self._json(404, {"error": "Auftrag nicht gefunden."})
+        except RuntimeError as error:
+            self._json(409, {"error": str(error)})
+        except OSError:
+            self._json(500, {"error": "Auftrag konnte nicht gespeichert werden. Prüfen Sie die Schreibrechte im Ordner runs/ui/."})
+
+
+def main() -> None:
+    # shortcut: one local user and the included German booklet; add auth/storage before hosting.
+    jobs = Jobs(ROOT / "runs/ui")
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), partial(Handler, jobs=jobs))
+    print("Voting UI: http://127.0.0.1:8765 (Ctrl+C to stop)", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

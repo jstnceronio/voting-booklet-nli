@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { build } from 'esbuild';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
+
+// Bundle JSX with Vite's installed compiler without starting a development server.
+test('shadcn views preserve results, recovery and form accessibility', async t => {
+  const cache = `${root}/node_modules/.cache`;
+  await mkdir(cache, { recursive: true });
+  const temporary = await mkdtemp(`${cache}/component-test-`);
+  t.after(() => rm(temporary, { recursive: true, force: true }));
+  await build({
+    stdin: {
+      contents: `export { ClaimResult } from './src/components/ClaimResult.jsx';
+        export { PodcastResult } from './src/components/PodcastResult.jsx';
+        export { RequestForm, proposals } from './src/components/RequestForm.jsx';
+        export { BookletViewer, EvidenceHighlights } from './src/components/BookletViewer.jsx';`,
+      resolveDir: root,
+    },
+    alias: { '@': `${root}/src` },
+    bundle: true,
+    packages: 'external',
+    platform: 'node',
+    format: 'esm',
+    splitting: true,
+    entryNames: 'components',
+    outdir: temporary,
+    outExtension: { '.js': '.mjs' },
+    jsx: 'automatic',
+  });
+  const modulePath = `${temporary}/components.mjs`;
+  const { ClaimResult, PodcastResult, RequestForm, proposals, BookletViewer, EvidenceHighlights } = await import(pathToFileURL(modulePath));
+
+  await t.test('claim evidence is escaped and the real JSON artifact remains downloadable', () => {
+    const html = render(ClaimResult, {
+      job: {
+        status: 'complete', claim: '<script>example</script>', vote: proposals[0],
+        result: { label: 2, evidence: [{ page: 7, text: '<Original quotation>' }] },
+        artifacts: { 'check.json': '/api/jobs/saved/check.json' },
+      },
+    });
+    assert.match(html, /Widerspruch zur Quelle/);
+    assert.match(html, /&lt;script&gt;example&lt;\/script&gt;/);
+    assert.match(html, /&lt;Original quotation&gt;/);
+    assert.match(html, /Seite 7 im Büchlein ansehen/);
+    assert.match(html, /href="\/api\/jobs\/saved\/check.json"/);
+    assert.match(html, /data-slot="badge"/);
+    assert.doesNotMatch(html, /<script>/);
+  });
+
+  await t.test('finished audio with a partial review stays incomplete and offers resume', () => {
+    const html = render(PodcastResult, {
+      job: {
+        vote: proposals[0], status: 'complete', stage: 'complete', review_status: 'partial',
+        can_resume: true, duration_seconds: 481,
+        artifacts: { 'podcast.wav': '/audio.wav', 'review.html': '/review.html' },
+      },
+      canStart: true,
+    });
+    assert.match(html, /Faktenprüfung unvollständig/);
+    assert.match(html, /Aussagen prüfen<\/span><span[^>]*>Unvollständig/);
+    assert.match(html, /Faktenprüfung fortsetzen/);
+    assert.match(html, /8:01 Min/);
+    assert.match(html, /src="\/audio.wav"/);
+  });
+
+  await t.test('a recording failure keeps the transcript and disables resume when unavailable', () => {
+    const html = render(PodcastResult, {
+      job: {
+        vote: proposals[0], status: 'failed', stage: 'audio', can_resume: true,
+        error: 'Recording failed', artifacts: { 'final-script.md': '/transcript.md' },
+      },
+      canStart: false,
+    });
+    assert.match(html, /href="\/transcript.md"/);
+    assert.match(html, /role="alert"/);
+    assert.match(html, /disabled=""/);
+    assert.match(html, /Gespeicherten Auftrag fortsetzen/);
+  });
+
+  await t.test('the form has labelled tabs and controls, and offline submission is disabled', () => {
+    const html = render(RequestForm, {
+      mode: 'check', proposal: proposals[0], claim: '', ready: false,
+    });
+    assert.match(html, /role="tablist"/);
+    assert.match(html, /aria-label="Arbeitsbereich"/);
+    assert.match(html, /role="tabpanel"/);
+    assert.match(html, /for="claim"/);
+    assert.match(html, /for="proposal"/);
+    assert.match(html, /type="submit"[^>]*disabled=""/);
+  });
+
+  await t.test('evidence markers use page-relative geometry and the viewer links to the PDF', () => {
+    const html = render(EvidenceHighlights, { rects: [{ x: 0.1, y: 0.2, width: 0.3, height: 0.04 }] });
+    assert.match(html, /left:10%;top:20%;width:30%;height:4%/);
+    assert.match(html, /pointer-events-none/);
+    assert.match(html, /aria-hidden="true"/);
+    const viewer = render(BookletViewer, { page: 7 });
+    assert.match(viewer, /href="\/booklet\/2026_06_14_de.pdf#page=7"/);
+    assert.doesNotMatch(viewer, /page-07\.png/);
+    assert.match(viewer, /Dokumentvorschau, Seite 7/);
+    assert.doesNotMatch(viewer, /Belegstelle markiert/);
+  });
+});
