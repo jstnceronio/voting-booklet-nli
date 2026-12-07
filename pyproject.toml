@@ -8,8 +8,6 @@ dependencies = [
     "openai>=3.45.0",
     "pydantic-settings>=2.16.2",
     "pymupdf>=2.1",
-    "rapidfuzz>=3.14.6",
-    "scikit-learn>=1.9.1",
 ]
 
 [project.scripts]

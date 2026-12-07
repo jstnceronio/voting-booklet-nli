@@ -1190,8 +1190,6 @@ dependencies = [
     { name = "openai" },
     { name = "pydantic-settings" },
     { name = "pymupdf" },
-    { name = "rapidfuzz" },
-    { name = "scikit-learn" },
 ]
 
 [package.dev-dependencies]
@@ -1205,8 +1203,6 @@ requires-dist = [
     { name = "openai", specifier = ">=3.45.0" },
     { name = "pydantic-settings", specifier = ">=2.16.2" },
     { name = "pymupdf", specifier = ">=2.1" },
-    { name = "rapidfuzz", specifier = ">=3.14.6" },
-    { name = "scikit-learn", specifier = ">=1.9.1" },
 ]
 
 [package.metadata.requires-dev]

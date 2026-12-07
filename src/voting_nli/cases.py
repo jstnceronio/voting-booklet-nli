@@ -70,7 +70,6 @@ def load_cases(input_path: Path, output_path: Path) -> list[Case]:
     """Validate and load every source before the output file is opened."""
     cases = []
     booklets: dict[Path, Booklet] = {}
-    resolved_output = output_path.resolve()
     with input_path.open(encoding="utf-8") as inputs:
         for line_number, line in enumerate(inputs, start=1):
             try:
@@ -85,13 +84,12 @@ def load_cases(input_path: Path, output_path: Path) -> list[Case]:
 
                 passages = None
                 if "booklet" in data:
-                    pdf_path = input_path.parent / required_text(data["booklet"], "path")
-                    resolved_pdf = pdf_path.resolve()
-                    if resolved_pdf == resolved_output:
+                    pdf_path = (input_path.parent / required_text(data["booklet"], "path")).resolve()
+                    if pdf_path == output_path.resolve():
                         raise ValueError("Output must not overwrite a source booklet.")
-                    if resolved_pdf not in booklets:
-                        booklets[resolved_pdf] = read_booklet(pdf_path)
-                    booklet = booklets[resolved_pdf]
+                    if pdf_path not in booklets:
+                        booklets[pdf_path] = read_booklet(pdf_path)
+                    booklet = booklets[pdf_path]
                     reference, passages = booklet.reference, booklet.passages
                 else:
                     reference = required_text(data["reference"], "text")

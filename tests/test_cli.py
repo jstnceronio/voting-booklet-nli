@@ -12,13 +12,63 @@ import unittest
 from unittest.mock import Mock, patch
 
 import pymupdf
+from httpx2 import Request
 from openai import APIConnectionError
 
-from voting_nli.cases import load_cases, read_booklet
+from voting_nli.cases import Passage, load_cases, read_booklet
 from voting_nli.cli import main
+from voting_nli.nli import Classifier
 
 
 class CLITest(unittest.TestCase):
+    def test_dialogue_handler_receives_generation_resume_and_draft_arguments(self):
+        variants = [
+            ([], False, None),
+            (["--resume"], True, None),
+            (["--draft", "edited.json"], False, Path("edited.json")),
+        ]
+        for flags, resume, draft_path in variants:
+            with (
+                self.subTest(flags=flags),
+                patch("voting_nli.dialogue.cli.generate_dialogue") as generate,
+                redirect_stdout(io.StringIO()) as output,
+            ):
+                generate.return_value = Path("runs/excerpt/verification.json")
+                main([
+                    "dialogue", "--pdf", "booklet.pdf", "--vote", "Änderung",
+                    "--output-dir", "runs/excerpt", *flags,
+                ])
+                generate.assert_called_once_with(
+                    Path("booklet.pdf"), "Änderung", Path("runs/excerpt"),
+                    resume=resume, draft_path=draft_path,
+                )
+                self.assertEqual(json.loads(output.getvalue()), {
+                    "verification": "runs/excerpt/verification.json",
+                })
+
+    def test_dialogue_claim_requires_support_from_selected_citations(self):
+        context = "Host: When would it start? Explainer: It would start in June."
+        reference = "[Page 1]\nThe proposal would enter into force in June.\n\n[Page 2]\nThe vote is in May."
+        passages = [
+            Passage("p1:0", 1, "The proposal would enter into force in June."),
+            Passage("p2:0", 2, "The vote is in May."),
+        ]
+        metrics = {"input_tokens": 10, "output_tokens": 1, "inference_time_ms": 2}
+        model = Mock()
+        model.get_response.side_effect = [("0", metrics), ('["p2:0"]', metrics), ("1", metrics)]
+
+        with redirect_stderr(io.StringIO()):
+            result = Classifier(model).classify_with_evidence(
+                reference, "It would start in June.", passages=passages, claim_context=context,
+            )
+
+        self.assertEqual(result, (1, [], {"input_tokens": 30, "output_tokens": 3, "inference_time_ms": 6}))
+        first, _, grounding = [call.args[0] for call in model.get_response.call_args_list]
+        self.assertIn("The claim is a verbatim dialogue span", first)
+        grounding_input = json.loads(grounding.split("Input:", 1)[1])
+        self.assertEqual(grounding_input["claim_context"], context)
+        self.assertEqual(grounding_input["reference"], "[Page 2]\nThe vote is in May.")
+
     def test_checked_in_examples_load(self):
         root = Path(__file__).resolve().parents[1]
         for filename, expected_booklet_cases in (
@@ -44,7 +94,7 @@ class CLITest(unittest.TestCase):
             stdout = io.StringIO()
             metrics = {"input_tokens": 120, "output_tokens": 1, "inference_time_ms": 10}
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stdout(stdout),
                 redirect_stderr(io.StringIO()) as progress,
             ):
@@ -73,7 +123,7 @@ class CLITest(unittest.TestCase):
         for arguments in ([], ["--input", "cases.jsonl"], ["--output", "predictions.jsonl"]):
             with (
                 self.subTest(arguments=arguments),
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stderr(io.StringIO()) as errors,
                 self.assertRaises(SystemExit) as raised,
             ):
@@ -103,7 +153,7 @@ class CLITest(unittest.TestCase):
             output_path.write_text("previous output\n", encoding="utf-8")
             errors = io.StringIO()
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stderr(errors),
                 self.assertRaises(SystemExit) as raised,
             ):
@@ -143,7 +193,7 @@ class CLITest(unittest.TestCase):
             metrics = {"input_tokens": 120, "output_tokens": 1, "inference_time_ms": 10}
             stdout = io.StringIO()
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 patch("voting_nli.cases.read_booklet", wraps=read_booklet) as extract_pdf,
                 redirect_stdout(stdout),
                 redirect_stderr(io.StringIO()) as messages,
@@ -156,7 +206,7 @@ class CLITest(unittest.TestCase):
 
             self.assertEqual(stdout.getvalue(), "")
             self.assertIn(f"Wrote 4 predictions to {output_path}.", messages.getvalue())
-            extract_pdf.assert_called_once_with(pdf)
+            extract_pdf.assert_called_once_with(pdf.resolve())
             predictions = [json.loads(line) for line in output_path.read_text().splitlines()]
             self.assertEqual([row["id"] for row in predictions], [case["id"] for case in cases])
             self.assertEqual([row["label"] for row in predictions], [1, 0, 2, 0])
@@ -197,7 +247,7 @@ class CLITest(unittest.TestCase):
                 inputs.write_text(json.dumps(case) + "\n", encoding="utf-8")
                 outputs.write_text("previous output\n", encoding="utf-8")
                 with (
-                    patch("voting_nli.cli.Model") as model,
+                    patch("voting_nli.nli.cli.Model") as model,
                     redirect_stderr(io.StringIO()),
                     self.assertRaises(SystemExit) as raised,
                 ):
@@ -218,7 +268,7 @@ class CLITest(unittest.TestCase):
             inputs.write_text(json.dumps({"id": "booklet", "booklet": {"path": pdf.name},
                                           "claim": {"text": "Claim."}}) + "\n", encoding="utf-8")
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stderr(io.StringIO()) as errors,
                 self.assertRaises(SystemExit),
             ):
@@ -246,7 +296,7 @@ class CLITest(unittest.TestCase):
                 {"input_tokens": 130, "output_tokens": 9, "inference_time_ms": 150.25},
             ]
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stdout(stdout),
                 redirect_stderr(io.StringIO()),
             ):
@@ -281,6 +331,8 @@ class CLITest(unittest.TestCase):
             (["--version"], "voting-nli 0.1.0"),
             (["batch", "--help"], "--input"),
             (["check", "--help"], "--claim"),
+            (["dialogue", "--help"], "After an API failure"),
+            (["audio", "--help"], "Ono_anna"),
         ):
             with self.subTest(arguments=arguments), tempfile.TemporaryDirectory() as directory:
                 result = subprocess.run(
@@ -302,7 +354,7 @@ class CLITest(unittest.TestCase):
         ):
             with (
                 self.subTest(arguments=arguments),
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stderr(io.StringIO()),
                 self.assertRaises(SystemExit) as raised,
             ):
@@ -312,7 +364,7 @@ class CLITest(unittest.TestCase):
 
     def test_batch_cannot_overwrite_input(self):
         with (
-            patch("voting_nli.cli.Model") as model,
+            patch("voting_nli.nli.cli.Model") as model,
             redirect_stderr(io.StringIO()) as errors,
             self.assertRaises(SystemExit) as raised,
         ):
@@ -330,7 +382,7 @@ class CLITest(unittest.TestCase):
                 inputs.write_text(contents, encoding="utf-8")
                 outputs.write_text("previous output\n", encoding="utf-8")
                 with (
-                    patch("voting_nli.cli.Model") as model,
+                    patch("voting_nli.nli.cli.Model") as model,
                     redirect_stderr(io.StringIO()) as errors,
                     self.assertRaises(SystemExit) as raised,
                 ):
@@ -343,7 +395,7 @@ class CLITest(unittest.TestCase):
     def test_failed_or_interrupted_batch_preserves_output_and_cleans_up(self):
         failures = [
             ValueError("Invalid NLI response: 'unknown'"),
-            APIConnectionError(request=Mock()),
+            APIConnectionError(request=Request("POST", "https://example.invalid/v1/chat/completions")),
             OSError("Cannot write predictions"),
             KeyboardInterrupt(),
         ]
@@ -357,7 +409,7 @@ class CLITest(unittest.TestCase):
                 inputs.write_text("".join(json.dumps(case) + "\n" for case in cases), encoding="utf-8")
                 outputs.write_text("previous output\n", encoding="utf-8")
                 with (
-                    patch("voting_nli.cli.Model") as model,
+                    patch("voting_nli.nli.cli.Model") as model,
                     redirect_stderr(io.StringIO()) as errors,
                     redirect_stdout(io.StringIO()) as stdout,
                     self.assertRaises(SystemExit) as raised,
@@ -390,7 +442,7 @@ class CLITest(unittest.TestCase):
             ]
 
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stderr(io.StringIO()) as errors,
                 self.assertRaises(SystemExit) as raised,
             ):
@@ -401,7 +453,7 @@ class CLITest(unittest.TestCase):
             self.assertEqual(outputs.read_text(), "previous output\n")
             self.assertEqual(model.return_value.get_response.call_count, 4)
 
-            with patch("voting_nli.cli.Model") as model, redirect_stderr(io.StringIO()) as progress:
+            with patch("voting_nli.nli.cli.Model") as model, redirect_stderr(io.StringIO()) as progress:
                 model.return_value.get_response.side_effect = responses
                 main([*args, "--skip-invalid-labels"])
 
@@ -422,7 +474,7 @@ class CLITest(unittest.TestCase):
         for failure in (ValueError("Invalid NLI response"), RuntimeError("Cannot read PDF")):
             with (
                 self.subTest(failure=failure),
-                patch("voting_nli.cli.check_booklet", side_effect=failure),
+                patch("voting_nli.nli.cli.check_booklet", side_effect=failure),
                 redirect_stderr(io.StringIO()) as errors,
                 redirect_stdout(io.StringIO()) as stdout,
                 self.assertRaises(SystemExit) as raised,
@@ -449,7 +501,7 @@ class CLITest(unittest.TestCase):
             outputs.write_text("previous output\n", encoding="utf-8")
             metrics = {"input_tokens": 100, "output_tokens": 1, "inference_time_ms": 10}
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stderr(io.StringIO()) as errors,
                 redirect_stdout(io.StringIO()) as stdout,
                 self.assertRaises(SystemExit) as raised,
@@ -466,7 +518,7 @@ class CLITest(unittest.TestCase):
             self.assertEqual(stdout.getvalue(), "")
 
             with (
-                patch("voting_nli.cli.Model") as model,
+                patch("voting_nli.nli.cli.Model") as model,
                 redirect_stderr(io.StringIO()) as progress,
             ):
                 model.return_value.get_response.side_effect = [
@@ -488,7 +540,7 @@ class CLITest(unittest.TestCase):
         with (
             patch.dict(os.environ, {}, clear=True),
             patch("voting_nli.model.Settings.model_config", {"env_file": None}),
-            patch("voting_nli.cli.read_booklet", return_value="Reference."),
+            patch("voting_nli.nli.cli.read_booklet", return_value="Reference."),
             redirect_stderr(io.StringIO()) as errors,
             self.assertRaises(SystemExit) as raised,
         ):
@@ -502,11 +554,10 @@ class CLITest(unittest.TestCase):
         from pydantic import ValidationError
 
         with self.assertRaises(ValidationError) as invalid:
-            Settings(_env_file=None, api_key="private-api-key", base_url="url", model="model",
-                     unexpected="private-api-key")
+            Settings(_env_file=None, api_key={"value": "private-api-key"}, base_url="url", model="model")
         with (
-            patch("voting_nli.cli.Model", side_effect=invalid.exception),
-            patch("voting_nli.cli.read_booklet", return_value="Reference."),
+            patch("voting_nli.nli.cli.Model", side_effect=invalid.exception),
+            patch("voting_nli.nli.cli.read_booklet", return_value="Reference."),
             redirect_stderr(io.StringIO()) as errors,
             self.assertRaises(SystemExit) as raised,
         ):
