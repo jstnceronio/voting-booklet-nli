@@ -421,7 +421,7 @@ class CLITest(unittest.TestCase):
                 self.assertRaises(SystemExit) as raised,
             ):
                 model.return_value.get_response.side_effect = [
-                    ("0", metrics), ("2", metrics), ("[]", metrics), ("[]", metrics),
+                    ("0", metrics), ("2", metrics), ("null", metrics), ("null", metrics),
                 ]
                 main(["batch", "-i", str(inputs), "-o", str(outputs)])
             self.assertEqual(raised.exception.code, 1)

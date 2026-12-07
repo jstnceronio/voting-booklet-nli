@@ -140,7 +140,7 @@ class Classifier:
 
             Select source evidence for the supplied NLI prediction.
             0 = entailment; 2 = contradiction.
-            Return only a JSON list of 1 to 5 distinct passage IDs, most relevant first.
+            Return only a JSON list of up to 5 distinct passage IDs, most relevant first.
             Each item must be an ID string, for example ["p1:0"], not an object.
             For entailment, select evidence supporting the entire claim.
             For contradiction, select evidence establishing a conflict with the claim.
@@ -180,20 +180,23 @@ class Classifier:
                         item["id"] if isinstance(item, dict) and item.keys() == {"id"} else item
                         for item in ids
                     ]
+                    if attempt == 1 and claim_context is not None and all(isinstance(item, str) for item in ids):
+                        valid_ids = list(dict.fromkeys(item for item in ids if item in source))
+                        ids = valid_ids[:MAX_EVIDENCE_QUOTES] or ids
                 if not (
-                    isinstance(ids, list) and 1 <= len(ids) <= MAX_EVIDENCE_QUOTES
+                    isinstance(ids, list) and len(ids) <= MAX_EVIDENCE_QUOTES
                     and all(isinstance(item, str) and item in source for item in ids)
                     and len(set(ids)) == len(ids)
                 ):
                     count = len(ids) if isinstance(ids, list) else "not a list"
                     raise ValueError(
-                        f"Expected 1 to 5 distinct supplied passage IDs; received {count}. "
+                        f"Expected a list of up to 5 distinct supplied passage IDs; received {count}. "
                         "Remove excess entries, duplicates and unknown IDs."
                     )
             except ValueError as error:
                 if attempt == 1:
                     raise ValueError(
-                        "Invalid or empty evidence selection after two attempts. "
+                        "Invalid evidence selection after two attempts. "
                         f"Validation error: {error}. Last response: {response!r:.200}"
                     ) from error
                 prompt += (
@@ -219,14 +222,16 @@ class Classifier:
         if passages is not None and label in {0, 2}:
             evidence, evidence_metrics = self.select_evidence(passages, claim, label, vote, claim_context=claim_context)
             metrics = _sum_metrics(metrics, evidence_metrics)
-            if label == 0 and claim_context is not None:
-                # Broad booklet agreement must also hold against the actual cited passages.
+            if not evidence:
+                return 1, [], metrics
+            if claim_context is not None:
+                # The booklet verdict must also hold against the actual cited passages.
                 cited_reference = "\n\n".join(f"[Page {item['page']}]\n{item['text']}" for item in evidence)
                 if cited_reference != reference:
                     grounded_label, grounding_metrics = self.classify(
                         cited_reference, claim, vote, claim_context=claim_context,
                     )
                     metrics = _sum_metrics(metrics, grounding_metrics)
-                    if grounded_label != 0:
+                    if grounded_label != label:
                         return 1, [], metrics
         return label, evidence, metrics
