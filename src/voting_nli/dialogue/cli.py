@@ -6,7 +6,7 @@ from pathlib import Path
 
 from voting_nli.dialogue.audio import VOICES, render_audio
 from voting_nli.dialogue.podcast import generate_podcast
-from voting_nli.dialogue.pipeline import create_podcast
+from voting_nli.dialogue.pipeline import LANGUAGES, create_podcast
 from voting_nli.dialogue.workflow import generate_dialogue
 
 
@@ -25,6 +25,7 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     )
     podcast.add_argument("--pdf", type=Path, required=True, help="Source voting booklet PDF.")
     podcast.add_argument("--vote", required=True, help="Proposal name from the booklet.")
+    podcast.add_argument("--language", choices=LANGUAGES, default="de", help="Spoken language (default: de).")
     podcast.add_argument("--output-dir", type=Path, required=True, help="New directory for this run.")
     podcast.add_argument("--resume", action="store_true", help="Resume generation, speech or an incomplete review using checkpoints.")
     podcast.set_defaults(
@@ -92,7 +93,7 @@ def _run_dialogue(args: argparse.Namespace) -> None:
 
 
 def _run_podcast(args: argparse.Namespace) -> None:
-    result = create_podcast(args.pdf, args.vote, args.output_dir, resume=args.resume)
+    result = create_podcast(args.pdf, args.vote, args.output_dir, resume=args.resume, language=args.language)
     print(json.dumps(result, ensure_ascii=False))
 
 

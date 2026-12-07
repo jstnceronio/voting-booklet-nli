@@ -234,6 +234,7 @@ def _verify_claim(
 
 def _verify_round(
     log: dict, log_path: Path, classifier: Classifier, passages_by_id: dict[str, Passage],
+    *, max_workers: int = 4,
 ) -> None:
     """Check pending claims concurrently; only this thread writes checkpoints."""
     current = log["rounds"][-1]
@@ -241,17 +242,20 @@ def _verify_round(
     claim_context = json.dumps(current["turns"], ensure_ascii=False) if current.get("turns") else None
     completed = sum("label" in claim for claim in claims)
     failures = []
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        pending = {
-            pool.submit(
-                _verify_claim, claim, classifier, passages_by_id, log["vote"],
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        pending = {}
+        for claim in claims:
+            if "label" in claim:
+                continue
+            checked_claim = claim.copy()
+            future = pool.submit(
+                _verify_claim, checked_claim, classifier, passages_by_id, log["vote"],
                 full_booklet=log["verification_method"] == PODCAST_VERIFICATION_METHOD,
                 claim_context=claim_context,
-            ): claim
-            for claim in claims if "label" not in claim
-        }
+            )
+            pending[future] = claim, checked_claim
         for future in as_completed(pending):
-            claim = pending[future]
+            claim, checked_claim = pending[future]
             try:
                 label, evidence, metrics = future.result()
             except Exception as error:
@@ -259,7 +263,7 @@ def _verify_round(
                 detail = f": {error}" if isinstance(error, TimeoutError) else "."
                 print(f"Dialogue: {claim['id']} failed ({type(error).__name__}){detail}", file=sys.stderr)
                 continue
-            claim.update(label=label, evidence=evidence, metrics=metrics)
+            claim.update(checked_claim, label=label, evidence=evidence, metrics=metrics)
             completed += 1
             write_json(log_path, log)
             print(

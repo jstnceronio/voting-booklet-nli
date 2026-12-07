@@ -1,5 +1,7 @@
 """Review the recorded transcript without changing it or blocking its audio."""
 
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import hashlib
 from html import escape
 import json
@@ -14,9 +16,42 @@ from voting_nli.nli import Classifier
 
 
 LABELS = {0: "Supported", 1: "Unsupported", 2: "Contradicted", None: "Unchecked"}
+EXTRACTION_WORKERS = 4
+CLAIM_WORKERS = 8
 
 
-def _highlight(text: str, claims: list[dict]) -> str:
+REVIEW_LABELS = {
+    "de": {0: "Gestützt", 1: "Nicht ausreichend belegt", 2: "Widersprochen", None: "Nicht geprüft"},
+    "fr": {0: "Confirmé", 1: "Non étayé", 2: "Contredit", None: "Non vérifié"},
+    "it": {0: "Confermato", 1: "Non corroborato", 2: "Contraddetto", None: "Non verificato"},
+    "en": LABELS,
+}
+
+# Title, recording link, transcript link, notice, incomplete-check label, page label, no citation.
+REVIEW_TEXT = {
+    "de": ("Podcast-Prüfbericht", "Podcast anhören", "Originaltranskript",
+           "Die automatische Prüfung kann Fehler enthalten. Aufnahme und Transkript wurden unverändert übernommen.",
+           "Unvollständige Prüfung", "Seite", "Kein Quellenzitat verfügbar."),
+    "fr": ("Rapport de vérification du podcast", "Écouter le podcast", "Transcription originale",
+           "La vérification automatique peut comporter des erreurs. L’enregistrement et la transcription sont reproduits tels quels.",
+           "Vérification incomplète", "Page", "Aucun extrait de la source disponible."),
+    "it": ("Rapporto di verifica del podcast", "Ascolta il podcast", "Trascrizione originale",
+           "La verifica automatica può contenere errori. La registrazione e la trascrizione sono riportate come in origine.",
+           "Verifica incompleta", "Pagina", "Nessuna citazione della fonte disponibile."),
+    "en": ("Podcast fact-check", "Listen to the podcast", "Original transcript",
+           "The automated review may contain errors. The recording and transcript are reproduced as recorded.",
+           "Check incomplete", "Page", "No source quotation available."),
+}
+
+REVIEW_STATUS = {
+    "de": {"complete": "Abgeschlossen", "partial": "Unvollständig"},
+    "fr": {"complete": "Terminé", "partial": "Incomplet"},
+    "it": {"complete": "Completata", "partial": "Incompleta"},
+    "en": {"complete": "Complete", "partial": "Incomplete"},
+}
+
+
+def _highlight(text: str, claims: list[dict], labels: dict = LABELS) -> str:
     ranges = []
     for claim in claims:
         if claim.get("label") == 0:
@@ -27,57 +62,59 @@ def _highlight(text: str, claims: list[dict]) -> str:
     boundaries = sorted({0, len(text)} | {point for start, end, _ in ranges for point in (start, end)})
     fragments = []
     for start, end in zip(boundaries, boundaries[1:]):
-        labels = [label for a, b, label in ranges if a <= start < b]
+        overlapping = [label for a, b, label in ranges if a <= start < b]
         fragment = escape(text[start:end])
-        if labels:
-            label = max(labels, key=lambda value: {None: 0, 1: 1, 2: 2}[value])
+        if overlapping:
+            label = max(overlapping, key=lambda value: {None: 0, 1: 1, 2: 2}[value])
             name = LABELS[label]
-            fragment = f'<mark class="{name.lower()}" title="{name}">{fragment}</mark>'
+            fragment = f'<mark class="{name.lower()}" title="{escape(labels[label])}">{fragment}</mark>'
         fragments.append(fragment)
     return "".join(fragments)
 
 
 def _write_review(path: Path, script: dict, review: dict) -> None:
+    language = script.get("language", "de")
+    labels = REVIEW_LABELS[language]
+    title, listen, transcript, notice, incomplete, page_label, no_citation = REVIEW_TEXT[language]
+    status = REVIEW_STATUS[language][review["status"]]
     current = review["rounds"][0]
     claims = current["claims"]
     non_factual = {entry["turn_id"] for entry in current["non_factual_turns"]}
     parts = [
-        '<!doctype html><html lang="de"><meta charset="utf-8">',
+        f'<!doctype html><html lang="{language}"><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        '<title>Podcast factual review</title>',
+        f'<title>{title}</title>',
         '<style>body{font:18px/1.65 system-ui;max-width:900px;margin:40px auto;padding:0 24px;color:#20242a}'
         'mark{color:inherit;padding:1px 0}.contradicted{background:#ffd0cd}.unsupported{background:#ffe6a6}'
         '.unchecked{background:#e4e7eb}article{margin:28px 0}blockquote{border-left:3px solid #aaa;padding-left:16px}'
         'li{margin:12px 0}small{color:#50565e}</style>',
         f'<h1>{escape(script["vote"])}</h1>',
-        '<p><a href="podcast.wav">Listen to the podcast</a> · <a href="final-script.md">Original transcript</a></p>',
-        f'<p>Review status: <strong>{escape(review["status"])}</strong>. '
-        'Automated findings are advisory and may be wrong. The recording and its text were not corrected.</p>',
-        '<p><mark class="contradicted">Contradicted</mark>: source conflicts with the claim. '
-        '<mark class="unsupported">Unsupported</mark>: sufficient support was not found. '
-        '<mark class="unchecked">Unchecked</mark>: the check could not be completed.</p>',
+        f'<p><a href="podcast.wav">{listen}</a> · <a href="final-script.md">{transcript}</a></p>',
+        f'<p>{title} · <strong>{status}</strong>. {notice}</p>',
+        f'<p><mark class="contradicted">{labels[2]}</mark> · '
+        f'<mark class="unsupported">{labels[1]}</mark> · <mark class="unchecked">{labels[None]}</mark></p>',
     ]
     for error in review["errors"]:
-        parts.append(f'<p>Check incomplete: {escape(error["section"])} ({escape(error["error_type"])}).</p>')
+        parts.append(f'<p>{incomplete}: {escape(error["section"])} ({escape(error["error_type"])}).</p>')
     by_id = {turn["id"]: turn for turn in script["turns"]}
     for section in script["sections"]:
         parts.append(f'<h2>{escape(section["title"])}</h2>')
         for turn_id in section["turn_ids"]:
             turn = by_id[turn_id]
             selected = [claim for claim in claims if claim["turn_id"] == turn_id]
-            text = _highlight(turn["text"], selected)
+            text = _highlight(turn["text"], selected, labels)
             if not selected and turn_id not in non_factual:
-                text = f'<mark class="unchecked" title="Unchecked">{escape(turn["text"])}</mark>'
+                text = f'<mark class="unchecked" title="{labels[None]}">{escape(turn["text"])}</mark>'
             parts.append(f'<article><small>{escape(turn_id)} · {escape(turn["speaker"])}</small><p>{text}</p>')
             flagged = [claim for claim in selected if claim.get("label") != 0]
             if flagged:
                 parts.append('<ul>')
                 for claim in flagged:
-                    parts.append(f'<li><strong>{LABELS[claim.get("label")]}</strong>: {escape(claim["text"])}')
+                    parts.append(f'<li><strong>{labels[claim.get("label")]}</strong>: {escape(claim["text"])}')
                     for evidence in claim.get("evidence", []):
-                        parts.append(f'<blockquote>Page {evidence["page"]}: {escape(evidence["text"])}</blockquote>')
+                        parts.append(f'<blockquote>{page_label} {evidence["page"]}: {escape(evidence["text"])}</blockquote>')
                     if not claim.get("evidence"):
-                        parts.append('<p><small>No supporting source quotation available.</small></p>')
+                        parts.append(f'<p><small>{no_citation}</small></p>')
                     parts.append('</li>')
                 parts.append('</ul>')
             parts.append('</article>')
@@ -105,26 +142,35 @@ def review_podcast(script: dict, script_path: Path, booklet: Booklet, model: Mod
     write_json(path, review)
     by_id = {turn["id"]: turn for turn in script["turns"]}
     current = review["rounds"][0]
-    for index, section in enumerate(script["sections"]):
-        if index in review["extracted_sections"]:
-            continue
-        turns = [by_id[turn_id] for turn_id in section["turn_ids"]]
-        try:
-            claims, non_factual = _request_validated(
-                model, prompts.extraction(script["vote"], turns), review,
-                f"post-recording extraction {index + 1}", lambda data: _validate_extraction(data, turns),
+    with ThreadPoolExecutor(max_workers=EXTRACTION_WORKERS) as pool:
+        pending = []
+        for index, section in enumerate(script["sections"]):
+            if index in review["extracted_sections"]:
+                continue
+            turns = [by_id[turn_id] for turn_id in section["turn_ids"]]
+            section_log = {"model_calls": []}
+            future = pool.submit(
+                _request_validated, model, prompts.extraction(script["vote"], turns), section_log,
+                f"post-recording extraction {index + 1}", partial(_validate_extraction, turns=turns),
             )
-        except Exception as error:
-            review["errors"].append({"section": section["title"], "error_type": type(error).__name__})
-        else:
-            for claim in claims:
-                claim.update(id=f"c{len(current['claims']) + 1:03d}", passage_ids=[])
-                current["claims"].append(claim)
-            current["non_factual_turns"].extend(non_factual)
-            review["extracted_sections"].append(index)
-        write_json(path, review)
+            pending.append((index, section["title"], section_log, future))
+        # Only this thread assigns claim IDs and writes checkpoints.
+        for index, title, section_log, future in pending:
+            try:
+                claims, non_factual = future.result()
+            except Exception as error:
+                review["errors"].append({"section": title, "error_type": type(error).__name__})
+            else:
+                for claim in claims:
+                    claim.update(id=f"c{len(current['claims']) + 1:03d}", passage_ids=[])
+                    current["claims"].append(claim)
+                current["non_factual_turns"].extend(non_factual)
+                review["extracted_sections"].append(index)
+            review["model_calls"].extend(section_log["model_calls"])
+            write_json(path, review)
     try:
-        _verify_round(review, path, Classifier(model), {passage.id: passage for passage in booklet.passages})
+        _verify_round(review, path, Classifier(model), {passage.id: passage for passage in booklet.passages},
+                      max_workers=CLAIM_WORKERS)
     except Exception as error:
         review["errors"].append({"section": "Claim checks", "error_type": type(error).__name__})
     review["status"] = "partial" if review["errors"] else "complete"

@@ -74,8 +74,8 @@ class WebTest(unittest.TestCase):
     def test_podcast_outputs_progress_downloads_and_incomplete_review_resume(self):
         calls = []
 
-        def generate(pdf, vote, directory, resume=False):
-            calls.append(resume)
+        def generate(pdf, vote, directory, resume=False, *, language):
+            calls.append((pdf.name, vote, language, resume))
             directory.mkdir(exist_ok=True)
             (directory / 'draft.json').write_text('{}')
             (directory / 'podcast.wav').write_bytes(b'RIFF example audio')

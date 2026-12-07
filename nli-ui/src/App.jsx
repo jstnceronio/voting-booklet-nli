@@ -5,7 +5,7 @@ import { BookletViewer } from './components/BookletViewer.jsx';
 import { ClaimResult } from './components/ClaimResult.jsx';
 import { JobHistory } from './components/JobHistory.jsx';
 import { PodcastResult } from './components/PodcastResult.jsx';
-import { proposals, RequestForm } from './components/RequestForm.jsx';
+import { RequestForm } from './components/RequestForm.jsx';
 import { Section } from './components/Section.jsx';
 import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
 
@@ -143,13 +143,13 @@ export function App() {
 
             <div className="mt-6 space-y-3 empty:hidden">
               {connection !== 'connected' && (
-                <Alert role="status"><AlertDescription>{connectionError || 'Verbindung wird hergestellt …'}</AlertDescription></Alert>
+                <Alert role="status"><AlertDescription>{t(connectionError || 'Verbindung wird hergestellt …')}</AlertDescription></Alert>
               )}
               {configuration?.issues.length > 0 && (
                 <Alert role="status">
-                  <AlertTitle>Konfiguration vervollständigen</AlertTitle>
+                  <AlertTitle>{t('Konfiguration vervollständigen')}</AlertTitle>
                   <AlertDescription>
-                    <ul className="list-disc space-y-2 pl-4">{configuration.issues.map(issue => <li key={issue}>{issue}</li>)}</ul>
+                    <ul className="list-disc space-y-2 pl-4">{configuration.issues.map(issue => <li key={issue}>{t(issue)}</li>)}</ul>
                   </AlertDescription>
                 </Alert>
               )}
@@ -160,8 +160,8 @@ export function App() {
         <div className="main-content">
           <div className="review-grid">
             <div className="min-w-0 space-y-5">
-              <div id="results" ref={resultRef} tabIndex={-1} className="focus-region" aria-label="Auftragsergebnis">
-                <Section title={mode === 'check' ? 'Prüfergebnis' : 'Podcast'} id="result-content"
+              <div id="results" ref={resultRef} tabIndex={-1} className="focus-region" aria-label={t('Auftragsergebnis')}>
+                <Section title={mode === 'check' ? t('Prüfergebnis') : 'Podcast'} id="result-content"
                   open={resultOpen} onOpenChange={setResultOpen}>
                   <div className="break-words" aria-busy={active(job)}>
                     {mode === 'check'
@@ -171,7 +171,7 @@ export function App() {
                 </Section>
               </div>
 
-              <Section title="Verlauf" detail={jobs.length ? String(jobs.length) : undefined}
+              <Section title={t('Verlauf')} detail={jobs.length ? String(jobs.length) : undefined}
                 id="history-content" open={historyOpen} onOpenChange={setHistoryOpen}>
                 <JobHistory jobs={jobs} selectedId={job?.id} onSelect={selectJob} disabled={submitting} />
               </Section>
@@ -187,6 +187,6 @@ export function App() {
           </div>
         </div>
       </main>
-    </>
+    </LanguageContext.Provider>
   );
 }

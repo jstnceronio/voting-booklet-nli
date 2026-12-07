@@ -23,15 +23,15 @@ export function RequestForm({ mode, onModeChange, proposal, onProposalChange, cl
 
   return (
     <Tabs value={mode} onValueChange={onModeChange} className="gap-6">
-      <TabsList className="h-11 w-full" aria-label="Arbeitsbereich">
-        <TabsTrigger value="check" disabled={submitting} className="gap-2"><Search />Prüfen</TabsTrigger>
+      <TabsList className="h-11 w-full" aria-label={t('Arbeitsbereich')}>
+        <TabsTrigger value="check" disabled={submitting} className="gap-2"><Search />{t('Prüfen')}</TabsTrigger>
         <TabsTrigger value="podcast" disabled={submitting} className="gap-2"><Headphones />Podcast</TabsTrigger>
       </TabsList>
 
       <form onSubmit={onSubmit} className="space-y-5">
         <fieldset disabled={submitting} className="min-w-0 space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="proposal">Vorlage</Label>
+            <Label htmlFor="proposal">{t('Vorlage')}</Label>
             <Select value={proposal} onValueChange={onProposalChange} disabled={submitting}>
               <SelectTrigger id="proposal" className="h-11 w-full min-w-0 text-base"><SelectValue /></SelectTrigger>
               <SelectContent position="popper">
@@ -41,39 +41,39 @@ export function RequestForm({ mode, onModeChange, proposal, onProposalChange, cl
           </div>
 
           <TabsContent value="check" className="space-y-2">
-            <Label htmlFor="claim">Ihre Behauptung</Label>
+            <Label htmlFor="claim">{t('Ihre Behauptung')}</Label>
             <Textarea id="claim" value={claim} onChange={event => onClaimChange(event.target.value)}
               maxLength={1200} required rows={6} className="min-h-40 resize-y text-base md:text-base"
-              placeholder="Welche Aussage möchten Sie überprüfen?" aria-describedby="claim-hint claim-count" />
+              placeholder={t('Welche Aussage möchten Sie überprüfen?')} aria-describedby="claim-hint claim-count" />
             <div className="flex justify-between gap-3 text-sm text-muted-foreground">
-              <span id="claim-hint">Eine Aussage pro Prüfung.</span>
+              <span id="claim-hint">{t('Eine Aussage pro Prüfung.')}</span>
               <span id="claim-count" className="tabular-nums">{claim.length}/1200</span>
             </div>
           </TabsContent>
 
           <TabsContent value="podcast" className="space-y-5">
-            <p className="text-base leading-relaxed text-muted-foreground">Anna und Ryan erklären die Vorlage und die Argumente beider Seiten.</p>
+            <p className="text-base leading-relaxed text-muted-foreground">{t('Anna und Ryan erklären die Vorlage und die Argumente beider Seiten.')}</p>
             <dl className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Sprache</dt><dd>Deutsch</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Dauer</dt><dd>Mindestens 8 Minuten</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t('Sprache')}</dt><dd>{languages[language]}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t('Dauer')}</dt><dd>{t('Mindestens 8 Minuten')}</dd></div>
               <Separator />
-              <div className="space-y-1"><dt className="text-muted-foreground">Ausgabe</dt><dd>Audio, Transkript und Prüfbericht</dd></div>
+              <div className="space-y-1"><dt className="text-muted-foreground">{t('Ausgabe')}</dt><dd>{t('Audio, Transkript und Prüfbericht')}</dd></div>
             </dl>
           </TabsContent>
 
           {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           <Button type="submit" className="h-11 w-full" disabled={!ready || busy}>
             {busy && <LoaderCircle className="animate-spin" />}
-            {submitting ? 'Auftrag wird gestartet …' : runningJob ? 'Auftrag läuft …'
-              : checking ? 'Behauptung prüfen' : 'Podcast erstellen'}
+            {submitting ? t('Auftrag wird gestartet …') : runningJob ? t('Auftrag läuft …')
+              : checking ? t('Behauptung prüfen') : t('Podcast erstellen')}
             {!busy && <ArrowRight />}
           </Button>
         </fieldset>
 
         {runningJob && (
           <div className="space-y-2 text-sm text-muted-foreground">
-            <p>Ein Auftrag für «{runningJob.vote}» läuft bereits.</p>
-            <Button type="button" variant="link" className="h-auto p-0" onClick={() => onSelectJob(runningJob)}>Fortschritt anzeigen</Button>
+            <p>{t('Ein Auftrag für «{vote}» läuft bereits.', { vote: runningJob.vote })}</p>
+            <Button type="button" variant="link" className="h-auto p-0" onClick={() => onSelectJob(runningJob)}>{t('Fortschritt anzeigen')}</Button>
           </div>
         )}
       </form>

@@ -8,7 +8,7 @@ import logging
 from pathlib import Path
 import re
 import threading
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -162,9 +162,9 @@ class Jobs:
             job["status"] = "running"
         try:
             if job["kind"] == "check":
-                result = check_booklet(PDF, job["claim"], vote=job["vote"])
+                result = check_booklet(pdf, job["claim"], vote=job["vote"])
             else:
-                create_podcast(PDF, job["vote"], self.directory / job_id, resume=resume)
+                create_podcast(pdf, job["vote"], self.directory / job_id, resume=resume, language=language)
                 result = None
             completed = {**job, "status": "complete", "result": result}
             if job["kind"] == "check":
@@ -248,7 +248,8 @@ class Handler(SimpleHTTPRequestHandler):
         if not self._local_request():
             self._json(403, {"error": "Nur lokaler Zugriff ist erlaubt."})
             return
-        path = urlsplit(self.path).path
+        url = urlsplit(self.path)
+        path = url.path
         if path == "/api/jobs":
             self._json(200, {"jobs": self.jobs.all(), "configuration": configuration()})
             return
@@ -300,6 +301,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.headers.get_content_type() != "application/json":
             self._json(415, {"error": "JSON erforderlich."})
             return
+        path = urlsplit(self.path).path
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 8192:
@@ -307,7 +309,6 @@ class Handler(SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
                 raise ValueError("JSON-Objekt erforderlich.")
-            path = urlsplit(self.path).path
             match = JOB_PATH.fullmatch(path)
             if match and match[2] == "resume":
                 saved = self.jobs.snapshot(match[1])
@@ -331,7 +332,9 @@ class Handler(SimpleHTTPRequestHandler):
             self._json(503, {"error": "Serverkonfiguration fehlt oder ist ungültig. "
                         "Setzen Sie API_KEY, BASE_URL und MODEL in .env; für Podcasts zusätzlich LLMHUB_API_KEY."})
         except (ValueError, UnicodeError):
-            self._json(400, {"error": "Ungültige Anfrage. Vorlage wählen und eine Behauptung mit 1–1200 Zeichen eingeben."})
+            message = ("Ungültige Anfrage. Vorlage wählen und eine Behauptung mit 1–1200 Zeichen eingeben."
+                       if path == "/api/check" else "Ungültige Anfrage. Wählen Sie eine gültige Sprache und Vorlage.")
+            self._json(400, {"error": message})
         except KeyError:
             self._json(404, {"error": "Auftrag nicht gefunden."})
         except RuntimeError as error:
@@ -341,7 +344,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main() -> None:
-    # shortcut: one local user and the included German booklet; add auth/storage before hosting.
+    # shortcut: one local user and the included voting materials; add auth/storage before hosting.
     jobs = Jobs(ROOT / "runs/ui")
     server = ThreadingHTTPServer(("127.0.0.1", 8765), partial(Handler, jobs=jobs))
     print("Voting UI: http://127.0.0.1:8765 (Ctrl+C to stop)", flush=True)

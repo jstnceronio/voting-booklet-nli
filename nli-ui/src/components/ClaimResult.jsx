@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n.js';
 import { CheckCircle2, CircleHelp, Download, LoaderCircle, Search, TriangleAlert, XCircle } from 'lucide-react';
 import { active, assessmentTitles } from '../api.js';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
@@ -12,12 +13,13 @@ const assessments = [
 ];
 
 export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
+  const { t } = useLanguage();
   if (!job) {
     return (
       <div className="flex min-h-52 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
         <Search className="size-6 text-muted-foreground" aria-hidden="true" />
-        <h3 className="text-lg font-semibold">Bereit für eine Prüfung</h3>
-        <p className="max-w-sm leading-relaxed text-muted-foreground">Geben Sie eine Behauptung ein, um sie mit dem Abstimmungsbüchlein abzugleichen.</p>
+        <h3 className="text-lg font-semibold">{t('Bereit für eine Prüfung')}</h3>
+        <p className="max-w-sm leading-relaxed text-muted-foreground">{t('Geben Sie eine Behauptung ein, um sie mit dem Abstimmungsbüchlein abzugleichen.')}</p>
       </div>
     );
   }
@@ -26,8 +28,8 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
     return (
       <div className="flex min-h-52 flex-col items-center justify-center gap-3 px-4 py-8 text-center" role="status">
         <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden="true" />
-        <h3 className="text-lg font-semibold">Die Aussage wird geprüft</h3>
-        <p className="max-w-sm leading-relaxed text-muted-foreground">Quellenabgleich und Suche nach Belegstellen laufen.</p>
+        <h3 className="text-lg font-semibold">{t('Die Aussage wird geprüft')}</h3>
+        <p className="max-w-sm leading-relaxed text-muted-foreground">{t('Quellenabgleich und Suche nach Belegstellen laufen.')}</p>
       </div>
     );
   }
@@ -37,10 +39,10 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
       <div className="space-y-4">
         <Alert variant="destructive">
           <TriangleAlert />
-          <AlertTitle>{job.status === 'interrupted' ? 'Prüfung unterbrochen' : 'Prüfung fehlgeschlagen'}</AlertTitle>
-          <AlertDescription>{job.error}</AlertDescription>
+          <AlertTitle>{t(job.status === 'interrupted' ? 'Prüfung unterbrochen' : 'Prüfung fehlgeschlagen')}</AlertTitle>
+          <AlertDescription>{t(job.error)}</AlertDescription>
         </Alert>
-        <Button variant="outline" disabled={!canRetry} onClick={onRetry}>Prüfung erneut starten</Button>
+        <Button variant="outline" disabled={!canRetry} onClick={onRetry}>{t('Prüfung erneut starten')}</Button>
       </div>
     );
   }
@@ -51,23 +53,23 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
   return (
     <div className="space-y-5">
       <Badge variant="outline" className={`max-w-full gap-2 whitespace-normal rounded-md px-3 py-1.5 text-sm ${className}`}>
-        <Icon className="size-4 shrink-0" />{assessmentTitles[label]}
+        <Icon className="size-4 shrink-0" />{t(assessmentTitles[label])}
       </Badge>
       <blockquote className="whitespace-pre-wrap break-words text-lg font-semibold leading-relaxed">{job.claim}</blockquote>
-      {label === 1 && <p className="text-muted-foreground">Die Quelle stützt oder widerlegt diese Aussage nicht eindeutig.</p>}
+      {label === 1 && <p className="text-muted-foreground">{t('Die Quelle stützt oder widerlegt diese Aussage nicht eindeutig.')}</p>}
       <p className="text-sm text-muted-foreground">{job.vote}</p>
 
       {evidence.length > 0 && (
         <div className="border-t pt-5">
-          <h3 className="mb-2 text-sm font-semibold">Belegstellen</h3>
+          <h3 className="mb-2 text-sm font-semibold">{t('Belegstellen')}</h3>
           <Accordion type="multiple" defaultValue={['evidence-0']}>
             {evidence.map((passage, index) => (
               <AccordionItem key={`${passage.page}-${index}`} value={`evidence-${index}`}>
-                <AccordionTrigger>Originalstelle · Seite {passage.page}</AccordionTrigger>
+                <AccordionTrigger>{t('Originalstelle · Seite {page}', { page: passage.page })}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
                   <blockquote className="max-h-72 overflow-y-auto break-words text-base leading-relaxed text-muted-foreground">{passage.text}</blockquote>
                   <Button variant="link" className="h-auto whitespace-normal p-0 text-left"
-                    onClick={() => onShowEvidence(index)}>Seite {passage.page} im Büchlein ansehen</Button>
+                    onClick={() => onShowEvidence(index)}>{t('Seite {page} im Büchlein ansehen', { page: passage.page })}</Button>
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -76,7 +78,7 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
       )}
 
       <Button variant="outline" size="sm" asChild>
-        <a href={job.artifacts['check.json']} download="pruefung.json"><Download />JSON herunterladen</a>
+        <a href={job.artifacts['check.json']} download="pruefung.json"><Download />{t('JSON herunterladen')}</a>
       </Button>
     </div>
   );

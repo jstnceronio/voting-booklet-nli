@@ -3,10 +3,10 @@ import { active, jobStatus, jobTitle } from '../api.js';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 
-const dateFormat = new Intl.DateTimeFormat('de-CH', { dateStyle: 'short', timeStyle: 'short' });
-
 export function JobHistory({ jobs, selectedId, onSelect, disabled }) {
-  if (!jobs.length) return <p className="py-3 text-muted-foreground">Ihre Prüfungen und Podcasts erscheinen hier.</p>;
+  const { language, t } = useLanguage();
+  const dateFormat = new Intl.DateTimeFormat(`${language}-CH`, { dateStyle: 'short', timeStyle: 'short' });
+  if (!jobs.length) return <p className="py-3 text-muted-foreground">{t('Ihre Prüfungen und Podcasts erscheinen hier.')}</p>;
 
   return (
     <ul className="max-h-96 divide-y overflow-y-auto">
@@ -21,7 +21,7 @@ export function JobHistory({ jobs, selectedId, onSelect, disabled }) {
               <span className="min-w-0 flex-1 space-y-2">
                 <span className="block break-words text-base font-medium leading-snug">{jobTitle(job)}</span>
                 <span className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant={active(job) ? 'default' : 'secondary'} className="whitespace-normal text-left">{jobStatus(job)}</Badge>
+                  <Badge variant={active(job) ? 'default' : 'secondary'} className="whitespace-normal text-left">{t(jobStatus(job))}</Badge>
                   {job.created_at && <time className="text-sm font-normal text-muted-foreground" dateTime={job.created_at}>{dateFormat.format(new Date(job.created_at))}</time>}
                 </span>
                 {job.kind === 'check' && <span className="block text-sm font-normal text-muted-foreground">{job.vote}</span>}

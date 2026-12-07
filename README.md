@@ -40,7 +40,7 @@ Help and version work without API credentials.
 
 For a local browser alternative, run `npm --prefix nli-ui install` once, then
 `make ui` and open <http://127.0.0.1:8765>. The UI checks claims with original
-page evidence and generates a German podcast of at least eight minutes, with
+page evidence and generates a podcast of at least eight minutes, with
 audio playback/download, a transcript, factual review and checkpoint resume.
 It uses the same root `.env` as the CLI, reports configuration readiness and keeps
 claim results and podcasts in a local history across restarts. Claim results can

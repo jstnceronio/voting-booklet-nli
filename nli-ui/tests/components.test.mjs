@@ -20,7 +20,8 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
       contents: `export { ClaimResult } from './src/components/ClaimResult.jsx';
         export { PodcastResult } from './src/components/PodcastResult.jsx';
         export { RequestForm, proposals } from './src/components/RequestForm.jsx';
-        export { BookletViewer, EvidenceHighlights } from './src/components/BookletViewer.jsx';`,
+        export { BookletViewer, EvidenceHighlights } from './src/components/BookletViewer.jsx';
+        export { LanguageContext } from './src/i18n.js';`,
       resolveDir: root,
     },
     alias: { '@': `${root}/src` },

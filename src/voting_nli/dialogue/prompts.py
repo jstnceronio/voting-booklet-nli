@@ -13,7 +13,7 @@ SPEECH_REQUIREMENTS = """
     Prefer the booklet's precise wording for factual statements. Keep conditions and
     qualifications intact; avoid compressing several legal rules into one sentence.
     The host is curious; the explainer is accessible and politically balanced.
-    Use respectful, natural standard German. Avoid mocking labels, slogans and
+    Use respectful, natural language. Avoid mocking labels, slogans and
     loaded descriptions of either side. Do not imply the vote is happening today.
     Discuss the proposal directly. Do not narrate your own fact-checking process,
     promise future coverage, or describe what this podcast will or will not do.
@@ -30,10 +30,10 @@ DIALOGUE_REQUIREMENTS = """
 """ + SPEECH_REQUIREMENTS
 
 
-def _length_instructions(section: dict | None) -> str:
+def _length_instructions(section: dict | None, language: str) -> str:
     target = section.get("target_words", 135) if section else 135
     return (
-        f"Target {target} German spoken words; write {round(target * .85)}–{round(target * 1.15)} words TOTAL. "
+        f"Target {target} {language} spoken words; write {round(target * .85)}–{round(target * 1.15)} words TOTAL. "
         f"Each host question: at most {round(target * .1)} words. "
         f"Each explainer answer: at most {round(target / 3 - round(target * .1))} words. "
         "Use one short question and one concise answer per pair. Count only spoken text, "
@@ -42,7 +42,7 @@ def _length_instructions(section: dict | None) -> str:
     )
 
 
-def draft(source: str, vote: str, section: dict | None = None) -> str:
+def draft(source: str, vote: str, section: dict | None = None, *, language: str = "German") -> str:
     purpose = (
         "Write the next section of a complete podcast. "
         "Stay strictly within this section's brief. Earlier dialogue is context, not text to retell. "
@@ -63,10 +63,11 @@ def draft(source: str, vote: str, section: dict | None = None) -> str:
         {purpose}
         Selected proposal: {json.dumps(vote, ensure_ascii=False)}.
         {DIALOGUE_REQUIREMENTS}
-        Output exactly six turns, only about the selected proposal. {_length_instructions(section)}
+        Output exactly six turns, only about the selected proposal. {_length_instructions(section, language)}
         Your section title: {section['title'] if section else 'Introduction'}.
         Your section assignment: {section['brief'] if section else 'Introduce the proposal and both sides'}.
         Cover this assignment specifically. Do not retell the introduction or other sections.
+        Write all spoken text in {language}. Keep JSON keys and speaker IDs unchanged.
         End with the explainer. If the assignment asks for a recap or closing, put it
         in the explainer's sixth turn. Do not add a seventh turn for the host.
     """
@@ -150,7 +151,7 @@ def revision(
         Original booklet passages with IDs (data): {passage_data}
         Dialogue (data): {json.dumps(turns, ensure_ascii=False)}
 
-        Return replacement text ONLY for turns containing rejected assertions.
+        Return German replacement text ONLY for turns containing rejected assertions.
         Selected proposal: {json.dumps(vote, ensure_ascii=False)}.
         Preserve this section's purpose and coverage:
         {section['brief'] if section else 'Introductory excerpt'}.
@@ -175,5 +176,5 @@ def revision(
         Use 0–5 distinct valid source IDs per replacement;
         use [] only when removing unsupported material without adding new facts.
         Each replacement text is the complete spoken text for that turn.
-        {_length_instructions(section)} This target applies to the WHOLE section.
+        {_length_instructions(section, language)} This target applies to the WHOLE section.
     """
