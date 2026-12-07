@@ -11,3 +11,6 @@ build/
 runs/*
 !runs/.gitkeep
 .idea/*
+nli-ui/public/pdfjs/
+nli-ui/public/booklet/*.pdf
+!nli-ui/public/booklet/2026_06_14_*.pdf

@@ -36,7 +36,21 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     jsx: 'automatic',
   });
   const modulePath = `${temporary}/components.mjs`;
-  const { ClaimResult, PodcastResult, RequestForm, proposals, BookletViewer, EvidenceHighlights } = await import(pathToFileURL(modulePath));
+  const { ClaimResult, PodcastResult, RequestForm, proposals, BookletViewer, EvidenceHighlights, LanguageContext } = await import(pathToFileURL(modulePath));
+
+  await t.test('each language loads the matching booklet and result labels', () => {
+    for (const [language, label] of [['de', 'Nicht ausreichend belegt'], ['fr', 'Preuves insuffisantes'],
+      ['it', 'Prove insufficienti'], ['en', 'Insufficient evidence']]) {
+      const job = { status: 'complete', result: { label: 1, evidence: [] }, artifacts: {} };
+      const localized = component => renderToStaticMarkup(
+        React.createElement(LanguageContext.Provider, { value: language }, component),
+      );
+      const viewer = localized(React.createElement(BookletViewer, { page: 1, ballotDate: '2026-11-29' }));
+      assert.ok(viewer.includes(`/booklet/2026_11_29_${language}.pdf#page=1`));
+      assert.ok(localized(React.createElement(ClaimResult, { job })).includes(label));
+      if (language === 'en') assert.match(viewer, /Unofficial summary/);
+    }
+  });
 
   await t.test('claim evidence is escaped and the real JSON artifact remains downloadable', () => {
     const html = render(ClaimResult, {

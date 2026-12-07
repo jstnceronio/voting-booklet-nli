@@ -47,6 +47,13 @@ claim results and podcasts in a local history across restarts. Claim results can
 be downloaded as JSON. See [nli-ui/README.md](nli-ui/README.md)
 for details and the local-only hosting limits.
 
+The ballot selector covers all four 2026 federal ballot dates and their 13
+proposals, including the separate March cash initiative and counter-proposal.
+The language selector changes the interface, voting source and spoken podcast
+language together. German, French and Italian use official booklets. English
+uses unofficial summaries based on the Federal Council's voting materials,
+so claim checks in English cover the material in those summaries.
+
 | Command | Input | Output |
 | --- | --- | --- |
 | `voting-nli batch -i cases.jsonl -o predictions.jsonl` | Reference or booklet cases in JSONL | Predictions in a JSONL file |
@@ -300,7 +307,7 @@ uv run --no-editable voting-nli check --pdf data/booklets/2026_06_14_de.pdf --cl
 - `src/voting_nli/dialogue/`: dialogue workflow, prompts and speech rendering.
 - `src/voting_nli/nli/`: reference/booklet inference and its CLI commands.
 - `tests/`: automated checks using Python's standard-library unittest.
-- `data/booklets/`: original voting booklet PDFs (ignored by Git).
+- `data/booklets/`: original voting booklets and unofficial English summaries.
 - `data/benchmarks/`: official evaluation inputs (ignored by Git).
 - `runs/`: generated predictions, evidence logs, scripts and audio (ignored by Git).
 - `report/`: report, architecture diagram and evaluation summaries.

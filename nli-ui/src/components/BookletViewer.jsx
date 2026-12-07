@@ -1,3 +1,5 @@
+import { ballots, defaultBallot } from '../ballots.js';
+import { useLanguage } from '../i18n.js';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Highlighter } from 'lucide-react';
 import { request } from '../api.js';
@@ -17,7 +19,10 @@ export function EvidenceHighlights({ rects, firstHighlightRef }) {
   ));
 }
 
-export function BookletViewer({ page, onPageChange, jobId, selection }) {
+export function BookletViewer({ page, onPageChange, jobId, selection, ballotDate = defaultBallot }) {
+  const { language, t } = useLanguage();
+  const { pageCount } = ballots[ballotDate][language];
+  const booklet = `/booklet/${ballotDate.replaceAll('-', '_')}_${language}.pdf`;
   const [zoom, setZoom] = useState(100);
   const [failed, setFailed] = useState(false);
   const [loadedPage, setLoadedPage] = useState(null);

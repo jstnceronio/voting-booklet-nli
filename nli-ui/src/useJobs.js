@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { request } from './api.js';
 
-export function useJobs() {
+export function useJobs(language, ballotDate) {
   const [jobs, setJobs] = useState([]);
   const [configuration, setConfiguration] = useState(null);
   const [connection, setConnection] = useState('connecting');
@@ -17,11 +17,11 @@ export function useJobs() {
     async function poll() {
       const startedAt = revision.current;
       try {
-        const data = await request('/api/jobs', undefined, controller.signal);
+        const data = await request(`/api/jobs?language=${language}&ballot_date=${ballotDate}`, undefined, controller.signal);
         if (controller.signal.aborted) return;
         // A poll started before submission must not erase the newly accepted job.
         if (startedAt === revision.current) setJobs(data.jobs);
-        setConfiguration(data.configuration);
+        setConfiguration({ ...data.configuration, language, ballotDate });
         setConnection('connected');
         setConnectionError('');
       } catch (error) {
@@ -37,7 +37,7 @@ export function useJobs() {
       controller.abort();
       clearTimeout(timer);
     };
-  }, []);
+  }, [language, ballotDate]);
 
   async function start(mode, vote, claim, resumeId) {
     if (pending.current) return null;
@@ -48,7 +48,7 @@ export function useJobs() {
     try {
       const path = resumeId ? `/api/jobs/${resumeId}/resume`
         : mode === 'check' ? '/api/check' : '/api/podcasts';
-      const job = await request(path, { vote, claim: claim.trim() });
+      const job = await request(path, { vote, language, ballot_date: ballotDate, claim: claim.trim() });
       revision.current += 1;
       setJobs(current => [...current.filter(saved => saved.id !== job.id), job]);
       return job;
@@ -58,5 +58,5 @@ export function useJobs() {
     }
   }
 
-  return { jobs, configuration, connection, connectionError, submitting, start };
+  return { jobs, configuration: configuration?.language === language && configuration.ballotDate === ballotDate ? configuration : null, connection, connectionError, submitting, start };
 }

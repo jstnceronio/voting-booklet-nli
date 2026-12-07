@@ -1,3 +1,5 @@
+import { defaultBallot, formatBallotDate } from '../ballots.js';
+import { useLanguage } from '../i18n.js';
 import { ArrowUpRight, Headphones, Search } from 'lucide-react';
 import { active, jobStatus, jobTitle } from '../api.js';
 import { Badge } from './ui/badge';
@@ -24,7 +26,9 @@ export function JobHistory({ jobs, selectedId, onSelect, disabled }) {
                   <Badge variant={active(job) ? 'default' : 'secondary'} className="whitespace-normal text-left">{t(jobStatus(job))}</Badge>
                   {job.created_at && <time className="text-sm font-normal text-muted-foreground" dateTime={job.created_at}>{dateFormat.format(new Date(job.created_at))}</time>}
                 </span>
-                {job.kind === 'check' && <span className="block text-sm font-normal text-muted-foreground">{job.vote}</span>}
+                <span className="block text-sm font-normal text-muted-foreground">
+                  {job.kind === 'check' && `${job.vote} · `}{formatBallotDate(job.ballot_date ?? defaultBallot, language)}
+                </span>
               </span>
               <ArrowUpRight className="mt-1 size-4 shrink-0 text-muted-foreground" />
             </Button>

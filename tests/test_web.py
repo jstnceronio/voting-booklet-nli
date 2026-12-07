@@ -15,7 +15,7 @@ from unittest.mock import patch
 from pydantic import ValidationError
 import pymupdf
 
-from voting_nli.web import Handler, Jobs, PROPOSALS
+from voting_nli.web import BALLOTS, Handler, Jobs, PROPOSALS
 
 
 class WebTest(unittest.TestCase):
@@ -71,6 +71,31 @@ class WebTest(unittest.TestCase):
             self.assertEqual(check.call_args.kwargs, {'vote': PROPOSALS[1]})
             self.assertEqual(self.request('GET', f"/api/jobs/{job['id']}")[1]['result'], result)
 
+    def test_localized_claim_uses_the_same_booklet_for_check_and_highlight(self):
+        ballot_date = '2026-09-27'
+        pdf = self.pdf.with_name('2026_09_27_fr.pdf')
+        claim = 'Les coûts augmentent.'
+        with pymupdf.open() as document:
+            document.new_page().insert_text((40, 60), claim)
+            document.save(pdf)
+        vote = next(iter(BALLOTS[ballot_date]['fr']['proposals']))
+        result = {'label': 0, 'evidence': [{'page': 1, 'text': claim}]}
+        with patch('voting_nli.web.check_booklet', return_value=result) as check:
+            status, job = self.request('POST', '/api/check', {
+                'claim': claim, 'vote': vote, 'language': 'fr', 'ballot_date': ballot_date,
+            })
+            self.assertEqual(status, 202)
+            self.assertEqual(self.wait(job['id'])['language'], 'fr')
+            check.assert_called_once_with(pdf, claim, vote=vote)
+        restored = Jobs(self.root)
+        self.assertEqual(restored.snapshot(job['id'])['language'], 'fr')
+        self.assertEqual(restored.snapshot(job['id'])['ballot_date'], ballot_date)
+        self.assertTrue(restored.highlights(job['id'])['evidence'][0]['rects'])
+        self.assertTrue(self.request('GET', f'/api/jobs?language=fr&ballot_date={ballot_date}')[1]['configuration']['check_ready'])
+        self.assertFalse(self.request('GET', '/api/jobs?language=fr')[1]['configuration']['check_ready'])
+        self.assertEqual(self.request('POST', '/api/check', {'claim': claim, 'vote': vote, 'language': 'fr'})[0], 400)
+        self.assertEqual(self.request('POST', '/api/check', {'claim': claim, 'vote': vote, 'language': '../fr'})[0], 400)
+
     def test_podcast_outputs_progress_downloads_and_incomplete_review_resume(self):
         calls = []
 
@@ -81,17 +106,25 @@ class WebTest(unittest.TestCase):
             (directory / 'podcast.wav').write_bytes(b'RIFF example audio')
             (directory / 'review.html').write_text('<h1>Review</h1>')
             (directory / 'final-script.md').write_text('Transcript')
-            state = {'vote': vote, 'stage': 'complete', 'audio': {'duration_seconds': 481.2},
+            state = {'vote': vote, 'language': language, 'source': {'path': str(pdf)},
+                     'stage': 'complete', 'audio': {'duration_seconds': 481.2},
                      'result': {'review_status': 'complete' if resume else 'partial'}}
             (directory / 'pipeline.json').write_text(json.dumps(state))
 
         with patch('voting_nli.web.create_podcast', side_effect=generate):
-            status, job = self.request('POST', '/api/podcasts', {'vote': PROPOSALS[0]})
+            ballot_date = '2026-11-29'
+            vote = next(iter(BALLOTS[ballot_date]['it']['proposals']))
+            status, error = self.request('POST', '/api/podcasts', {'vote': vote, 'language': 'fr'})
+            self.assertEqual(status, 400)
+            self.assertIn('Sprache und Vorlage', error['error'])
+            status, job = self.request('POST', '/api/podcasts', {'vote': vote, 'language': 'it', 'ballot_date': ballot_date})
             self.assertEqual(status, 202)
             done = self.wait(job['id'])
             self.assertEqual(done['duration_seconds'], 481.2)
             self.assertEqual(done['review_status'], 'partial')
             self.assertTrue(done['can_resume'])
+            self.assertEqual(Jobs(self.root).snapshot(job['id'])['language'], 'it')
+            self.assertEqual(Jobs(self.root).snapshot(job['id'])['ballot_date'], ballot_date)
             self.assertEqual(self.request('GET', done['artifacts']['podcast.wav']), (200, b'RIFF example audio'))
             self.assertEqual(self.request('HEAD', done['artifacts']['podcast.wav']), (200, b''))
             self.assertEqual(self.request('GET', done['artifacts']['podcast.wav'], headers={'Range': 'bytes=0-3'}), (206, b'RIFF'))
@@ -105,7 +138,8 @@ class WebTest(unittest.TestCase):
             status, resumed = self.request('POST', f"/api/jobs/{job['id']}/resume", {})
             self.assertEqual(status, 202)
             self.assertFalse(self.wait(resumed['id'])['can_resume'])
-            self.assertEqual(calls, [False, True])
+            self.assertEqual(calls, [('2026_11_29_it.pdf', vote, 'it', False),
+                                     ('2026_11_29_it.pdf', vote, 'it', True)])
 
     def test_browser_refresh_and_server_restart_recover_saved_podcasts(self):
         job_id = 'a' * 32

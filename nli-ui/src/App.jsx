@@ -7,16 +7,30 @@ import { JobHistory } from './components/JobHistory.jsx';
 import { PodcastResult } from './components/PodcastResult.jsx';
 import { RequestForm } from './components/RequestForm.jsx';
 import { Section } from './components/Section.jsx';
+import { ballots, ballotDateLabels, defaultBallot, formatBallotDate } from './ballots.js';
+import { LanguageContext, languages, translate } from './i18n.js';
+import { Label } from './components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
 
 export function App() {
-  const { jobs, configuration, connection, connectionError, submitting, start } = useJobs();
+  const [language, setLanguage] = useState(() => {
+    const saved = new URLSearchParams(window.location.search).get('language');
+    return Object.hasOwn(languages, saved) ? saved : 'de';
+  });
+  const [ballotDate, setBallotDate] = useState(() => {
+    const saved = new URLSearchParams(window.location.search).get('ballot_date');
+    return Object.hasOwn(ballots, saved) ? saved : defaultBallot;
+  });
+  const edition = ballots[ballotDate][language];
+  const t = (message, values) => translate(language, message, values);
+  const { jobs, configuration, connection, connectionError, submitting, start } = useJobs(language, ballotDate);
   const [mode, setMode] = useState('check');
-  const [proposal, setProposal] = useState(proposals[0]);
+  const [proposal, setProposal] = useState(() => Object.keys(edition.proposals)[0]);
   const [claim, setClaim] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [error, setError] = useState('');
-  const [page, setPage] = useState(3);
+  const [page, setPage] = useState(() => edition.proposals[proposal]);
   const [evidenceSelection, setEvidenceSelection] = useState(null);
   const [resultOpen, setResultOpen] = useState(true);
   const [bookOpen, setBookOpen] = useState(true);
@@ -27,9 +41,11 @@ export function App() {
   const sourceRef = useRef(null);
 
   const selectedJob = jobs.find(job => job.id === selectedId);
-  const currentJobs = jobs.filter(job => job.kind === mode && job.vote === proposal);
-  const job = selectedJob?.kind === mode && selectedJob.vote === proposal ? selectedJob
-    : mode === 'podcast' ? currentJobs.at(-1) : null;
+  const currentJobs = jobs.filter(job =>
+    (job.ballot_date ?? defaultBallot) === ballotDate && (job.language ?? 'de') === language
+    && job.kind === mode && job.vote === proposal,
+  );
+  const job = currentJobs.includes(selectedJob) ? selectedJob : mode === 'podcast' ? currentJobs.at(-1) : null;
   const runningJob = jobs.find(saved => saved.kind === mode && active(saved));
   const ready = connection === 'connected' && Boolean(configuration?.[`${mode}_ready`]);
   const canStart = ready && !submitting && !runningJob;
@@ -51,6 +67,15 @@ export function App() {
     }
   }, [job?.id, job?.status]);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = `${translate(language, 'Abstimmungen')} · voting-nli`;
+    const url = new URL(window.location.href);
+    url.searchParams.set('language', language);
+    url.searchParams.set('ballot_date', ballotDate);
+    window.history.replaceState(null, '', url);
+  }, [language, ballotDate]);
+
   function selectId(id) {
     setSelectedId(id);
     const url = new URL(window.location.href);
@@ -60,6 +85,12 @@ export function App() {
   }
 
   function selectJob(saved) {
+    const savedLanguage = saved.language ?? 'de';
+    const savedBallot = saved.ballot_date ?? defaultBallot;
+    setLanguage(savedLanguage);
+    setBallotDate(savedBallot);
+    setPage(ballots[savedBallot][savedLanguage].proposals[saved.vote]);
+    setEvidenceSelection(null);
     setMode(saved.kind);
     setProposal(saved.vote);
     setClaim(saved.claim || '');
@@ -82,11 +113,25 @@ export function App() {
     setError('');
   }
 
-  function changeProposal(value) {
+  function changeLanguage(value) {
+    const index = Object.keys(edition.proposals).indexOf(proposal);
+    const choices = Object.keys(ballots[ballotDate][value].proposals);
+    setLanguage(value);
+    changeProposal(choices[index] ?? choices[0], ballots[ballotDate][value]);
+  }
+
+  function changeBallot(value) {
+    const nextEdition = ballots[value][language];
+    setBallotDate(value);
+    changeProposal(Object.keys(nextEdition.proposals)[0], nextEdition);
+  }
+
+  function changeProposal(value, nextEdition = edition) {
     setProposal(value);
     selectId(null);
+    setEvidenceSelection(null);
     setError('');
-    setPage(value === proposals[0] ? 4 : 6);
+    setPage(nextEdition.proposals[value]);
   }
 
   function changeMode(value) {
@@ -99,7 +144,7 @@ export function App() {
     event?.preventDefault();
     if (!canStart) return;
     if (mode === 'check' && !claim.trim()) {
-      setError('Bitte geben Sie eine konkrete Behauptung ein.');
+      setError(t('Bitte geben Sie eine konkrete Behauptung ein.'));
       return;
     }
 
@@ -127,18 +172,39 @@ export function App() {
   }
 
   return (
-    <>
-      <a className="sr-only fixed left-4 top-4 z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only" href="#results">Zum Ergebnis springen</a>
+    <LanguageContext.Provider value={language}>
+      <a className="sr-only fixed left-4 top-4 z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only" href="#results">{t('Zum Ergebnis springen')}</a>
       <main className="workspace">
-        <aside className="task-panel" aria-label="Auftrag eingeben">
+        <aside className="task-panel" aria-label={t('Auftrag eingeben')}>
           <div className="task-controls">
             <div className="mb-8 space-y-1">
-              <h1 className="text-2xl font-semibold tracking-tight">Abstimmungen</h1>
-              <p className="text-sm text-muted-foreground">14. Juni 2026</p>
+              <h1 className="text-2xl font-semibold tracking-tight">{t('Abstimmungen')}</h1>
             </div>
 
-            <RequestForm mode={mode} onModeChange={changeMode} proposal={proposal} onProposalChange={changeProposal}
-              claim={claim} onClaimChange={changeClaim} onSubmit={submit} error={error}
+            <div className="mb-5 space-y-2">
+              <Label htmlFor="ballot-date">{ballotDateLabels[language]}</Label>
+              <Select value={ballotDate} onValueChange={changeBallot} disabled={submitting}>
+                <SelectTrigger id="ballot-date" className="h-11 w-full"><SelectValue /></SelectTrigger>
+                <SelectContent position="popper">
+                  {Object.keys(ballots).reverse().map(date => (
+                    <SelectItem key={date} value={date}>{formatBallotDate(date, language)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="mb-5 space-y-2">
+              <Label htmlFor="booklet-language">{t('Sprache und Büchlein')}</Label>
+              <Select value={language} onValueChange={changeLanguage} disabled={submitting}>
+                <SelectTrigger id="booklet-language" className="h-11 w-full"><SelectValue /></SelectTrigger>
+                <SelectContent position="popper">
+                  {Object.entries(languages).map(([code, name]) => <SelectItem key={code} value={code} lang={code}>{name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <RequestForm mode={mode} onModeChange={changeMode} proposal={proposal} onProposalChange={changeProposal} ballotDate={ballotDate}
+              claim={claim} onClaimChange={changeClaim} onSubmit={submit} error={t(error)}
               submitting={submitting} runningJob={runningJob} onSelectJob={selectJob} ready={ready} />
 
             <div className="mt-6 space-y-3 empty:hidden">
@@ -177,9 +243,9 @@ export function App() {
               </Section>
             </div>
 
-            <div ref={sourceRef} tabIndex={-1} className="focus-region source-panel min-w-0" aria-label="Abstimmungsbüchlein">
-              <Section title="Originalquelle" id="booklet-content" open={bookOpen} onOpenChange={setBookOpen}>
-                <BookletViewer page={page} onPageChange={setPage}
+            <div ref={sourceRef} tabIndex={-1} className="focus-region source-panel min-w-0" aria-label={t('Abstimmungsbüchlein')}>
+              <Section title={t('Originalquelle')} id="booklet-content" open={bookOpen} onOpenChange={setBookOpen}>
+                <BookletViewer key={`${ballotDate}-${language}`} ballotDate={ballotDate} page={page} onPageChange={setPage}
                   jobId={mode === 'check' && job?.status === 'complete' ? job.id : null}
                   selection={evidenceSelection} />
               </Section>

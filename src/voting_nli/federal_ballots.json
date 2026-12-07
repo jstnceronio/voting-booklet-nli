@@ -1,0 +1,142 @@
+{
+  "2026-03-08": {
+    "de": {
+      "pageCount": 72,
+      "proposals": {
+        "Bargeld-Initiative": 6,
+        "Direkter Gegenentwurf zur Bargeld-Initiative": 7,
+        "SRG-Initiative": 10,
+        "Klimafonds-Initiative": 12,
+        "Individualbesteuerung": 14
+      }
+    },
+    "fr": {
+      "pageCount": 72,
+      "proposals": {
+        "Initiative pour l’argent liquide": 6,
+        "Contre-projet direct sur l’argent liquide": 7,
+        "Initiative SSR": 10,
+        "Initiative pour un fonds climat": 12,
+        "Imposition individuelle": 14
+      }
+    },
+    "it": {
+      "pageCount": 72,
+      "proposals": {
+        "Iniziativa sul denaro contante": 6,
+        "Controprogetto diretto sul denaro contante": 7,
+        "Iniziativa SSR": 10,
+        "Iniziativa per un fondo per il clima": 12,
+        "Imposizione individuale": 14
+      }
+    },
+    "en": {
+      "pageCount": 5,
+      "proposals": {
+        "Cash initiative": 1,
+        "Direct counter-proposal on cash": 2,
+        "SBC initiative": 3,
+        "Climate fund initiative": 4,
+        "Individual taxation": 5
+      }
+    }
+  },
+  "2026-06-14": {
+    "de": {
+      "pageCount": 40,
+      "proposals": {
+        "Nachhaltigkeitsinitiative": 4,
+        "Änderung des Zivildienstgesetzes": 6
+      }
+    },
+    "fr": {
+      "pageCount": 40,
+      "proposals": {
+        "Initiative pour la durabilité": 4,
+        "Modification de la loi fédérale sur le service civil": 6
+      }
+    },
+    "it": {
+      "pageCount": 40,
+      "proposals": {
+        "Iniziativa per la sostenibilità": 4,
+        "Modifica della legge sul servizio civile": 6
+      }
+    },
+    "en": {
+      "pageCount": 2,
+      "proposals": {
+        "Sustainability Initiative": 1,
+        "Amendment to the Civilian Service Act": 2
+      }
+    }
+  },
+  "2026-09-27": {
+    "de": {
+      "pageCount": 32,
+      "proposals": {
+        "Neutralitätsinitiative": 4,
+        "Ernährungsinitiative": 6
+      }
+    },
+    "fr": {
+      "pageCount": 32,
+      "proposals": {
+        "Initiative sur la neutralité": 4,
+        "Initiative sur l’alimentation": 6
+      }
+    },
+    "it": {
+      "pageCount": 32,
+      "proposals": {
+        "Iniziativa sulla neutralità": 4,
+        "Iniziativa sull’alimentazione": 6
+      }
+    },
+    "en": {
+      "pageCount": 2,
+      "proposals": {
+        "Neutrality Initiative": 1,
+        "Food Initiative": 2
+      }
+    }
+  },
+  "2026-11-29": {
+    "de": {
+      "pageCount": 64,
+      "proposals": {
+        "AHV-Zusatzfinanzierung": 4,
+        "Feuerwerksinitiative": 6,
+        "Ehepaarbesteuerung": 8,
+        "Kriegsmaterialgesetz": 10
+      }
+    },
+    "fr": {
+      "pageCount": 64,
+      "proposals": {
+        "Financement additionnel de l’AVS": 4,
+        "Initiative sur les feux d’artifice": 6,
+        "Imposition des couples mariés": 8,
+        "Loi fédérale sur le matériel de guerre": 10
+      }
+    },
+    "it": {
+      "pageCount": 64,
+      "proposals": {
+        "Finanziamento supplementare dell’AVS": 4,
+        "Iniziativa sui fuochi d’artificio": 6,
+        "Imposizione dei coniugi": 8,
+        "Legge federale sul materiale bellico": 10
+      }
+    },
+    "en": {
+      "pageCount": 4,
+      "proposals": {
+        "Additional funding for OASI pensions": 1,
+        "Fireworks Initiative": 2,
+        "Federal taxation of married couples": 3,
+        "Amendment to the War Materiel Act": 4
+      }
+    }
+  }
+}

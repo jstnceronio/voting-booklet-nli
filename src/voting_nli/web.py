@@ -21,8 +21,18 @@ from voting_nli.pdf_evidence import highlight_evidence
 
 
 ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_BALLOT = "2026-06-14"
+BALLOTS = json.loads(Path(__file__).with_name("federal_ballots.json").read_text(encoding="utf-8"))
 PDF = ROOT / "data/booklets/2026_06_14_de.pdf"
-PROPOSALS = ("Nachhaltigkeitsinitiative", "Änderung des Zivildienstgesetzes")
+PROPOSALS = tuple(BALLOTS[DEFAULT_BALLOT]["de"]["proposals"])
+
+
+def booklet_pdf(language: str, ballot_date: str = DEFAULT_BALLOT) -> Path:
+    if ballot_date == DEFAULT_BALLOT and language == "de":
+        return PDF
+    return PDF.with_name(f"{ballot_date.replace('-', '_')}_{language}.pdf")
+
+
 ARTIFACTS = {"podcast.wav": "audio/wav", "review.html": "text/html; charset=utf-8",
              "final-script.md": "text/plain; charset=utf-8", "check.json": "application/json; charset=utf-8",
              "evidence.pdf": "application/pdf"}
@@ -30,7 +40,7 @@ ACTIVE = {"queued", "running"}
 JOB_PATH = re.compile(r"/api/jobs/([0-9a-f]{32})(?:/([^/]+))?")
 
 
-def configuration() -> dict:
+def configuration(language: str = "de", ballot_date: str = DEFAULT_BALLOT) -> dict:
     """Report readiness without returning credentials or validation inputs."""
     issues = []
     try:
@@ -39,7 +49,7 @@ def configuration() -> dict:
             issues.append("API_KEY, BASE_URL und MODEL in .env prüfen.")
     except ValidationError:
         issues.append("API_KEY, BASE_URL und MODEL in .env ergänzen.")
-    if not PDF.is_file():
+    if not booklet_pdf(language, ballot_date).is_file():
         issues.append("Das Abstimmungsbüchlein fehlt im Ordner data/booklets/.")
     check_ready = not issues
     try:
@@ -61,8 +71,18 @@ class Jobs:
                 continue
             try:
                 state = json.loads(checkpoint.read_text(encoding="utf-8"))
-                if state.get("vote") not in PROPOSALS:
-                    raise ValueError("Unknown proposal")
+                language = state.get("language", "de")
+                ballot_date = state.get("ballot_date", DEFAULT_BALLOT)
+                if checkpoint.name == "pipeline.json":
+                    # Podcast checkpoints already pin the source PDF path for resumption.
+                    source = Path(state.get("source", {}).get("path", "")).stem
+                    source_date = source[:10].replace("_", "-")
+                    ballot_date = source_date if source_date in BALLOTS else DEFAULT_BALLOT
+                if (
+                    not isinstance(language, str) or not isinstance(ballot_date, str)
+                    or state.get("vote") not in BALLOTS.get(ballot_date, {}).get(language, {}).get("proposals", {})
+                ):
+                    raise ValueError("Unknown proposal or ballot date")
                 if checkpoint.name == "check.json":
                     if state.get("id") != checkpoint.parent.name or state.get("kind") != "check":
                         raise ValueError("Invalid saved check")
@@ -76,6 +96,7 @@ class Jobs:
             complete = state.get("stage") == "complete"
             self.jobs[checkpoint.parent.name] = {
                 "id": checkpoint.parent.name, "kind": "podcast", "vote": state["vote"],
+                "language": language, "ballot_date": ballot_date,
                 "status": "complete" if complete else "failed" if state.get("status") == "failed" else "interrupted",
                 "created_at": datetime.fromtimestamp(checkpoint.parent.stat().st_mtime, timezone.utc).isoformat(),
             }
@@ -83,7 +104,8 @@ class Jobs:
     def snapshot(self, job_id: str) -> dict:
         with self.lock:
             job = self.jobs[job_id].copy()
-        job.update(stage=job["status"], artifacts={}, can_resume=False)
+        job.update(language=job.get("language", "de"), ballot_date=job.get("ballot_date", DEFAULT_BALLOT),
+                   stage=job["status"], artifacts={}, can_resume=False)
         if job["kind"] == "check" and (self.directory / job_id / "check.json").is_file():
             job["artifacts"]["check.json"] = f"/api/jobs/{job_id}/check.json"
             if (self.directory / job_id / "evidence.pdf").is_file():
@@ -129,7 +151,8 @@ class Jobs:
                 saved = json.loads(metadata.read_text(encoding="utf-8"))
                 if not saved.get("pdf_url") or output.is_file():
                     return saved
-            data, annotated = highlight_evidence(PDF, job["result"]["evidence"])
+            pdf = booklet_pdf(job.get("language", "de"), job.get("ballot_date", DEFAULT_BALLOT))
+            data, annotated = highlight_evidence(pdf, job["result"]["evidence"])
             data["pdf_url"] = None
             if annotated:
                 temporary = output.with_suffix(".tmp")
@@ -139,7 +162,10 @@ class Jobs:
             write_json(metadata, data)
             return data
 
-    def start(self, kind: str, vote: str, claim: str = "", *, resume_id: str | None = None) -> dict:
+    def start(
+        self, kind: str, vote: str, claim: str = "", *, resume_id: str | None = None,
+        language: str = "de", ballot_date: str = DEFAULT_BALLOT,
+    ) -> dict:
         Settings()
         if kind == "podcast":
             SpeechSettings()
@@ -148,7 +174,7 @@ class Jobs:
                 raise RuntimeError("Ein Auftrag dieser Art läuft bereits. Bitte warten Sie.")
             job_id = resume_id or uuid4().hex
             job = {"id": job_id, "kind": kind, "vote": vote, "claim": claim.strip() if kind == "check" else "",
-                   "status": "queued", "created_at": datetime.now(timezone.utc).isoformat()}
+                   "language": language, "ballot_date": ballot_date, "status": "queued", "created_at": datetime.now(timezone.utc).isoformat()}
             if kind == "check":
                 (self.directory / job_id).mkdir(parents=True)
                 write_json(self.directory / job_id / "check.json", job)
@@ -161,6 +187,8 @@ class Jobs:
             job = self.jobs[job_id]
             job["status"] = "running"
         try:
+            language = job["language"]
+            pdf = booklet_pdf(language, job["ballot_date"])
             if job["kind"] == "check":
                 result = check_booklet(pdf, job["claim"], vote=job["vote"])
             else:
@@ -251,7 +279,13 @@ class Handler(SimpleHTTPRequestHandler):
         url = urlsplit(self.path)
         path = url.path
         if path == "/api/jobs":
-            self._json(200, {"jobs": self.jobs.all(), "configuration": configuration()})
+            query = parse_qs(url.query)
+            language = query.get("language", ["de"])[0]
+            ballot_date = query.get("ballot_date", [DEFAULT_BALLOT])[0]
+            if language not in BALLOTS.get(ballot_date, {}):
+                self._json(400, {"error": "Ungültiges Abstimmungsdatum oder ungültige Sprache."})
+                return
+            self._json(200, {"jobs": self.jobs.all(), "configuration": configuration(language, ballot_date)})
             return
         match = JOB_PATH.fullmatch(path)
         if match:
@@ -315,15 +349,26 @@ class Handler(SimpleHTTPRequestHandler):
                 if not saved["can_resume"]:
                     self._json(409, {"error": "Dieser Auftrag kann nicht fortgesetzt werden."})
                     return
-                job = self.jobs.start("podcast", saved["vote"], resume_id=saved["id"])
+                job = self.jobs.start(
+                    "podcast", saved["vote"], resume_id=saved["id"],
+                    language=saved["language"], ballot_date=saved["ballot_date"],
+                )
             elif path in {"/api/check", "/api/podcasts"}:
                 vote = body.get("vote")
-                if vote not in PROPOSALS:
+                language = body.get("language", "de")
+                ballot_date = body.get("ballot_date", DEFAULT_BALLOT)
+                if (
+                    not isinstance(ballot_date, str) or not isinstance(language, str) or not isinstance(vote, str)
+                    or vote not in BALLOTS.get(ballot_date, {}).get(language, {}).get("proposals", {})
+                ):
                     raise ValueError("Bitte wählen Sie eine gültige Vorlage.")
                 claim = body.get("claim", "")
                 if path == "/api/check" and (not isinstance(claim, str) or not 1 <= len(claim.strip()) <= 1200):
                     raise ValueError("Bitte geben Sie eine Behauptung mit 1–1200 Zeichen ein.")
-                job = self.jobs.start("check" if path == "/api/check" else "podcast", vote, claim)
+                job = self.jobs.start(
+                    "check" if path == "/api/check" else "podcast", vote, claim,
+                    language=language, ballot_date=ballot_date,
+                )
             else:
                 self._json(404, {"error": "API-Endpunkt nicht gefunden."})
                 return

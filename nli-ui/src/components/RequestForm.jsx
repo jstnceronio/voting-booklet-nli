@@ -1,3 +1,5 @@
+import { ballots, ballotDateClaim, defaultBallot } from '../ballots.js';
+import { languages, useLanguage } from '../i18n.js';
 import { ArrowRight, ChevronDown, Headphones, LoaderCircle, Search } from 'lucide-react';
 import { Alert, AlertDescription } from './ui/alert';
 import { Button } from './ui/button';
@@ -8,16 +10,16 @@ import { Separator } from './ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Textarea } from './ui/textarea';
 
-const examples = [
-  'Die Abstimmung findet am 14. Juni 2026 statt.',
-  'Die Abstimmung findet am 14. Juni 2027 statt.',
-  'Die Vorlage hat keine finanziellen Folgen.',
-];
-
-export const proposals = ['Nachhaltigkeitsinitiative', 'Änderung des Zivildienstgesetzes'];
+export const proposals = Object.keys(ballots[defaultBallot].de.proposals);
 
 export function RequestForm({ mode, onModeChange, proposal, onProposalChange, claim, onClaimChange,
-  onSubmit, error, submitting, runningJob, onSelectJob, ready }) {
+  onSubmit, error, submitting, runningJob, onSelectJob, ready, ballotDate = defaultBallot }) {
+  const { language, t } = useLanguage();
+  const edition = ballots[ballotDate][language];
+  const followingYear = new Date(ballotDate);
+  followingYear.setUTCFullYear(followingYear.getUTCFullYear() + 1);
+  const examples = [ballotDate, followingYear].map(date => ballotDateClaim(date, language));
+  examples.push(t('Die Vorlage hat keine finanziellen Folgen.'));
   const checking = mode === 'check';
   const busy = submitting || Boolean(runningJob);
 
@@ -35,7 +37,7 @@ export function RequestForm({ mode, onModeChange, proposal, onProposalChange, cl
             <Select value={proposal} onValueChange={onProposalChange} disabled={submitting}>
               <SelectTrigger id="proposal" className="h-11 w-full min-w-0 text-base"><SelectValue /></SelectTrigger>
               <SelectContent position="popper">
-                {proposals.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}
+                {Object.keys(edition.proposals).map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

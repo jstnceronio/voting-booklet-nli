@@ -2,7 +2,9 @@
 
 A React and shadcn/ui browser alternative for **claim checking** and **podcast generation**.
 Both use the same Python services and root `.env` as the CLI. The interface covers
-the two proposals in the German voting booklet for 14 June 2026. Batch processing,
+all 13 proposals across the four 2026 Swiss federal ballots. Select a ballot
+date and language before choosing a proposal. German, French and Italian use
+the official booklets, and English uses unofficial summaries. Batch processing,
 strict verified dialogue and standalone audio remain available through the CLI.
 
 ## Run locally
