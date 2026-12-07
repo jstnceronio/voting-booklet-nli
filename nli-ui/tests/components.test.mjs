@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'esbuild';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -15,7 +15,7 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
   await mkdir(cache, { recursive: true });
   const temporary = await mkdtemp(`${cache}/component-test-`);
   t.after(() => rm(temporary, { recursive: true, force: true }));
-  const output = await build({
+  await build({
     stdin: {
       contents: `export { ClaimResult } from './src/components/ClaimResult.jsx';
         export { PodcastResult } from './src/components/PodcastResult.jsx';
@@ -28,11 +28,13 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     packages: 'external',
     platform: 'node',
     format: 'esm',
+    splitting: true,
+    entryNames: 'components',
+    outdir: temporary,
+    outExtension: { '.js': '.mjs' },
     jsx: 'automatic',
-    write: false,
   });
   const modulePath = `${temporary}/components.mjs`;
-  await writeFile(modulePath, output.outputFiles[0].text);
   const { ClaimResult, PodcastResult, RequestForm, proposals, BookletViewer, EvidenceHighlights } = await import(pathToFileURL(modulePath));
 
   await t.test('claim evidence is escaped and the real JSON artifact remains downloadable', () => {
@@ -94,13 +96,14 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     assert.match(html, /type="submit"[^>]*disabled=""/);
   });
 
-  await t.test('evidence markers use page-relative geometry and leave the original image readable', () => {
+  await t.test('evidence markers use page-relative geometry and the viewer links to the PDF', () => {
     const html = render(EvidenceHighlights, { rects: [{ x: 0.1, y: 0.2, width: 0.3, height: 0.04 }] });
     assert.match(html, /left:10%;top:20%;width:30%;height:4%/);
     assert.match(html, /pointer-events-none/);
     assert.match(html, /aria-hidden="true"/);
     const viewer = render(BookletViewer, { page: 7 });
-    assert.match(viewer, /src="\/booklet\/page-07.png"/);
+    assert.match(viewer, /href="\/booklet\/2026_06_14_de.pdf#page=7"/);
+    assert.doesNotMatch(viewer, /page-07\.png/);
     assert.match(viewer, /Dokumentvorschau, Seite 7/);
     assert.doesNotMatch(viewer, /Belegstelle markiert/);
   });

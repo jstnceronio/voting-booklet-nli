@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Highlighter } from 'lucide-react';
 import { request } from '../api.js';
 import { Badge } from './ui/badge';
@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 const pageCount = 40;
 const booklet = '/booklet/2026_06_14_de.pdf';
 const noRects = [];
+const BookletPage = lazy(() => import('./BookletPage.jsx'));
 
 export function EvidenceHighlights({ rects, firstHighlightRef }) {
   return rects.map((rect, index) => (
@@ -103,10 +104,10 @@ export function BookletViewer({ page, onPageChange, jobId, selection }) {
       <div ref={viewer} className="document-preview rounded-md border bg-muted p-3" role="region" aria-label={`Dokumentvorschau, Seite ${page}`} tabIndex={0}>
         {failed ? <p className="p-5 leading-relaxed text-muted-foreground">Die Vorschau konnte nicht geladen werden. Öffnen Sie das Original-PDF über den Link oben.</p> : (
           <div className="relative mx-auto border bg-white" style={{ width: `${zoom}%` }}>
-            <img src={`/booklet/page-${String(page).padStart(2, '0')}.png`} className="block h-auto w-full"
-              onLoad={() => setLoadedPage(page)} onError={() => setFailed(true)}
-              alt={`Original-Abstimmungsbüchlein, Seite ${page}`} />
-            <EvidenceHighlights rects={rects} firstHighlightRef={firstHighlight} />
+            <Suspense fallback={<p className="p-5 text-sm text-muted-foreground" role="status">PDF-Seite wird geladen …</p>}>
+              <BookletPage file={booklet} page={page} onRender={setLoadedPage} onError={() => setFailed(true)} />
+            </Suspense>
+            {loadedPage === page && <EvidenceHighlights rects={rects} firstHighlightRef={firstHighlight} />}
           </div>
         )}
       </div>
