@@ -14,6 +14,7 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from voting_nli.config import Settings, SpeechSettings
+from voting_nli.dialogue.coverage import check_coverage, proposal_pages
 from voting_nli.dialogue.pipeline import create_podcast
 from voting_nli.dialogue.workflow import write_json
 from voting_nli.nli.cli import check_booklet
@@ -130,6 +131,9 @@ class Jobs:
                 job["can_resume"] = job["status"] not in ACTIVE and (
                     job["status"] != "complete" or job["review_status"] != "complete"
                 )
+            coverage = directory / "coverage.json"
+            if coverage.is_file():
+                job["coverage"] = json.loads(coverage.read_text(encoding="utf-8"))
             job["artifacts"] = {
                 name: f"/api/jobs/{job_id}/{name}"
                 for name in ARTIFACTS if (directory / name).is_file()
@@ -347,6 +351,22 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError("JSON-Objekt erforderlich.")
             match = JOB_PATH.fullmatch(path)
+            if match and match[2] == "coverage":
+                saved = self.jobs.snapshot(match[1])
+                if saved["kind"] != "podcast" or saved["status"] != "complete" or saved["review_status"] != "complete":
+                    self._json(409, {"error": "Die Themenprüfung benötigt eine abgeschlossene Faktenprüfung."})
+                    return
+                try:
+                    date, language = saved["ballot_date"], saved["language"]
+                    summary = BALLOTS[date][language]["proposals"][saved["vote"]]
+                    report = check_coverage(self.jobs.directory / saved["id"], booklet_pdf(language, date),
+                                            proposal_pages(date, language, summary))
+                except Exception as error:
+                    logging.warning("Podcast coverage failed (%s)", type(error).__name__)
+                    self._json(503, {"error": "Themenprüfung fehlgeschlagen. Bitte erneut versuchen."})
+                    return
+                self._json(200, report)
+                return
             if match and match[2] == "resume":
                 saved = self.jobs.snapshot(match[1])
                 if not saved["can_resume"]:

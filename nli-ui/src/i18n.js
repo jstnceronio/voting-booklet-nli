@@ -11,6 +11,16 @@ export const proposals = {
 export const LanguageContext = createContext('de');
 
 const translations = {
+  'Transkript': ['Transcription', 'Trascrizione', 'Transcript'],
+  'Themenabdeckung': ['Couverture des thèmes', 'Copertura dei temi', 'Topic coverage'],
+  'Welche Themen der Vorlage kommen im geprüften Gespräch vor?': ['Quels thèmes de l’objet figurent dans le dialogue vérifié ?', 'Quali temi della proposta compaiono nel dialogo verificato?', 'Which topics from the proposal appear in the verified dialogue?'],
+  '{count} von {total} Quellenthemen im Podcast belegt.': ['{count} thèmes sur {total} étayés dans le podcast.', '{count} temi su {total} documentati nel podcast.', '{count} of {total} source topics have verified dialogue evidence.'],
+  'Belegt': ['Étayé', 'Documentato', 'Matched'],
+  'Ohne Beleg': ['Sans preuve', 'Senza riscontro', 'No match'],
+  'Themen werden verglichen …': ['Comparaison en cours…', 'Confronto in corso…', 'Comparing topics…'],
+  'Themen prüfen': ['Comparer les thèmes', 'Verifica i temi', 'Check coverage'],
+  'Themenprüfung fehlgeschlagen. Bitte erneut versuchen.': ['La comparaison a échoué. Réessayez.', 'Verifica dei temi non riuscita. Riprova.', 'Coverage check failed. Please try again.'],
+  'Die Themenprüfung benötigt eine abgeschlossene Faktenprüfung.': ['Terminez d’abord la vérification des faits.', 'Completa prima la verifica dei fatti.', 'Finish the factual review first.'],
   'Sprache und Büchlein': ['Langue et brochure', 'Lingua e opuscolo', 'Language and booklet'],
   'Sprache': ['Langue', 'Lingua', 'Language'],
   'Zum Ergebnis springen': ['Aller au résultat', 'Vai al risultato', 'Skip to result'],

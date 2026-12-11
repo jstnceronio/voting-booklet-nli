@@ -1,3 +1,4 @@
+import { PodcastCoverage } from './PodcastCoverage.jsx';
 import { useLanguage } from '../i18n.js';
 import { CheckCircle2, Circle, CircleAlert, Download, FileText, Headphones, LoaderCircle, RotateCcw } from 'lucide-react';
 import { active, formatDuration, podcastStages } from '../api.js';
@@ -82,6 +83,9 @@ export function PodcastResult({ job, onResume, onRetry, canStart }) {
           {job.artifacts['review.html'] && <Button variant="outline" size="sm" asChild><a href={job.artifacts['review.html']} target="_blank" rel="noreferrer"><CheckCircle2 />{t('Prüfbericht öffnen')}</a></Button>}
         </div>
       )}
+
+      {audio && job.status === 'complete' && job.review_status === 'complete' &&
+        <PodcastCoverage key={job.id} job={job} />}
 
       {job.can_resume && (
         <Button variant="outline" className="h-auto min-h-10 whitespace-normal" disabled={!canStart} onClick={onResume}>

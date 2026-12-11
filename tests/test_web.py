@@ -1,5 +1,6 @@
 """Exercise the local API over HTTP with model/speech calls mocked."""
 
+import hashlib
 import http.client
 import json
 from pathlib import Path
@@ -95,6 +96,53 @@ class WebTest(unittest.TestCase):
         self.assertFalse(self.request('GET', '/api/jobs?language=fr')[1]['configuration']['check_ready'])
         self.assertEqual(self.request('POST', '/api/check', {'claim': claim, 'vote': vote, 'language': 'fr'})[0], 400)
         self.assertEqual(self.request('POST', '/api/check', {'claim': claim, 'vote': vote, 'language': '../fr'})[0], 400)
+
+    def test_coverage_checks_source_then_matches_verified_claims_and_restores_result(self):
+        directory = self.root / ('a' * 32)
+        directory.mkdir()
+        state = {'vote': PROPOSALS[0], 'stage': 'complete', 'result': {'review_status': 'partial'}}
+        pipeline = directory / 'pipeline.json'
+        pipeline.write_text(json.dumps(state))
+        self.jobs.jobs.update(Jobs(self.root).jobs)
+        endpoint = f'/api/jobs/{directory.name}/coverage'
+        self.assertEqual(self.request('POST', endpoint, {})[0], 409)
+        state['result']['review_status'] = 'complete'
+        pipeline.write_text(json.dumps(state))
+        (directory / 'draft.json').write_bytes(b'{}')
+        claims = [
+            {'id': 'c1', 'turn_id': 't1', 'text': 'Kosten steigen.', 'label': 0, 'evidence': [{'page': 1}]},
+            {'id': 'c2', 'turn_id': 't2', 'text': 'Unverified sentence.', 'label': 1, 'evidence': []},
+        ]
+        with pymupdf.open() as document:
+            for _ in range(23):
+                document.new_page()
+            document[5].insert_text((40, 60), 'Unrelated proposal.')
+            page = document[3]
+            page.insert_text((40, 60), 'Die Kosten steigen.')
+            page.insert_text((40, 140), 'Ausnahmen sind vorgesehen.')
+            document.save(self.pdf)
+        (directory / 'review.json').write_text(json.dumps({
+            'status': 'complete', 'vote': PROPOSALS[0], 'source': {'sha256': hashlib.sha256(self.pdf.read_bytes()).hexdigest()},
+            'script_sha256': hashlib.sha256(b'{}').hexdigest(), 'rounds': [{'claims': claims}],
+        }))
+        topics = [{'title': 'Kostenanstieg', 'source': 1}, {'title': 'Ausnahmen', 'source': 2}]
+        with patch('voting_nli.dialogue.coverage.Model') as model:
+            respond = model.return_value.get_response
+            respond.side_effect = [(json.dumps(data), {}) for data in [
+                {'topics': [dict(topics[0], source=999)]}, {'topics': topics},
+                {'matches': ['c2', None]}, {'matches': {'topic2': None, 'topic1': 'c1'}},
+            ]]
+            status, report = self.request('POST', endpoint, {})
+            self.assertEqual(status, 200)
+            self.assertEqual(report['topics'][0]['match'], {'turn_id': 't1', 'text': 'Kosten steigen.'})
+            self.assertEqual(report['topics'][0]['quote'], 'Die Kosten steigen.')
+            self.assertEqual(report['topics'][1]['page'], 4)
+            self.assertNotIn('Unrelated proposal.', respond.call_args_list[0].args[0])
+            self.assertIsNone(report['topics'][1]['match'])
+            self.assertNotIn('Unverified sentence.', respond.call_args_list[2].args[0])
+            self.assertEqual(self.request('POST', endpoint, {}), (200, report))
+            self.assertEqual(respond.call_count, 4)
+            self.assertEqual(Jobs(self.root).snapshot(directory.name)['coverage'], report)
 
     def test_podcast_outputs_progress_downloads_and_incomplete_review_resume(self):
         calls = []

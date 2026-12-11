@@ -45,6 +45,8 @@ actual stages: writing, recording and advisory factual review. Audio is availabl
 before the review finishes. Play or download the WAV, open the transcript and
 inspect the factual review. A completed review does not mean every claim is correct.
 
+**Check podcast coverage.** After factual review finishes, select **Themen prüfen**. The model selects up to ten topics from the booklet for this proposal, then matches each against supported transcript claims. Expand a topic to read its source quotation and any matching dialogue. The percentage counts topics with a verified match. A missing match can also mean that the factual review did not capture that point. The check uses the configured model and saves the result with the recording for later visits.
+
 **Return to a job.** Open **Bisherige Aufträge** and select an entry. Its URL includes
 the job ID, so reloading restores that selection. One claim check and one podcast
 may run at a time; a running job can always be reopened. Losing the browser

@@ -85,6 +85,20 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     assert.match(html, /src="\/audio.wav"/);
   });
 
+  await t.test('coverage exposes the score, verified transcript and source for a missing topic', () => {
+    const job = { id: 'test', language: 'fr', ballot_date: '2026-11-29', status: 'complete', stage: 'complete',
+      review_status: 'complete', artifacts: { 'podcast.wav': '/audio.wav' }, coverage: { topics: [
+        { title: 'Coûts', page: 4, quote: 'Extrait', match: { turn_id: 't002', text: 'Dialogue' } },
+        { title: 'Exceptions', page: 6, quote: 'Autre extrait', match: null },
+      ] } };
+    const html = render(PodcastResult, { job });
+    assert.match(html, /50%/);
+    assert.match(html, /1 von 2 Quellenthemen/);
+    assert.match(html, /Ohne Beleg/);
+    assert.match(html, /t002/);
+    assert.match(html, /2026_11_29_fr.pdf#page=6/);
+  });
+
   await t.test('a recording failure keeps the transcript and disables resume when unavailable', () => {
     const html = render(PodcastResult, {
       job: {
