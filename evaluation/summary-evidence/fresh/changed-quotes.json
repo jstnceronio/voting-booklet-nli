@@ -1,0 +1,53 @@
+[
+  {
+    "id": "v1.1-row-1196-A",
+    "claim": {
+      "text": "Le résumé précise que le Parlement a décidé de prolonger certaines dispositions de la loi COVID-19 jusqu’à la fin de 2023.",
+      "language": "fr"
+    },
+    "vote": "Modifica del 16 dicembre 2022 della legge COVID-19",
+    "booklet": "booklets/2023_06_18_it.pdf",
+    "label": 0,
+    "gold_label": 2,
+    "before_hit": true,
+    "after_hit": true,
+    "added": {
+      "page": 8,
+      "text": "Il progetto                Grazie alla proroga resterà possibile importare e impiegare\n                   medicamenti che prevengono un decorso grave della malattia,\n                   anche se non ancora omologati in Svizzera. La Confederazione\n                    potrà poi continuare a rilasciare un certificato COVID-19, soprat­\n                      tutto se dovesse essere nuovamente richiesto per recarsi all’este­\n                        ro. Potrà inoltre obbligare i datori di lavoro a proteggere le\n                   persone particolarmente a rischio, ad esempio consentendo loro\n                       di lavorare da casa. Nell’eventualità di una chiusura delle fron­\n                          tiere, dovrà inoltre garantire l’ingresso ai frontalieri. In caso di\n                     bisogno, potrà infine essere riattivata l’applicazione SwissCovid.\n                   Se la proroga sarà respinta, tutte queste disposizioni decadran­\n                 no a metà dicembre 2023."
+    }
+  },
+  {
+    "id": "v1.1-row-111-A",
+    "claim": {
+      "text": "Die Zusammenfassung besagt, dass die Initiative fordert, dass schweizweit mindestens zehn Prozent der neu errichteten Wohnungen gemeinnützigen Bauträgern gehören.",
+      "language": "de"
+    },
+    "vote": "Volksinitiativ e «Mehr bezahlbare Wohnungen»",
+    "booklet": "booklets/2020_02_09_de.pdf",
+    "label": 0,
+    "gold_label": 0,
+    "before_hit": false,
+    "after_hit": true,
+    "added": {
+      "page": 4,
+      "text": "Die Vorlage              Die Initiative verlangt, dass Bund und Kantone preisgüns ­\n                      tige Mietwohnungen verstärkt fördern. Gesamtschweizerisch\n                       sollen mindestens zehn Prozent der neu gebauten Wohnungen\n                   gemeinnützigen Bauträgern gehören – in der Regel sind dies\n                   Wohnbaugenossenschaften. Zur Förderung des gemeinnützi ­\n                 gen Wohnungsbaus sollen Kantone und Gemeinden für\n                        sich ein Vorkaufsrecht einführen können. Für Grundstücke im\n                  Eigentum des Bundes oder bundesnaher Betriebe würden\n                  Kantone und Gemeinden generell ein Vorkaufsrecht erhalten.\n                        Schliesslich will die Initiative verhindern, dass Subventionen\n                      für energetische Sanierungen zu Luxuslösungen führen und\n                        sich die Wohnungen übermässig verteuern. Bundesrat und\n                   Parlament lehnen die Initiative ab. Das Parlament hat jedoch\n                      zusätzliche Mittel für den bestehenden Fonds zugunsten des\n                   gemeinnützigen Wohnungsbaus beschlossen. Dieser soge ­\n                   nannte «Fonds de Roulement», aus dem Darlehen gewährt\n                   werden, wird aber nur aufgestockt, wenn die Volksinitiative\n                   abgelehnt wird."
+    }
+  },
+  {
+    "id": "v1.1-row-1106-A",
+    "claim": {
+      "text": "Die Zusammenfassung besagt, dass der Initiativtext ausdrücklich Impfungen erwähnt und sich ausschließlich auf diese beschränkt.",
+      "language": "de"
+    },
+    "vote": "Volksinitiative «Für Freiheit und körperliche Unversehrtheit»",
+    "booklet": "booklets/2024_06_09_de.pdf",
+    "label": 2,
+    "gold_label": 2,
+    "before_hit": false,
+    "after_hit": true,
+    "added": {
+      "page": 8,
+      "text": "Die Initiative             Die Initiative fordert, dass für Eingriffe in die körperliche\n                   oder geistige Unversehrtheit die Zustimmung der betroffenen\n                    Person vorliegen muss. Die körperliche und geistige Unver­\n                      sehrtheit ist schon heute in der Verfassung verankert. Dieses\n                   Grundrecht schützt den Körper gegen Einwirkungen durch\n                 den Staat. Gemäss Initiative darf zudem eine Person, die die\n                  Zustimmung verweigert, weder bestraft noch benachteiligt\n                   werden. Der Initiativtext spricht nicht von «Impfungen»,\n                   sondern allgemein von «Eingriffen in die körperliche und\n                      geistige Unversehrtheit». Er erfasst damit grundsätzlich jedes\n                  Handeln von Bund, Kantonen und Gemeinden, das auf den\n                   Körper einwirkt, etwa die Polizeiarbeit und den Strafvollzug.\n                  Welche konkreten Folgen ein Ja zur Initiative hätte, würde\n                  von Umsetzung und Rechtsprechung abhängen."
+    }
+  }
+]

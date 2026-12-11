@@ -1,0 +1,85 @@
+{
+  "cases": 90,
+  "responses": 86,
+  "issues": {
+    "missing or duplicate response": 4
+  },
+  "tasks": {
+    "A": {
+      "cases": 90,
+      "macro_f1": 0.8192640692640693,
+      "threshold": 0.6,
+      "passes_threshold": true,
+      "accuracy": 0.8,
+      "per_class": {
+        "entailment": {
+          "precision": 0.8846153846153846,
+          "recall": 0.7666666666666667,
+          "f1": 0.8214285714285714,
+          "support": 30
+        },
+        "neutral": {
+          "precision": 0.92,
+          "recall": 0.7666666666666667,
+          "f1": 0.8363636363636363,
+          "support": 30
+        },
+        "contradiction": {
+          "precision": 0.7428571428571429,
+          "recall": 0.8666666666666667,
+          "f1": 0.8,
+          "support": 30
+        }
+      },
+      "evidence_score": 0.65,
+      "evidence": {
+        "cases": 60,
+        "found": 39,
+        "without_gold_passage": 0
+      }
+    }
+  },
+  "languages": {
+    "A de->de": {
+      "cases": 11,
+      "macro_f1": 0.810966810966811
+    },
+    "A de->fr": {
+      "cases": 6,
+      "macro_f1": 0.5555555555555555
+    },
+    "A de->it": {
+      "cases": 8,
+      "macro_f1": 0.24444444444444446
+    },
+    "A fr->de": {
+      "cases": 14,
+      "macro_f1": 0.8554112554112554
+    },
+    "A fr->fr": {
+      "cases": 13,
+      "macro_f1": 0.9326599326599326
+    },
+    "A fr->it": {
+      "cases": 12,
+      "macro_f1": 0.6388888888888888
+    },
+    "A it->de": {
+      "cases": 5,
+      "macro_f1": 1.0
+    },
+    "A it->fr": {
+      "cases": 11,
+      "macro_f1": 1.0
+    },
+    "A it->it": {
+      "cases": 10,
+      "macro_f1": 1.0
+    }
+  },
+  "usage_mean_per_case": {
+    "input_tokens": 46832.8,
+    "output_tokens": 604.7111111111111,
+    "inference_time_ms": 39176.20753333332
+  }
+}

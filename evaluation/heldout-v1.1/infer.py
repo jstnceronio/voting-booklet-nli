@@ -26,7 +26,10 @@ def predict(case):
     temp.replace(dest)
 
 # Bypass only final deterministic quote formatting during this single inference pass.
-with patch("voting_nli.nli.classifier._include_evidence_excerpts", side_effect=lambda pages, claim: pages):
+with (
+    patch("voting_nli.nli.classifier._include_evidence_excerpts", side_effect=lambda pages, claim: pages),
+    patch("voting_nli.nli.classifier._summary_evidence", new=lambda passages, vote, claim, pages: pages, create=True),
+):
     with ThreadPoolExecutor(max_workers=6) as pool:
         pending = {pool.submit(predict, c): c.case_id for c in cases}
         for future in as_completed(pending):

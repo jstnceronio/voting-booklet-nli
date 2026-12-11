@@ -1,0 +1,57 @@
+{
+  "case_ids": [
+    "v1.1-row-327-A",
+    "v1.1-row-419-A",
+    "v1.1-row-228-A",
+    "v1.1-row-343-A",
+    "v1.1-row-868-A",
+    "v1.1-row-494-A",
+    "v1.1-row-416-A",
+    "v1.1-row-1243-A",
+    "v1.1-row-1013-A",
+    "v1.1-row-1196-A",
+    "v1.1-row-37-A",
+    "v1.1-row-1134-A",
+    "v1.1-row-244-A",
+    "v1.1-row-992-A",
+    "v1.1-row-291-A",
+    "v1.1-row-1467-A",
+    "v1.1-row-841-A",
+    "v1.1-row-1215-A",
+    "v1.1-row-580-A",
+    "v1.1-row-68-A",
+    "v1.1-row-557-A",
+    "v1.1-row-111-A",
+    "v1.1-row-856-A",
+    "v1.1-row-1462-A",
+    "v1.1-row-106-A",
+    "v1.1-row-734-A",
+    "v1.1-row-1106-A",
+    "v1.1-row-1007-A",
+    "v1.1-row-1397-A",
+    "v1.1-row-1390-A",
+    "v1.1-row-1216-A",
+    "v1.1-row-620-A",
+    "v1.1-row-803-A",
+    "v1.1-row-767-A",
+    "v1.1-row-619-A",
+    "v1.1-row-737-A"
+  ],
+  "missing_predictions": [
+    "v1.1-row-416-A",
+    "v1.1-row-419-A"
+  ],
+  "before": {
+    "cases": 24,
+    "found": 9,
+    "without_gold_passage": 0
+  },
+  "after": {
+    "cases": 24,
+    "found": 11,
+    "without_gold_passage": 0
+  },
+  "changed": 3,
+  "gained": 2,
+  "lost": 0
+}

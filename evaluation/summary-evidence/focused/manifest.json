@@ -1,0 +1,38 @@
+{
+  "case_ids": [
+    "v1.1-row-75-A",
+    "v1.1-row-1142-A",
+    "v1.1-row-1287-A",
+    "v1.1-row-1271-A",
+    "v1.1-row-270-A",
+    "v1.1-row-117-A",
+    "v1.1-row-1321-A",
+    "v1.1-row-331-A",
+    "v1.1-row-1019-A",
+    "v1.1-row-1474-A",
+    "v1.1-row-1146-A",
+    "v1.1-row-281-A",
+    "v1.1-row-130-A",
+    "v1.1-row-1378-A",
+    "v1.1-row-1384-A",
+    "v1.1-row-423-A",
+    "v1.1-row-489-A",
+    "v1.1-row-182-A"
+  ],
+  "missing_predictions": [
+    "v1.1-row-1019-A"
+  ],
+  "before": {
+    "cases": 18,
+    "found": 0,
+    "without_gold_passage": 0
+  },
+  "after": {
+    "cases": 18,
+    "found": 7,
+    "without_gold_passage": 0
+  },
+  "changed": 7,
+  "gained": 7,
+  "lost": 0
+}

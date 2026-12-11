@@ -1,0 +1,87 @@
+[
+  {
+    "id": "v1.1-row-90-A",
+    "claim": {
+      "text": "Laut der Zusammenfassung sieht die Initiative eine Bundessteuer auf Erbschaften und Schenkungen vor: Auf Beträge über 50 Millionen Franken soll ein Steuersatz von 50 Prozent erhoben werden, dessen Ertrag zu zwei Dritteln an die Konföderation und zu einem Drittel an die Kantone geht.",
+      "language": "de"
+    },
+    "vote": "Iniziativa popolare «Per una politica climatica sociale finanziata in modo fiscalmente equo (Iniziativa per il futuro)»",
+    "booklet": "booklets/2025_11_30_it.pdf",
+    "label": 0,
+    "gold_label": 0,
+    "before_hit": false,
+    "after_hit": true,
+    "added": {
+      "page": 6,
+      "text": "L’iniziativa                   L’iniziativa chiede che siano destinati più fondi alla politi­\n                    ca climatica e prevede a tal fine l’introduzione di un’imposta\n                     federale sulle successioni e sulle donazioni, che si aggiungereb­\n                  be a quelle previste per il momento solo da Cantoni e Comuni.\n                   La nuova imposta federale si applicherebbe alle successioni\n                   e alle donazioni delle persone fisiche. Sull’importo eccedente\n                                     i 50 milioni di franchi sarebbe prelevata un’imposta del 50 per\n                     cento, il cui gettito verrebbe attribuito per due terzi alla Con­\n                    federazione e per un terzo ai Cantoni. Come precisa l’iniziativa\n                        stessa, il gettito della nuova imposta dovrà poi essere utilizzato\n                   «per combattere la crisi climatica in modo socialmente equo\n                   e per apportare all’economia nel suo complesso la trasforma­\n                    zione necessaria a tal fine»."
+    }
+  },
+  {
+    "id": "v1.1-row-237-A",
+    "claim": {
+      "text": "Le résumé précise que seuls les élevages produisant sans pesticides, renonçant à l’usage préventif ou régulier d’antibiotiques et nourrissant leurs animaux uniquement avec leur propre fourrage continueraient à recevoir des paiements directs.",
+      "language": "fr"
+    },
+    "vote": "Initiative populaire pour une eau potable propre et une alimentation saine",
+    "booklet": "booklets/2021_06_13_fr.pdf",
+    "label": 0,
+    "gold_label": 0,
+    "before_hit": false,
+    "after_hit": true,
+    "added": {
+      "page": 4,
+      "text": "L’initiative                    L’initiative veut améliorer la protection de l’environnement\n                      et de l’eau potable. Elle prévoit que les paiements directs ne\n                     seront versés plus qu’aux conditions suivantes : les exploitations\n                      agricoles devront produire en se passant de pesticides, bannir\n                          l’utilisation préventive ou régulière d’antibiotiques dans l’éle -\n                   vage et être en mesure de nourrir leurs animaux exclusivement\n                    avec le fourrage qu’elles produisent elles-mêmes. Elle veut ainsi\n                       éviter qu’il y ait trop de fumier et de lisier. La recherche, la vul -\n                      garisation et la formation agricoles devront elles aussi s’aligner\n                      sur ces objectifs. L’initiative pourrait provoquer une baisse\n                  de la production en Suisse. En pareil cas, il faudrait importer\n                   davantage de denrées alimentaires pour garantir l’approvision -\n                 nement de la population suisse. Enfin, si l’initiative est accep -\n                       tée, elle n’aura aucune conséquence pour les exploitations\n                      agricoles qui ne reçoivent pas de paiements directs."
+    }
+  },
+  {
+    "id": "v1.1-row-1319-A",
+    "claim": {
+      "text": "Le résumé précise que le texte de l’initiative porte spécifiquement sur les vaccinations, et non sur les atteintes à l’intégrité physique ou psychique.",
+      "language": "fr"
+    },
+    "vote": "Initiative populaire « Pour la liberté et l’intégrité physique »",
+    "booklet": "booklets/2024_06_09_fr.pdf",
+    "label": 2,
+    "gold_label": 2,
+    "before_hit": true,
+    "after_hit": true,
+    "added": {
+      "page": 8,
+      "text": "L’initiative                    L’initiative demande que les atteintes à l’intégrité\n                    physique ou psychique soient soumises au consentement\n                  de la personne concernée. Le droit fondamental à l’intégrité\n                    physique et psychique est déjà inscrit dans la Constitution.\n                                     Il protège le corps humain contre toute atteinte de l’État. Selon\n                            l’initiative, une personne qui refuse de donner son consente­\n                 ment ne doit en outre être ni punie ni prétéritée. Le texte de\n                           l’initiative ne parle pas de « vaccinations », mais plus générale­\n                 ment d’« atteintes à l’intégrité physique ou psychique ».\n                                     Il englobe donc en principe toute action de la Confédération,\n                    des cantons et des communes qui aurait une incidence sur\n                         le corps humain, comme le travail de la police et l’exécution\n                    des peines. Les conséquences concrètes d’un oui à l’initiative\n                   dépendraient de sa mise en œuvre et de la jurisprudence."
+    }
+  },
+  {
+    "id": "v1.1-row-877-A",
+    "claim": {
+      "text": "Nel riassunto si sostiene che l’iniziativa è stata presentata nel 2021 da un comitato composto da 100'000 firmatari.",
+      "language": "it"
+    },
+    "vote": "Iniziativa popolare «Per premi più bassi – Freno ai costi nel settore sanitario (Iniziativa per un freno ai costi)»",
+    "booklet": "booklets/2024_06_09_it.pdf",
+    "label": 2,
+    "gold_label": 1,
+    "before_hit": false,
+    "after_hit": false,
+    "added": {
+      "page": 6,
+      "text": "Controprogetto                    Il Consiglio federale e il Parlamento respingono l’iniziativa.\nindiretto          Hanno tuttavia elaborato un controprogetto indiretto secondo\n                       cui il Consiglio federale stabilisce ogni quattro anni, dopo aver\n                       sentito gli attori del settore sanitario, l’aumento massimo am­\n                  messo dei costi a carico dell’assicurazione obbligatoria. In caso\n                        di superamento di questa soglia, il Consiglio federale e i Cantoni\n                   dovrebbero vagliare misure correttive. Il controprogetto entra\n                        in vigore se l’iniziativa è respinta e non è chiesto il referendum."
+    }
+  },
+  {
+    "id": "v1.1-row-1457-A",
+    "claim": {
+      "text": "Il riassunto sostiene che, per recedere dal contratto di locazione per uso proprio, il preavviso legale è di 6 mesi per gli alloggi e di 3 mesi per i locali commerciali.",
+      "language": "it"
+    },
+    "vote": "Modification du code des obligations (droit du bail : résiliation pour besoin propre)",
+    "booklet": "booklets/2024_11_24_fr.pdf",
+    "label": 0,
+    "gold_label": 2,
+    "before_hit": false,
+    "after_hit": true,
+    "added": {
+      "page": 8,
+      "text": "Contexte                Le code des obligations prévoit que les propriétaires de\n                   logements ou de locaux commerciaux occupés par des locataires\n                      puissent les utiliser eux-mêmes rapidement. Le « besoin propre »\n                 du propriétaire joue un rôle notamment dans trois cas. Première­\n                   ment, le propriétaire qui vient d’acheter un bien immobilier\n                   a le droit de résilier le bail des locataires dans les délais légaux\n                       (3 mois pour les logements et 6 mois pour les locaux commer­\n                        ciaux), même si le contrat de bail prévoit un délai plus long.\n                  Deuxièmement, le propriétaire peut, en cas de besoin propre,\n                          résilier le bail même durant la période de protection de 3 ans\n                     qui peut s’appliquer après un litige avec le locataire. Troisième­\n                   ment, le besoin propre est pris en compte dans le cadre de\n                         la prolongation de bail que le locataire peut demander dans\n                         les cas de rigueur et qui lui permet de rester encore un certain\n                  temps dans le logement ou les locaux commerciaux après une\n                         résiliation."
+    }
+  }
+]

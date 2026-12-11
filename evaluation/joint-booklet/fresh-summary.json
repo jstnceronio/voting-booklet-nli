@@ -1,0 +1,44 @@
+{
+  "separate": {
+    "cases": 18,
+    "missing": 0,
+    "calls": 34,
+    "repair_calls": 0,
+    "calls_without_token_usage": 0,
+    "input_tokens_per_case": 64715.444444444445,
+    "output_tokens_per_case": 426.5,
+    "median_seconds": 36.595550875514164,
+    "p90_seconds": 199.02354454202577,
+    "mean_seconds": 62.641214664503224,
+    "macro_f1": 0.6691086691086691,
+    "evidence": {
+      "cases": 12,
+      "found": 7,
+      "without_gold_passage": 0
+    },
+    "failed_ids": []
+  },
+  "joint": {
+    "cases": 18,
+    "missing": 3,
+    "calls": 22,
+    "repair_calls": 4,
+    "calls_without_token_usage": 0,
+    "input_tokens_per_case": 41504.22222222222,
+    "output_tokens_per_case": 135.33333333333334,
+    "median_seconds": 17.22076118750556,
+    "p90_seconds": 44.28636416699737,
+    "mean_seconds": 26.43927101844747,
+    "macro_f1": 0.5972222222222222,
+    "evidence": {
+      "cases": 12,
+      "found": 7,
+      "without_gold_passage": 0
+    },
+    "failed_ids": [
+      "v1.1-row-795-A",
+      "v1.1-row-1101-A",
+      "v1.1-row-983-A"
+    ]
+  }
+}

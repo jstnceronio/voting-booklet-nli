@@ -64,7 +64,7 @@ class CLITest(unittest.TestCase):
                 model.return_value.get_response.side_effect = [
                     ("0", metrics), ('```json\n["p3:0"]\n```', metrics),
                 ]
-                main(["check", "--pdf", str(pdf), "--claim", "Eine Behauptung."])
+                main(["check", "--pdf", str(pdf), "--claim", "Eine Behauptung.", "--booklet-mode", "separate"])
 
             self.assertIn("Classifying claim...", progress.getvalue())
             self.assertIn("Selecting evidence (attempt 1/2)...", progress.getvalue())
@@ -81,6 +81,32 @@ class CLITest(unittest.TestCase):
                 [line for line in data["reference"].splitlines() if line.strip()],
                 ["[Page 1]", "First page.", "[Page 3]", "Third page."],
             )
+
+    def test_joint_mode_handles_mixed_batch_and_single_pdf(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pdf = root / "source.pdf"
+            with pymupdf.open() as document:
+                document.new_page().insert_text((72, 72), "The vote is in June.")
+                document.save(pdf)
+            cases = [
+                {"id": "B", "reference": {"text": "Reference"}, "claim": {"text": "Claim"}},
+                {"id": "A", "booklet": {"path": pdf.name}, "claim": {"text": "Claim"}},
+            ]
+            inputs, outputs = root / "cases.jsonl", root / "predictions.jsonl"
+            inputs.write_text("".join(json.dumps(c) + "\n" for c in cases))
+            metrics = {"input_tokens": 10, "output_tokens": 2, "inference_time_ms": 1}
+            joint = ('{"label":0,"passage_ids":["p1:0"]}', metrics)
+            with patch("voting_nli.nli.cli.Model") as model, redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()) as stdout:
+                model.return_value.get_response.side_effect = [("1", metrics), joint, joint]
+                main(["--booklet-mode", "joint", "-i", str(inputs), "-o", str(outputs)])
+                main(["check", "--booklet-mode", "joint", "--pdf", str(pdf), "--claim", "Claim"])
+            rows = list(map(json.loads, outputs.read_text().splitlines()))
+            self.assertEqual([r["label"] for r in rows], [1, 0])
+            self.assertEqual(rows[1]["evidence"], json.loads(stdout.getvalue())["evidence"])
+            self.assertEqual(rows[1]["evidence"][0]["page"], 1)
+            self.assertEqual(rows[1]["metrics"], metrics)
+            self.assertEqual(model.return_value.get_response.call_count, 3)
 
     def test_batch_requires_both_paths(self):
         for arguments in ([], ["--input", "cases.jsonl"], ["--output", "predictions.jsonl"]):
@@ -164,7 +190,7 @@ class CLITest(unittest.TestCase):
                     ("1", metrics), ("0", metrics), ('["p1:0"]', metrics),
                     ("2", metrics), ("0", metrics), ('["p3:0"]', metrics),
                 ]
-                main(["--input", str(input_path), "--output", str(output_path)])
+                main(["--input", str(input_path), "--output", str(output_path), "--booklet-mode", "separate"])
 
             self.assertEqual(stdout.getvalue(), "")
             self.assertIn(f"Wrote 4 predictions to {output_path}.", messages.getvalue())
@@ -422,7 +448,7 @@ class CLITest(unittest.TestCase):
                 model.return_value.get_response.side_effect = [
                     ("0", metrics), ("2", metrics), ("null", metrics), ("null", metrics),
                 ]
-                main(["batch", "-i", str(inputs), "-o", str(outputs)])
+                main(["batch", "-i", str(inputs), "-o", str(outputs), "--booklet-mode", "separate"])
             self.assertEqual(raised.exception.code, 1)
             self.assertIn("evidence selection after two attempts", errors.getvalue())
             self.assertNotIn("Wrote", errors.getvalue())

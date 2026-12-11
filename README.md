@@ -215,11 +215,25 @@ relative to the input JSONL file; absolute paths also work. For example,
 Predictions preserve case IDs, labels and per-case metrics. Booklet pages retain
 their 1-based PDF page numbers, including gaps for blank pages.
 
-For booklet entailment (`0`) and contradiction (`2`), a second Apertus call selects
-1–5 source passages. Python resolves the selected passage IDs to verbatim text
+Task A accepts `--booklet-mode joint` or `--booklet-mode separate` in batch and
+single-PDF checks. Separate mode is the default. The [paired Task A benchmark](evaluation/joint-booklet/README.md) compares token use, latency, accuracy and evidence retrieval. Joint mode sends the numbered passages once and requests a
+JSON object containing the verdict and supporting passage IDs. An invalid
+response gets one repair attempt. For example:
+
+```sh
+uv run voting-nli --booklet-mode joint --input cases.jsonl --output predictions.jsonl
+```
+
+In separate mode, a second Apertus call selects 1–5 source passages for
+entailment (`0`) or contradiction (`2`). Python resolves the selected passage IDs to verbatim text
 and 1-based PDF page numbers; the model does not generate quotations. Passages
 stay within a page and contain at most 5,000 characters. Neutral and reference-only
-predictions keep `evidence: []`. An evidence item has this shape:
+predictions keep `evidence: []`. When a claim explicitly cites the summary and the
+proposal title matches its heading, the booklet checker can include a verbatim
+summary paragraph alongside the model-selected evidence. It keeps the first four
+quotes and uses at most five in total. This step runs locally.
+
+An evidence item has this shape:
 
 ```json
 {"page": 3, "text": "Verbatim text extracted from this PDF page."}
