@@ -1,14 +1,25 @@
-#set document(title: "Checking Claims in Swiss Voting Booklets")
-#set page(paper: "a4", margin: (x: 24mm, y: 21mm), numbering: "1")
+#let title = "GenAI Challenge: Project Report"
+#let team = "Team 01: Ricardo Frei, Justin Ceronio"
+#set document(title: title)
+#set page(
+  paper: "a4",
+  margin: (left: 25mm, right: 21mm, top: 39mm, bottom: 25mm),
+  header-ascent: 9mm, footer-descent: 8mm,
+  header: grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
+    text(size: 10pt, weight: "bold")[GenAI Challenge 2026 project report],
+    image("ost-report-logo.png", width: 35mm, alt: "OST – Ostschweizer Fachhochschule")),
+  footer: text(size: 8pt, grid(columns: (1fr, auto), align: (left, right),
+    [#title \ #team], context [Page #counter(page).display("1") \ OST])),
+)
 #set text(lang: "en", size: 11pt)
-#set par(justify: false, leading: 0.65em)
+#set par(justify: false, leading: 0.78em, spacing: 1.15em)
 #set heading(numbering: "1.")
+#set table(stroke: 0.4pt + rgb("#dedde0"), fill: (_, y) => if y == 0 { rgb("#ece9ef") })
+#show figure.caption: set text(style: "italic", size: 9pt)
 
-#align(center)[
-  #text(size: 20pt, weight: "bold")[Checking Claims in Swiss Voting Booklets] \
-  #v(0.25em)
-  GenAI Challenge 2026
-]
+#text(size: 24pt, weight: "bold", title)
+#v(1pt)
+#text(size: 16pt, team)
 
 = Introduction
 
@@ -61,8 +72,6 @@ official booklet as the source when a PDF is supplied.
   caption: [The two stages share the Apertus NLI classifier. The dialogue path shown verifies the script before speech synthesis.],
 ) <architecture>
 
-#pagebreak()
-
 = Implementation
 
 == Claim classification and evidence
@@ -108,8 +117,6 @@ The review highlights claims that were contradicted, unsupported or left
 unchecked. This mode leaves the recording as it was and keeps the review
 separate from the strict workflow shown in @architecture.
 
-#pagebreak()
-
 = Evaluation
 
 == Stage 1 · Claim classification and evidence
@@ -136,10 +143,11 @@ counts cases where at least one of the first five quotes matches a gold
 passage. We applied the shorter excerpt selector to the saved Task A
 predictions and scored them again. Hit\@5 rose to 65% (39 of 60), with
 the same labels and no additional model calls. This measures the change in
-quote selection on the development sample. We still need to check the gain
-on fresh cases.
+quote selection on the development sample. On 36 held-out rows, adding excerpts raised Hit\@5 from 10/24 to 11/24
+eligible cases. For the 14 eligible cross-language cases it stayed at 4/14.
+Both formats used the same model responses.
 
-The table shows macro-F1 as Task A / Task B, with sample size in parentheses.
+#block(sticky: true)[The table shows macro-F1 as Task A / Task B, with sample size in parentheses.]
 
 #table(
   columns: (auto, 1fr, 1fr, 1fr),
@@ -153,14 +161,63 @@ The table shows macro-F1 as Task A / Task B, with sample size in parentheses.
 German sources with Italian claims gave the lowest Task A score, but the
 same pair scored 1.000 in Task B. With eight cases, this needs a larger sample.
 
-Task B correctly identified 12 of 30 neutral cases. Of the remaining 18,
-16 were labelled contradiction and two timed out. In one case, the claim
-was about a CHF 22 minimum wage and the reference was about synthetic
-pesticides. The reference was unrelated, so the correct label was neutral.
 Across both tasks, the evaluator reported a mean of 24,409 input tokens,
 392 output tokens and 25.86 seconds of model request time per expected case.
 Missing predictions contributed zero to those averages. This timing also
 excludes local work such as PDF parsing.
+
+== Retrieving evidence from the proposal summary
+
+The excerpt selector could only shorten passages Apertus had already selected.
+When a claim explicitly cites the summary, we now search for a summary heading
+followed by the proposal’s source-language title. If exactly one heading matches,
+we rank its paragraphs by the three-character sequences they share with the claim
+and with the model’s first quotation. That quotation supplies vocabulary in the
+booklet’s language when the claim is in another language.
+
+#block(width: 100%, breakable: false, inset: 9pt, radius: 3pt, fill: rgb("#eef3f7"))[
+  *Selecting a summary quotation* · `_summary_evidence` in `nli/classifier.py`
+  #v(3pt)
+  #set text(size: 9pt)
+  ```python
+  if source_match < 0.18 or claim_match < (0.15 if shares_number else 0.23):
+      continue
+  score = source_match + claim_match
+  if score > best_score:
+      best = {"page": page, "text": text}
+      best_score = score
+  ```
+]
+
+The code requires overlap with both texts and relaxes the claim threshold when
+the paragraph and claim share a number. The best qualifying paragraph can take
+one of the five evidence slots, preserving the first four existing quotes.
+The backend copies the paragraph and its PDF page directly from the booklet.
+
+*On 36 fresh, balanced Task A cases, Hit\@5 rose from 37.5% to 45.8%
+(+8.3 percentage points).* Two of the 24 eligible claims gained a matching
+quotation and none lost one. One recovered passage explicitly states that at
+least 10% of newly built homes nationwide should belong to nonprofit developers.
+Both selectors used the same saved model responses, so the change required no
+additional model calls. Macro-F1 remained 0.772. The official scorer included
+the two missing predictions.
+
+#table(
+  columns: (1fr, auto, auto),
+  inset: 4pt,
+  align: (left, right, right),
+  table.header([*Task A sample*], [*Excerpts*], [*With summary retrieval*]),
+  [Development], [39/60], [45/60],
+  [Previous holdout used to diagnose misses], [11/24], [14/24],
+  [Fresh balanced sample], [9/24], [11/24],
+  [Fresh summary claims only], [0/18], [7/18],
+)
+
+The denominators count gold entailment and contradiction cases. The last sample
+deliberately selects claims that cite a summary. It measures the rule on its
+intended use case. Both fresh samples use new claims from known booklets.
+Case lists, predictions and reproduction instructions are in
+`evaluation/summary-evidence/`.
 
 == Stage 2 · Dialogue and audio
 
@@ -171,26 +228,53 @@ It labelled 46 as entailment, one as neutral and one as contradiction.
 The recording and its transcript were saved before the review, so both
 flagged claims are still in that version.
 
-We tested the revision step separately on the opening section of a strict
-verification run. The first draft said that a person who switched to civil
-service after their second refresher course had 43 additional days to serve.
-The first check returned neutral. Page 26 of the booklet gives 122 civil
-service days for that example. The figure of 43 refers to remaining military
-service after the fourth refresher course. The revised dialogue dropped the
-43-day figure and explained that the proposal would set a minimum of 150
-days, while some people currently serve considerably fewer days. The next
-check labelled the revised claims as entailment and cited page 26.
-
 We still need a full-length recording made from a script that passed strict
 verification, plus a manual review for claims the extractor missed.
 
+== Where Apertus fell short
+
+*An unrelated reference produced a contradiction verdict.*
+On the original Task B sample, Apertus correctly identified 12 of 30 neutral
+claims. It called 16 contradictions. Two requests timed out. One claim
+concerned a CHF 22 minimum wage, while its reference discussed synthetic
+pesticides. Nothing in that passage conflicts with the wage claim. The
+model's verdict would tell a reader that the source refuted something it
+never addressed.
+
+*Apertus reversed a recommendation across languages.*
+In held-out case `v1.1-row-1311-A`, the French claim said the Federal Council
+and Parliament supported the affordable-housing initiative. The Italian
+reference explicitly says both institutions rejected it. Apertus returned
+entailment and cited pages 15 and 32. The expected label was contradiction.
+The page references let a reader catch the error, but the model had already
+assigned the opposite verdict. The input, gold reference and prediction can
+be compared by case ID in `evaluation/heldout-v1.1/`.
+
+*The draft attached a number to the wrong example.*
+In the opening section of a strict run, the draft gave 43 civil-service
+days after the second refresher course. Page 26 of the June 2026 German
+booklet gives 122 for that example. The 43 refers to military service after
+the fourth course. The verifier returned neutral even though the table gives
+a conflicting value. That verdict still triggered a revision. The revised
+turn described the proposed minimum of 150 days and the recheck cited page 26.
+The section log records both versions under turn `t004`, rounds 0 and 1.
+
+*The recording overstated who would lose access to civil service.*
+In turn `t036` of the separate 8:22 episode, the explainer said medical
+students could no longer do civil service. Page 27 restricts placements
+that require a medical, dental or veterinary degree and explicitly permits
+service in another field. The advisory reviewer correctly flagged the
+statement as contradiction (claim `c020`, pages 25–27). Because this run
+reviewed the script after recording, the overstatement is still audible.
+The transcript and finding are in `runs/podcast-20261201-04/`.
+
 = Limitations
 
-*Benchmark coverage.* We evaluated 90 public rows. Some language pairs had
+*Benchmark coverage.* The main comparison used 90 public rows. Some language pairs had
 only five cases, so a few errors can change their scores substantially.
-We also tested the evidence selector on the same cases that helped us
-identify the problem. A larger, separate sample would give us a better
-estimate of how well both stages of claim checking generalize.
+The separate 36-row evidence evaluation excluded earlier rows, but
+booklets could recur across the two samples. Performance on unseen booklets
+remains an open question.
 
 *Claim labels and evidence.* The classifier sometimes reads a lack of
 support as a contradiction. It can also confuse who made a statement
@@ -228,9 +312,53 @@ revised text made that correction easy to trace.
 
 = Team contributions
 
+*Together*
+- We used pair programming on parts of the project. Two features we both
+  contributed to were the JSONL batch CLI and multilingual claim classification.
+  The CLI connected the challenge input format to booklet inference. The
+  classifier work included prompts for distinguishing unsupported claims from
+  contradictions across languages.
+
+*Ricardo Frei*
+- Set up Docker and GitLab CI and built the first adapter for the challenge’s
+  JSONL format.
+- Built benchmark preparation and scoring tools. Documented a 54-case baseline
+  across all nine language pairs and traced label and citation errors to
+  individual cases.
+- Cached repeated PDFs in the benchmark loader and tested recovery from
+  malformed model labels. In one local comparison, input preparation fell
+  from 684 to 24 seconds and peak memory from 892 to 136 MiB.
+
+#block(breakable: false)[
+*Justin Ceronio*
+- Integrated Apertus with reference and booklet inference. Built page-linked
+  evidence and the browser viewer for inspecting citations.
+- Built the podcast workflow for drafting dialogue, extracting and checking
+  claims, revising unsupported turns and rendering audio.
+- Evaluated shorter quotations on held-out cases, compared serial and parallel
+  verification, and drafted the project report.
+]
+
 = AI usage declaration
 
-- *Codex* 
+- *Herdr and Codex.* Justin Ceronio used the Herdr orchestrator to manage
+  Codex sessions while working on the application, report and presentation.
+  He used the following seven skills in those sessions.
+  - *Prototype* helped build the first browser interface around the existing CLI.
+  - *Ponytail* guided small code changes that reused the existing claim-checking
+    and podcast workflows.
+  - *Impeccable* helped refine the interface layout, controls and PDF viewer.
+  - *Diagnosing Bugs* helped trace podcast failures through saved verification
+    logs and reproduce failures in GitLab CI.
+  - *Writing for Agents* helped document project decisions and development
+    instructions for subsequent sessions.
+  - *PDF* helped check the course requirements, voting booklets, English
+    summaries and placement of evidence highlights.
+  - *Presentations* helped prepare the OST slide deck and its speaker notes.
+
+  Checks included running the Python and frontend tests, comparing cited
+  numbers with the original booklet, and checking the slides' reported scores
+  against the saved evaluator output.
 - *Apertus v1.5* was used in the application to classify claims, select
   evidence, and draft and revise dialogue. We evaluated its predictions with
   the official evaluator and checked selected claims and quotations against
