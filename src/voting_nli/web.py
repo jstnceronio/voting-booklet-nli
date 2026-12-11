@@ -22,7 +22,10 @@ from voting_nli.pdf_evidence import highlight_evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BALLOT = "2026-06-14"
-BALLOTS = json.loads(Path(__file__).with_name("federal_ballots.json").read_text(encoding="utf-8"))
+ballot_index = Path(__file__).with_name("federal_ballots.json")
+if not ballot_index.is_file():
+    ballot_index = ROOT / "data/booklets/federal_ballots.json"
+BALLOTS = json.loads(ballot_index.read_text(encoding="utf-8"))
 PDF = ROOT / "data/booklets/2026_06_14_de.pdf"
 PROPOSALS = tuple(BALLOTS[DEFAULT_BALLOT]["de"]["proposals"])
 

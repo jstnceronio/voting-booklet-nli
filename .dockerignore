@@ -3,6 +3,9 @@
 .env
 .env.*
 __pycache__/
-data/
+data/*
+!data/booklets/
+data/booklets/*
+!data/booklets/federal_ballots.json
 output/
 examples/

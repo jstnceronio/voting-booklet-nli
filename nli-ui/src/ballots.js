@@ -1,4 +1,4 @@
-export { default as ballots } from '../../src/voting_nli/federal_ballots.json';
+export { default as ballots } from '../../data/booklets/federal_ballots.json';
 
 export const defaultBallot = '2026-06-14';
 export const ballotDateLabels = { de: 'Abstimmungsdatum', fr: 'Date de votation', it: 'Data della votazione', en: 'Ballot date' };
