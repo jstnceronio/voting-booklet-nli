@@ -1,0 +1,97 @@
+{
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Änderung des Zivildienstgesetzes",
+  "verification_method": "full_booklet_spans_v2",
+  "rounds": [
+    {
+      "round": 2,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Was ändert der Gesetzesvorschlag konkret am Zivildienst? Welche Punkte sind für die Befürworterinnen und Befürworter am wichtigsten?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Weiterhin – warum die Befürworter:innen sagen, dass auch späte Wechsel ins Visier genommen werden"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Genau. Diese späten Wechsel führen zum Verlust von ausgebildetem Personal für die Armee, da die zusätzlichen Zivildiensttage dann nur noch wenige oder keine Wochen dauern. Die Mindestdauer soll diesen vermeintlichen Anreiz nehmen."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Sie verweisen auf die Sorge, es würden weniger Menschen Zivildienste in Bereichen wie Krankenhäusern, Pflege oder Schulen leisten"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Das Referendumskomitee warnt, dass weniger Zulassungen problematisch sein könnten; laut ihnen steckt hinter dem Gesetz ein Plan, den Zivildienst langfristig abzubauen – allerdings wird das von Bundesrat und Parlament bestritten."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht.",
+          "quote": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "passage_ids": []
+        },
+        {
+          "id": "c002",
+          "turn_id": "t002",
+          "text": "Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können.",
+          "quote": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "passage_ids": []
+        },
+        {
+          "id": "c003",
+          "turn_id": "t002",
+          "text": "Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "quote": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "passage_ids": []
+        },
+        {
+          "id": "c004",
+          "turn_id": "t004",
+          "text": "Diese späten Wechsel führen zum Verlust von ausgebildetem Personal für die Armee, da die zusätzlichen Zivildiensttage dann nur noch wenige oder keine Wochen dauern.",
+          "quote": "Genau. Diese späten Wechsel führen zum Verlust von ausgebildetem Personal für die Armee, da die zusätzlichen Zivildiensttage dann nur noch wenige oder keine Wochen dauern. Die Mindestdauer soll diesen vermeintlichen Anreiz nehmen.",
+          "passage_ids": []
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "The utterance is purely a question asking for information; it contains no factual assertions."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "The utterance is purely a question asking for reasons behind a specific perspective; it contains no factual assertions."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "The utterance is purely a question asking about specific concerns; it contains no factual assertions."
+        }
+      ],
+      "revision_sources": [
+        {
+          "turn_id": "t002",
+          "passage_ids": [
+            "p27:0"
+          ]
+        }
+      ]
+    }
+  ]
+}

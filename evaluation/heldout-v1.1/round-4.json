@@ -1,0 +1,325 @@
+{
+  "vote": "Änderung des Zivildienstgesetzes",
+  "verification_method": "full_booklet_spans_v2",
+  "rounds": [
+    {
+      "round": 2,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Was ändert der Gesetzesvorschlag konkret am Zivildienst? Welche Punkte sind für die Befürworterinnen und Befürworter am wichtigsten?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Weiterhin – warum die Befürworter:innen sagen, dass auch späte Wechsel ins Visier genommen werden"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Genau. Diese späten Wechsel führen zum Verlust von ausgebildetem Personal für die Armee, da die zusätzlichen Zivildiensttage dann nur noch wenige oder keine Wochen dauern. Die Mindestdauer soll diesen vermeintlichen Anreiz nehmen."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Sie verweisen auf die Sorge, es würden weniger Menschen Zivildienste in Bereichen wie Krankenhäusern, Pflege oder Schulen leisten"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Das Referendumskomitee warnt, dass weniger Zulassungen problematisch sein könnten; laut ihnen steckt hinter dem Gesetz ein Plan, den Zivildienst langfristig abzubauen – allerdings wird das von Bundesrat und Parlament bestritten."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht.",
+          "quote": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 6,
+              "text": "6                      Zweite Vorlage: Zivildienstgesetz\n\nIn Kürze    Änderung des\n           Zivildienstgesetzes\n\n\n\n\n\nAusgangslage          Wer den Militärdienst nicht mit seinem Gewissen verein­\n                   baren kann, hat die Möglichkeit, Zivildienst zu leisten. Er muss\n                    dafür ein Gesuch stellen. Bis 2009 hat eine Zulassungskommis­\n                      sion geprüft, ob der Gewissenskonflikt glaubhaft war. Seither\n                   belegen die Gesuchsteller ihren Gewissenskonflikt dadurch,\n                     dass sie bereit sind, im Zivildienst 1,5-mal so viele Diensttage\n                   zu leisten, wie im Militär noch verbleiben würden.\n\nDie Vorlage              Bundesrat und Parlament wollen sicherstellen, dass der\n                        Zivildienst eine Ausnahme bleibt. Die Vorlage soll dafür sor­\n                    gen, dass weniger Personen in den Zivildienst wechseln. Sie\n                          zielt vor allem auf Armeeangehörige, die erst in den Zivildienst\n                    wechseln, nachdem sie bereits einen grossen Teil ihres Armee­\n                      dienstes geleistet haben. Denn diese Personen müssen heute\n                   nur noch relativ wenige zusätzliche Diensttage leisten. Neu\n                  müssen alle Zivildienstpflichtigen mindestens 150 Diensttage\n                        leisten. Als weitere Massnahmen sind strengere Vorgaben\n                      für die Planung der Zivildiensteinsätze vorgesehen. Damit soll\n                     verhindert werden, dass Zivildienstpflichtige gegenüber\n                      Militärdienstpflichtigen einen Vorteil haben. Gegen die Vorla­\n                  ge wurde das Referendum ergriffen. Deshalb kommt es\n                     zur Abstimmung.\n\n\n\n\n\n                      Vorlage im Detail                                  24\n                   Argumente                                      30\n                    Abstimmungstext                                 34"
+            },
+            {
+              "page": 26,
+              "text": "26                     Zweite Vorlage: Zivildienstgesetz\n\n\n\nSechs                    Die Vorlage sieht sechs Massnahmen vor, mit denen\nMassnahmen         sichergestellt werden soll, dass der Militärdienst die Regel und\n                    der Zivildienst die Ausnahme bleibt.\n\nMindestanzahl          Wer in den Zivildienst wechselt, muss neu mindestens\nDiensttage           150 Zivildiensttage leisten, unabhängig davon, wie viele\n                    Diensttage im Militär noch verbleiben würden. Damit wird\n                      verhindert, dass die zusätzliche Dienstzeit im Zivildienst nur\n                  noch wenige Wochen oder gar Tage beträgt, weil bereits viele\n                     Militärdiensttage geleistet wurden. Diese Massnahme soll\n                  dazu führen, dass die Armee weniger Soldaten verliert, in\n                   deren Ausbildung sie investiert hat.\n\n\nZentrale Massnahme der Vorlage gegen späte Wechsel in den Zivildienst\nBei einem Wechsel vom Militär- in den Zivildienst müssen neu in jedem Fall noch mindestens\n150 Diensttage geleistet werden.\n\n\nDiensttage\n\n400\n                    365   365\n\n\n300\n\n              243\n\n200\n\n                                                   150                      150\n                                             122\n100\n                                        81\n                                                                       65\n                                                                 43\n\n0\n\n            zu leistende Dienstage     zu leistende Diensttage     zu leistende Diensttage\n                  vor der RS              nach dem 2. WK           nach dem 4. WK\n\n\n   Militärdienst        Zivildienst heute        Zivildienst bei Annahme der Vorlage\n\nDrei Beispiele: Vor der Rekrutenschule (RS) verbleiben heute 243 Diensttage in der Armee oder\nbei einem Wechsel in den Zivildienst 365. Nach dem 2. WK (Wiederholungskurs Militär) verbleiben\nheute 81 Tage Militärdienst oder bei einem Wechsel in den Zivildienst 122 Diensttage. Nach dem\n4. WK sind es heute 43 Tage Militärdienst oder 65 Tage Zivildienst. Bei Annahme der Vorlage ändert\nsich im ersten Beispiel nichts, in den beiden anderen Fällen verbleiben im Zivildienst 150 Diensttage.\n\nQuelle: Zivildienstgesetz"
+            },
+            {
+              "page": 27,
+              "text": "                                                                                     27\n\n\n\nGleiche                 Heute müssen Unteroffiziere und Offiziere, die in den\nBedingungen           Zivildienst wechseln, nur 10 Prozent mehr Diensttage leisten,\nfür Kader               als im Militär noch verbleiben würden. Neu sollen auch Unter­\n                       offiziere und Offiziere 1,5-mal so viele Diensttage leisten\n                   müssen. Diese Massnahme soll die Abgänge beim Armeekader\n                     reduzieren.\n\nKeine Sonderregel         Der Armee fehlt medizinisches Personal. Mediziner und\nfür Mediziner         Medizinstudenten können heute den Zivildienst als berufliche\n                    Erfahrung nutzen, indem sie einen Einsatz in ihrem Fachgebiet\n                      absolvieren. Dies macht es für sie attraktiv, Zivildienst zu leis­\n                      ten. Darum sollen Zivildiensteinsätze, die ein Studium der\n                  Human-, Zahn- oder Veterinärmedizin erfordern, künftig nicht\n                 mehr erlaubt sein. Mediziner und Medizinstudenten können\n                     bei einem Gewissenskonflikt aber weiterhin Zivildienst in\n                  einem anderen Tätigkeitsbereich leisten.\n\nKeine Umgehung        Wer bereits alle Militärdiensttage geleistet hat und in\nder Schiesspflicht     den Zivildienst wechselt, muss gemäss heutigem System keine\n                       Zivildiensteinsätze mehr leisten. Im Militär bestünden aber\n                     weiterhin gewisse Pflichten, etwa die jährliche Schiesspflicht,\n                    das sogenannte Obligatorische.2 Deshalb sollen Personen, die\n                         alle Militärdiensttage absolviert haben, neu nicht mehr in den\n                        Zivildienst wechseln dürfen. Bei einem Aufgebot zum Aktiv-\n                   oder Assistenzdienst kann jedoch weiterhin ein Zivildienstge­\n                    such gestellt werden.\n\nJährlich                 Analog zur Regelung im Militär müssen Zivildienstpflichti­\nDienst leisten        ge ab dem Jahr nach ihrem ersten Einsatz jährlich Dienst leis­\n                      ten, bis alle Diensttage geleistet sind. Bisher konnten Zivil­\n                     diensteinsätze freier geplant werden.\n\n\n\n\n\n                      2    Zu den weiteren Pflichten der Militärdienstpflichtigen zählen unter\n                         anderem die Meldepflicht sowie die Pflicht zur Instandhaltung der\n                              persönlichen Ausrüstung. Zudem haben sie im Rahmen des\n                               Aktivdienstes an Einsätzen teilzunehmen, die der Abwehr innerer\n                           oder äusserer Gefahren dienen. Ihre Pflichten umfassen ferner\n                             das Leisten von Assistenzdienst. Dabei unterstützt die Armee zivile\n                            Behörden, insbesondere die Polizei, um Katastrophen oder\n                               ausserordentliche Lagen zu bewältigen."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 32292,
+            "output_tokens": 1269,
+            "inference_time_ms": 20015.43
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t002",
+          "text": "Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können.",
+          "quote": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 26,
+              "text": "26                     Zweite Vorlage: Zivildienstgesetz\n\n\n\nSechs                    Die Vorlage sieht sechs Massnahmen vor, mit denen\nMassnahmen         sichergestellt werden soll, dass der Militärdienst die Regel und\n                    der Zivildienst die Ausnahme bleibt.\n\nMindestanzahl          Wer in den Zivildienst wechselt, muss neu mindestens\nDiensttage           150 Zivildiensttage leisten, unabhängig davon, wie viele\n                    Diensttage im Militär noch verbleiben würden. Damit wird\n                      verhindert, dass die zusätzliche Dienstzeit im Zivildienst nur\n                  noch wenige Wochen oder gar Tage beträgt, weil bereits viele\n                     Militärdiensttage geleistet wurden. Diese Massnahme soll\n                  dazu führen, dass die Armee weniger Soldaten verliert, in\n                   deren Ausbildung sie investiert hat.\n\n\nZentrale Massnahme der Vorlage gegen späte Wechsel in den Zivildienst\nBei einem Wechsel vom Militär- in den Zivildienst müssen neu in jedem Fall noch mindestens\n150 Diensttage geleistet werden.\n\n\nDiensttage\n\n400\n                    365   365\n\n\n300\n\n              243\n\n200\n\n                                                   150                      150\n                                             122\n100\n                                        81\n                                                                       65\n                                                                 43\n\n0\n\n            zu leistende Dienstage     zu leistende Diensttage     zu leistende Diensttage\n                  vor der RS              nach dem 2. WK           nach dem 4. WK\n\n\n   Militärdienst        Zivildienst heute        Zivildienst bei Annahme der Vorlage\n\nDrei Beispiele: Vor der Rekrutenschule (RS) verbleiben heute 243 Diensttage in der Armee oder\nbei einem Wechsel in den Zivildienst 365. Nach dem 2. WK (Wiederholungskurs Militär) verbleiben\nheute 81 Tage Militärdienst oder bei einem Wechsel in den Zivildienst 122 Diensttage. Nach dem\n4. WK sind es heute 43 Tage Militärdienst oder 65 Tage Zivildienst. Bei Annahme der Vorlage ändert\nsich im ersten Beispiel nichts, in den beiden anderen Fällen verbleiben im Zivildienst 150 Diensttage.\n\nQuelle: Zivildienstgesetz"
+            },
+            {
+              "page": 27,
+              "text": "                                                                                     27\n\n\n\nGleiche                 Heute müssen Unteroffiziere und Offiziere, die in den\nBedingungen           Zivildienst wechseln, nur 10 Prozent mehr Diensttage leisten,\nfür Kader               als im Militär noch verbleiben würden. Neu sollen auch Unter­\n                       offiziere und Offiziere 1,5-mal so viele Diensttage leisten\n                   müssen. Diese Massnahme soll die Abgänge beim Armeekader\n                     reduzieren.\n\nKeine Sonderregel         Der Armee fehlt medizinisches Personal. Mediziner und\nfür Mediziner         Medizinstudenten können heute den Zivildienst als berufliche\n                    Erfahrung nutzen, indem sie einen Einsatz in ihrem Fachgebiet\n                      absolvieren. Dies macht es für sie attraktiv, Zivildienst zu leis­\n                      ten. Darum sollen Zivildiensteinsätze, die ein Studium der\n                  Human-, Zahn- oder Veterinärmedizin erfordern, künftig nicht\n                 mehr erlaubt sein. Mediziner und Medizinstudenten können\n                     bei einem Gewissenskonflikt aber weiterhin Zivildienst in\n                  einem anderen Tätigkeitsbereich leisten.\n\nKeine Umgehung        Wer bereits alle Militärdiensttage geleistet hat und in\nder Schiesspflicht     den Zivildienst wechselt, muss gemäss heutigem System keine\n                       Zivildiensteinsätze mehr leisten. Im Militär bestünden aber\n                     weiterhin gewisse Pflichten, etwa die jährliche Schiesspflicht,\n                    das sogenannte Obligatorische.2 Deshalb sollen Personen, die\n                         alle Militärdiensttage absolviert haben, neu nicht mehr in den\n                        Zivildienst wechseln dürfen. Bei einem Aufgebot zum Aktiv-\n                   oder Assistenzdienst kann jedoch weiterhin ein Zivildienstge­\n                    such gestellt werden.\n\nJährlich                 Analog zur Regelung im Militär müssen Zivildienstpflichti­\nDienst leisten        ge ab dem Jahr nach ihrem ersten Einsatz jährlich Dienst leis­\n                      ten, bis alle Diensttage geleistet sind. Bisher konnten Zivil­\n                     diensteinsätze freier geplant werden.\n\n\n\n\n\n                      2    Zu den weiteren Pflichten der Militärdienstpflichtigen zählen unter\n                         anderem die Meldepflicht sowie die Pflicht zur Instandhaltung der\n                              persönlichen Ausrüstung. Zudem haben sie im Rahmen des\n                               Aktivdienstes an Einsätzen teilzunehmen, die der Abwehr innerer\n                           oder äusserer Gefahren dienen. Ihre Pflichten umfassen ferner\n                             das Leisten von Assistenzdienst. Dabei unterstützt die Armee zivile\n                            Behörden, insbesondere die Polizei, um Katastrophen oder\n                               ausserordentliche Lagen zu bewältigen."
+            },
+            {
+              "page": 32,
+              "text": "32                     Zweite Vorlage: Zivildienstgesetz\n\nArgumente  Bundesrat und Parlament\n\n                  Der Zivildienst ist die Ausnahme von der Regel, dass alle\n                   Schweizer Männer Militärdienst leisten müssen. Mit der Vor­\n                    lage wird dieser Grundsatz konsequent durchgesetzt. Vor\n                    allem die vielen späten Wechsel aus der Armee in den Zivil­\n                     dienst sind ein Problem, das gelöst werden soll. Zudem ist der\n                       Zivildienst heute zu attraktiv. Deshalb sollen Vorteile für\n                       Zivildienstpflichtige beseitigt werden. Bundesrat und Parla­\n                 ment befürworten die Vorlage insbesondere aus folgenden\n                   Gründen:\n\nMilitärdienst­            Die Verfassung ist klar: Es gibt keine freie Wahl zwischen\npflicht gilt             Militär- und Zivildienst. Der Zivildienst ist ein ziviler Ersatz­\n                      dienst für Personen, die aus Gewissensgründen keinen Militär­\n                      dienst leisten können. Die Vorlage stärkt diesen Grundsatz.\n\nLängere                    Zivildienstpflichtige weisen ihren Gewissenskonflikt\nDienstdauer        dadurch nach, dass sie im Zivildienst 1,5-mal so viele Dienstta­\n                  ge leisten, wie sie im Militär noch leisten müssten. Wenn je­\n               mand schon viele Diensttage im Militär geleistet hat, ist dieser\n                   Nachweis aber schwach, weil nur noch wenige zusätzliche\n                    Diensttage hinzukommen. Daher soll der Zivildienst neu min­\n                    destens 150 Diensttage dauern, auch wenn jemand spät in den\n                        Zivildienst wechselt. Das macht späte Wechsel aus der Armee\n                   weniger attraktiv als heute.\n\nBesserstellung              Zivildienstpflichtige können im heutigen System ihre\nverhindern           Einsätze flexibler planen, als dies im Militär der Fall ist. Medizi­\n                    ner und Medizinstudenten haben zudem einen Vorteil, weil sie\n                     ihren Zivildiensteinsatz für ihren Berufsweg oft besser nutzen\n                 können als einen Einsatz im Militär. Die Vorlage beseitigt diese\n                  unerwünschten Besserstellungen im Zivildienst."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 32345,
+            "output_tokens": 268,
+            "inference_time_ms": 4591.294
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t002",
+          "text": "Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "quote": "Der Vorschlag legt eine Mindestdauer von 150 Zivildiensttagen fest, egal wie viele Militärdiensttage noch zu leisten wären – egal ob spät gewechselt wird oder nicht. Zusätzlich sollen für Unteroffiziere und Offiziere dieselbe Mindestdauer gelten, sodass sie nicht nur wenige zusätzliche Zivildiensttage leisten können. Drittens dürfen Zivildiensteinsätze, die ein bereits begonnenes oder abgeschlossenes Human-, Zahn- oder Veterinärmedizinstudium voraussetzen, künftig nicht mehr bewilligt werden, um einen beruflichen Vorteil gegenüber dem Militärdienst zu vermeiden.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 27,
+              "text": "                                                                                     27\n\n\n\nGleiche                 Heute müssen Unteroffiziere und Offiziere, die in den\nBedingungen           Zivildienst wechseln, nur 10 Prozent mehr Diensttage leisten,\nfür Kader               als im Militär noch verbleiben würden. Neu sollen auch Unter­\n                       offiziere und Offiziere 1,5-mal so viele Diensttage leisten\n                   müssen. Diese Massnahme soll die Abgänge beim Armeekader\n                     reduzieren.\n\nKeine Sonderregel         Der Armee fehlt medizinisches Personal. Mediziner und\nfür Mediziner         Medizinstudenten können heute den Zivildienst als berufliche\n                    Erfahrung nutzen, indem sie einen Einsatz in ihrem Fachgebiet\n                      absolvieren. Dies macht es für sie attraktiv, Zivildienst zu leis­\n                      ten. Darum sollen Zivildiensteinsätze, die ein Studium der\n                  Human-, Zahn- oder Veterinärmedizin erfordern, künftig nicht\n                 mehr erlaubt sein. Mediziner und Medizinstudenten können\n                     bei einem Gewissenskonflikt aber weiterhin Zivildienst in\n                  einem anderen Tätigkeitsbereich leisten.\n\nKeine Umgehung        Wer bereits alle Militärdiensttage geleistet hat und in\nder Schiesspflicht     den Zivildienst wechselt, muss gemäss heutigem System keine\n                       Zivildiensteinsätze mehr leisten. Im Militär bestünden aber\n                     weiterhin gewisse Pflichten, etwa die jährliche Schiesspflicht,\n                    das sogenannte Obligatorische.2 Deshalb sollen Personen, die\n                         alle Militärdiensttage absolviert haben, neu nicht mehr in den\n                        Zivildienst wechseln dürfen. Bei einem Aufgebot zum Aktiv-\n                   oder Assistenzdienst kann jedoch weiterhin ein Zivildienstge­\n                    such gestellt werden.\n\nJährlich                 Analog zur Regelung im Militär müssen Zivildienstpflichti­\nDienst leisten        ge ab dem Jahr nach ihrem ersten Einsatz jährlich Dienst leis­\n                      ten, bis alle Diensttage geleistet sind. Bisher konnten Zivil­\n                     diensteinsätze freier geplant werden.\n\n\n\n\n\n                      2    Zu den weiteren Pflichten der Militärdienstpflichtigen zählen unter\n                         anderem die Meldepflicht sowie die Pflicht zur Instandhaltung der\n                              persönlichen Ausrüstung. Zudem haben sie im Rahmen des\n                               Aktivdienstes an Einsätzen teilzunehmen, die der Abwehr innerer\n                           oder äusserer Gefahren dienen. Ihre Pflichten umfassen ferner\n                             das Leisten von Assistenzdienst. Dabei unterstützt die Armee zivile\n                            Behörden, insbesondere die Polizei, um Katastrophen oder\n                               ausserordentliche Lagen zu bewältigen."
+            },
+            {
+              "page": 30,
+              "text": "30                     Zweite Vorlage: Zivildienstgesetz\n\nArgumente  Referendumskomitee\n\n                    Die Vorlage reduziert die Zahl der Zivildienstleistenden mas­\n                           siv, stärkt die Armee jedoch nicht. Die Zivis werden fehlen,\n              wo sie am dringendsten gebraucht werden. Das schadet dem\n                     sozialen Zusammenhalt, der Umwelt und der Sicherheit der\n                    Schweiz. Armee und Zivildienst dürfen nicht gegeneinander\n                     ausgespielt werden. Wir sind auf alle angewiesen, die sich\n                   engagieren wollen. Die Vorlage verstösst gegen die Verfas­\n                  sung und ist bloss der erste Schritt zur vollständigen Abschaf­\n                   fung des Zivildienstes.\n\nSchädlich                Die Abschreckung vom Zivildienst schadet der Gesell­\nund nutzlos           schaft. Der Bundesrat rechnet mit 40 Prozent weniger Zulas­\n                  sungen von Zivis. Zivis sind dort im Einsatz, wo Personal fehlt:\n                       in Heimen, Spitälern, sozialen Institutionen und Schulen, im\n                   Umweltschutz und in der Land- und Alpwirtschaft. Die Vorlage\n                   schwächt dieses Engagement massiv. Die Armee hingegen wird\n                  von weniger Zivis nicht profitieren. Denn viele, die sich vom\n                        Zivildienst abschrecken lassen, werden sich medizinisch aus­\n                   mustern lassen, um keinen Militärdienst mehr leisten zu müs­\n                      sen. So nimmt die soziale, solidarische Schweiz Schaden.\n\nGefährlich               Die Abschreckung führt dazu, dass insgesamt weniger\n                   junge Menschen einen Dienst an der Gesellschaft leisten. Das\n                             ist für unser Milizsystem gerade in der aktuellen geopoliti­\n                    schen Lage verantwortungslos. Denn für die Sicherheit der\n                   Schweiz brauchen wir auch den Zivildienst. Die Zivis haben in\n                    der Coronapandemie und bei der Betreuung der ukrainischen\n                      Flüchtlinge nach dem Angriff Russlands eine wichtige Rolle\n                       gespielt. Wir dürfen nicht junge Menschen abschrecken, die\n                      für die Schweiz einen sinnvollen Dienst leisten wollen!"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31852,
+            "output_tokens": 2027,
+            "inference_time_ms": 31539.951
+          }
+        },
+        {
+          "id": "c004",
+          "turn_id": "t004",
+          "text": "Diese späten Wechsel führen zum Verlust von ausgebildetem Personal für die Armee, da die zusätzlichen Zivildiensttage dann nur noch wenige oder keine Wochen dauern.",
+          "quote": "Genau. Diese späten Wechsel führen zum Verlust von ausgebildetem Personal für die Armee, da die zusätzlichen Zivildiensttage dann nur noch wenige oder keine Wochen dauern. Die Mindestdauer soll diesen vermeintlichen Anreiz nehmen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 26,
+              "text": "26                     Zweite Vorlage: Zivildienstgesetz\n\n\n\nSechs                    Die Vorlage sieht sechs Massnahmen vor, mit denen\nMassnahmen         sichergestellt werden soll, dass der Militärdienst die Regel und\n                    der Zivildienst die Ausnahme bleibt.\n\nMindestanzahl          Wer in den Zivildienst wechselt, muss neu mindestens\nDiensttage           150 Zivildiensttage leisten, unabhängig davon, wie viele\n                    Diensttage im Militär noch verbleiben würden. Damit wird\n                      verhindert, dass die zusätzliche Dienstzeit im Zivildienst nur\n                  noch wenige Wochen oder gar Tage beträgt, weil bereits viele\n                     Militärdiensttage geleistet wurden. Diese Massnahme soll\n                  dazu führen, dass die Armee weniger Soldaten verliert, in\n                   deren Ausbildung sie investiert hat.\n\n\nZentrale Massnahme der Vorlage gegen späte Wechsel in den Zivildienst\nBei einem Wechsel vom Militär- in den Zivildienst müssen neu in jedem Fall noch mindestens\n150 Diensttage geleistet werden.\n\n\nDiensttage\n\n400\n                    365   365\n\n\n300\n\n              243\n\n200\n\n                                                   150                      150\n                                             122\n100\n                                        81\n                                                                       65\n                                                                 43\n\n0\n\n            zu leistende Dienstage     zu leistende Diensttage     zu leistende Diensttage\n                  vor der RS              nach dem 2. WK           nach dem 4. WK\n\n\n   Militärdienst        Zivildienst heute        Zivildienst bei Annahme der Vorlage\n\nDrei Beispiele: Vor der Rekrutenschule (RS) verbleiben heute 243 Diensttage in der Armee oder\nbei einem Wechsel in den Zivildienst 365. Nach dem 2. WK (Wiederholungskurs Militär) verbleiben\nheute 81 Tage Militärdienst oder bei einem Wechsel in den Zivildienst 122 Diensttage. Nach dem\n4. WK sind es heute 43 Tage Militärdienst oder 65 Tage Zivildienst. Bei Annahme der Vorlage ändert\nsich im ersten Beispiel nichts, in den beiden anderen Fällen verbleiben im Zivildienst 150 Diensttage.\n\nQuelle: Zivildienstgesetz"
+            },
+            {
+              "page": 27,
+              "text": "                                                                                     27\n\n\n\nGleiche                 Heute müssen Unteroffiziere und Offiziere, die in den\nBedingungen           Zivildienst wechseln, nur 10 Prozent mehr Diensttage leisten,\nfür Kader               als im Militär noch verbleiben würden. Neu sollen auch Unter­\n                       offiziere und Offiziere 1,5-mal so viele Diensttage leisten\n                   müssen. Diese Massnahme soll die Abgänge beim Armeekader\n                     reduzieren.\n\nKeine Sonderregel         Der Armee fehlt medizinisches Personal. Mediziner und\nfür Mediziner         Medizinstudenten können heute den Zivildienst als berufliche\n                    Erfahrung nutzen, indem sie einen Einsatz in ihrem Fachgebiet\n                      absolvieren. Dies macht es für sie attraktiv, Zivildienst zu leis­\n                      ten. Darum sollen Zivildiensteinsätze, die ein Studium der\n                  Human-, Zahn- oder Veterinärmedizin erfordern, künftig nicht\n                 mehr erlaubt sein. Mediziner und Medizinstudenten können\n                     bei einem Gewissenskonflikt aber weiterhin Zivildienst in\n                  einem anderen Tätigkeitsbereich leisten.\n\nKeine Umgehung        Wer bereits alle Militärdiensttage geleistet hat und in\nder Schiesspflicht     den Zivildienst wechselt, muss gemäss heutigem System keine\n                       Zivildiensteinsätze mehr leisten. Im Militär bestünden aber\n                     weiterhin gewisse Pflichten, etwa die jährliche Schiesspflicht,\n                    das sogenannte Obligatorische.2 Deshalb sollen Personen, die\n                         alle Militärdiensttage absolviert haben, neu nicht mehr in den\n                        Zivildienst wechseln dürfen. Bei einem Aufgebot zum Aktiv-\n                   oder Assistenzdienst kann jedoch weiterhin ein Zivildienstge­\n                    such gestellt werden.\n\nJährlich                 Analog zur Regelung im Militär müssen Zivildienstpflichti­\nDienst leisten        ge ab dem Jahr nach ihrem ersten Einsatz jährlich Dienst leis­\n                      ten, bis alle Diensttage geleistet sind. Bisher konnten Zivil­\n                     diensteinsätze freier geplant werden.\n\n\n\n\n\n                      2    Zu den weiteren Pflichten der Militärdienstpflichtigen zählen unter\n                         anderem die Meldepflicht sowie die Pflicht zur Instandhaltung der\n                              persönlichen Ausrüstung. Zudem haben sie im Rahmen des\n                               Aktivdienstes an Einsätzen teilzunehmen, die der Abwehr innerer\n                           oder äusserer Gefahren dienen. Ihre Pflichten umfassen ferner\n                             das Leisten von Assistenzdienst. Dabei unterstützt die Armee zivile\n                            Behörden, insbesondere die Polizei, um Katastrophen oder\n                               ausserordentliche Lagen zu bewältigen."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31839,
+            "output_tokens": 10716,
+            "inference_time_ms": 165076.20299999998
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "The utterance is purely a question asking for information; it contains no factual assertions."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "The utterance is purely a question asking for reasons behind a specific perspective; it contains no factual assertions."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "The utterance is purely a question asking about specific concerns; it contains no factual assertions."
+        }
+      ],
+      "revision_sources": [
+        {
+          "turn_id": "t002",
+          "passage_ids": [
+            "p27:0"
+          ]
+        }
+      ]
+    }
+  ]
+}

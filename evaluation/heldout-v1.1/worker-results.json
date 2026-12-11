@@ -1,0 +1,48 @@
+[
+  {
+    "workers": 1,
+    "wall_seconds": 122.45207641601155,
+    "claims": [
+      "c001",
+      "c002",
+      "c003",
+      "c004"
+    ],
+    "labels": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "metrics": {
+      "input_tokens": 129705,
+      "output_tokens": 8109,
+      "inference_time_ms": 122437.655
+    },
+    "source": "runs/grounding-regression-20261130-grounded/verification.json",
+    "model": "swiss-ai/Apertus-v1.5-70B-thinking"
+  },
+  {
+    "workers": 4,
+    "wall_seconds": 165.09693862500717,
+    "claims": [
+      "c001",
+      "c002",
+      "c003",
+      "c004"
+    ],
+    "labels": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "metrics": {
+      "input_tokens": 128328,
+      "output_tokens": 14280,
+      "inference_time_ms": 221222.87799999997
+    },
+    "source": "runs/grounding-regression-20261130-grounded/verification.json",
+    "model": "swiss-ai/Apertus-v1.5-70B-thinking"
+  }
+]
