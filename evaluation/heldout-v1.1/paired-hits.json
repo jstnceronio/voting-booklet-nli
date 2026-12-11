@@ -1,0 +1,170 @@
+[
+  {
+    "id": "v1.1-row-61-A",
+    "source": "fr",
+    "claim": "de",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-88-A",
+    "source": "de",
+    "claim": "de",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-142-A",
+    "source": "fr",
+    "claim": "de",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-90-A",
+    "source": "it",
+    "claim": "de",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-1155-A",
+    "source": "it",
+    "claim": "de",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-1149-A",
+    "source": "it",
+    "claim": "de",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-1023-A",
+    "source": "fr",
+    "claim": "de",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-1153-A",
+    "source": "de",
+    "claim": "de",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-173-A",
+    "source": "it",
+    "claim": "fr",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-320-A",
+    "source": "fr",
+    "claim": "fr",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-196-A",
+    "source": "it",
+    "claim": "fr",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-237-A",
+    "source": "fr",
+    "claim": "fr",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-1259-A",
+    "source": "de",
+    "claim": "fr",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-1276-A",
+    "source": "fr",
+    "claim": "fr",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-1319-A",
+    "source": "fr",
+    "claim": "fr",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-1311-A",
+    "source": "it",
+    "claim": "fr",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-432-A",
+    "source": "it",
+    "claim": "it",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-428-A",
+    "source": "de",
+    "claim": "it",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-401-A",
+    "source": "de",
+    "claim": "it",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-424-A",
+    "source": "it",
+    "claim": "it",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-1343-A",
+    "source": "it",
+    "claim": "it",
+    "pages": true,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-1403-A",
+    "source": "it",
+    "claim": "it",
+    "pages": false,
+    "excerpts": true
+  },
+  {
+    "id": "v1.1-row-1415-A",
+    "source": "de",
+    "claim": "it",
+    "pages": false,
+    "excerpts": false
+  },
+  {
+    "id": "v1.1-row-1457-A",
+    "source": "fr",
+    "claim": "it",
+    "pages": false,
+    "excerpts": false
+  }
+]
