@@ -9,7 +9,7 @@ class Settings(BaseSettings):
 
     api_key: str
     base_url: str
-    model: str
+    model: str = Field(default="swiss-ai/Apertus-v1.5-70B-thinking", min_length=1)
 
 
 class SpeechSettings(BaseSettings):

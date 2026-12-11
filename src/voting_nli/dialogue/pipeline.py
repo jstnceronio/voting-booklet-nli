@@ -1,5 +1,6 @@
 """Generate the recording first, then review its unchanged transcript."""
 
+from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
@@ -11,7 +12,8 @@ from voting_nli.cases import read_booklet, required_text
 from voting_nli.config import Settings, SpeechSettings
 from voting_nli.dialogue import prompts
 from voting_nli.dialogue.audio import MODEL as SPEECH_MODEL, SAMPLE_RATE, VOICES, _read_pcm_frames, render_turns
-from voting_nli.dialogue.podcast import SECTIONS
+from voting_nli.dialogue.podcast import SECTIONS, SECTION_TITLES
+from voting_nli.dialogue.prompts import LANGUAGES
 from voting_nli.dialogue.review import review_podcast
 from voting_nli.dialogue.transcript import validate_script
 from voting_nli.dialogue.workflow import _request_validated, write_json
@@ -22,18 +24,6 @@ MINIMUM_SECONDS = 480
 TARGET_SECONDS = 540
 # Recent first recordings at 120 words per section ran roughly 5½–6¼ minutes.
 INITIAL_SECTION_WORDS = 180
-LANGUAGES = {"de": "German", "fr": "French", "it": "Italian", "en": "English"}
-SECTION_TITLES = {
-    "fr": ("Introduction", "Contexte", "Droit en vigueur", "Modifications proposées",
-           "Effets pratiques", "Arguments pour", "Arguments contre", "Recommandations officielles",
-           "Questions ouvertes et limites", "Résumé", "Approfondissement et récapitulatif"),
-    "it": ("Introduzione", "Contesto", "Diritto vigente", "Modifiche proposte",
-           "Effetti pratici", "Argomenti a favore", "Argomenti contrari", "Raccomandazioni ufficiali",
-           "Questioni aperte e limiti", "Riepilogo", "Approfondimento e riepilogo"),
-    "en": ("Introduction", "Background", "Current law", "Proposed changes", "Practical implications",
-           "Arguments for", "Arguments against", "Official recommendations",
-           "Open questions and limits", "Summary", "Further discussion and recap"),
-}
 
 
 def _validate_generated_section(data: object) -> list[dict]:
@@ -76,7 +66,8 @@ def _save_script(path: Path, script: dict) -> None:
     temporary.replace(path.parent / "final-script.md")
 
 
-def create_podcast(pdf_path: Path, vote: str, output_dir: Path, resume: bool = False, *, language: str = "de") -> dict:
+@contextmanager
+def podcast_lock(output_dir: Path):
     """Only one process may generate or resume a given recording at a time."""
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     with (output_dir.parent / f".{output_dir.name}.lock").open("a") as run_lock:
@@ -84,6 +75,11 @@ def create_podcast(pdf_path: Path, vote: str, output_dir: Path, resume: bool = F
             fcntl.flock(run_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise ValueError("This podcast run is already active. Wait for it to finish before resuming.") from error
+        yield
+
+
+def create_podcast(pdf_path: Path, vote: str, output_dir: Path, resume: bool = False, *, language: str = "de") -> dict:
+    with podcast_lock(output_dir):
         return _create_podcast(pdf_path, vote, output_dir, resume=resume, language=language)
 
 

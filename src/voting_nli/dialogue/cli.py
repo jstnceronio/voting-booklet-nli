@@ -3,23 +3,24 @@
 import argparse
 import json
 from pathlib import Path
+from uuid import uuid4
 
+from voting_nli.config import SpeechSettings
 from voting_nli.dialogue.audio import VOICES, render_audio
 from voting_nli.dialogue.podcast import generate_podcast
-from voting_nli.dialogue.pipeline import LANGUAGES, create_podcast
-from voting_nli.dialogue.workflow import generate_dialogue
+from voting_nli.dialogue.pipeline import podcast_lock
+from voting_nli.dialogue.prompts import LANGUAGES
+from voting_nli.dialogue.workflow import generate_dialogue, write_json
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
     podcast = commands.add_parser(
-        "podcast", help="Generate a complete recording, then highlight factual issues.",
-        description="Create at least eight minutes of speech, then review the unchanged transcript.",
+        "podcast", help="Generate a verified script and an 8–12-minute recording.",
+        description="Check factual claims, revise unsupported turns and recheck before recording.",
         epilog=(
-            "Requires API_KEY, BASE_URL, MODEL and LLMHUB_API_KEY.\n"
-            "Factual checks run after recording and never block audio or rewrite its text.\n"
-            "Short recordings are extended with dialogue until at least eight minutes.\n"
-            "Findings are highlighted in review.html, including unsupported and unchecked claims.\n"
-            "After a service failure or incomplete review, repeat with --resume. Completed work is reused."
+            "Writes final-script.md, verification.json and podcast.wav.\n"
+            "After a service failure, repeat with --resume to reuse verified sections and cached speech.\n"
+            "Requires API_KEY, BASE_URL and LLMHUB_API_KEY."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -27,10 +28,10 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     podcast.add_argument("--vote", required=True, help="Proposal name from the booklet.")
     podcast.add_argument("--language", choices=LANGUAGES, default="de", help="Spoken language (default: de).")
     podcast.add_argument("--output-dir", type=Path, required=True, help="New directory for this run.")
-    podcast.add_argument("--resume", action="store_true", help="Resume generation, speech or an incomplete review using checkpoints.")
+    podcast.add_argument("--resume", action="store_true", help="Resume verification or speech generation.")
     podcast.set_defaults(
         handler=_run_podcast,
-        configuration_error="Invalid podcast configuration. Set API_KEY, BASE_URL, MODEL and LLMHUB_API_KEY in your environment or .env.",
+        configuration_error="Invalid podcast configuration. Set API_KEY, BASE_URL and LLMHUB_API_KEY in your environment or .env.",
     )
 
     dialogue = commands.add_parser(
@@ -42,7 +43,7 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
             "Add --full for a complete podcast built from ten verified sections.\n"
             "After an API failure, repeat the command with --resume.\n"
             "To check an edited draft, use --draft edited.json and a new --output-dir.\n"
-            "Requires API_KEY, BASE_URL and MODEL in the environment or .env."
+            "Requires API_KEY and BASE_URL in the environment or .env."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -93,7 +94,31 @@ def _run_dialogue(args: argparse.Namespace) -> None:
 
 
 def _run_podcast(args: argparse.Namespace) -> None:
-    result = create_podcast(args.pdf, args.vote, args.output_dir, resume=args.resume, language=args.language)
+    directory = args.output_dir
+    SpeechSettings()
+    with podcast_lock(directory):
+        verification = generate_podcast(
+            args.pdf, args.vote, directory, resume=args.resume, language=args.language,
+        )
+        audio_path = directory / "podcast.wav"
+        result_path = directory / "result.json"
+        if args.resume and result_path.is_file() and audio_path.is_file():
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+        else:
+            if audio_path.exists():
+                raise ValueError(f"Recording already exists without a completed result: {audio_path}.")
+            staged = directory / f".podcast-{uuid4().hex}.wav"
+            try:
+                audio = render_audio(verification, staged)
+                result = {
+                    "verification": str(verification),
+                    "transcript": str(directory / "final-script.md"),
+                    "audio": {**audio, "path": str(audio_path)},
+                }
+                write_json(result_path, result)
+                staged.replace(audio_path)
+            finally:
+                staged.unlink(missing_ok=True)
     print(json.dumps(result, ensure_ascii=False))
 
 

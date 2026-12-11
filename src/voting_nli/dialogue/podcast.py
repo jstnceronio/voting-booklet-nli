@@ -6,8 +6,22 @@ from pathlib import Path
 import sys
 
 from voting_nli.config import Settings
+from voting_nli.dialogue.prompts import LANGUAGES
 from voting_nli.dialogue.transcript import load_verified_turns, validate_turns
 from voting_nli.dialogue.workflow import PODCAST_VERIFICATION_METHOD, generate_dialogue, write_json
+
+
+SECTION_TITLES = {
+    "fr": ("Introduction", "Contexte", "Droit en vigueur", "Modifications proposées",
+           "Effets pratiques", "Arguments pour", "Arguments contre", "Recommandations officielles",
+           "Questions ouvertes et limites", "Résumé", "Approfondissement et récapitulatif"),
+    "it": ("Introduzione", "Contesto", "Diritto vigente", "Modifiche proposte",
+           "Effetti pratici", "Argomenti a favore", "Argomenti contrari", "Raccomandazioni ufficiali",
+           "Questioni aperte e limiti", "Riepilogo", "Approfondimento e riepilogo"),
+    "en": ("Introduction", "Background", "Current law", "Proposed changes", "Practical implications",
+           "Arguments for", "Arguments against", "Official recommendations",
+           "Open questions and limits", "Summary", "Further discussion and recap"),
+}
 
 
 SECTIONS = (
@@ -55,7 +69,7 @@ def _append_section(final: dict, section: dict) -> list[str]:
 def generate_podcast(
     pdf_path: Path, vote: str, output_dir: Path, resume: bool = False,
     draft_path: Path | None = None,
-    *, target_words: int = 1400,
+    *, target_words: int = 1400, language: str = "de",
 ) -> Path:
     """Reuse completed sections; publish a combined transcript only when all pass."""
     if not vote.strip():
@@ -64,21 +78,26 @@ def generate_podcast(
         raise ValueError("Choose either resume or an edited draft, not both.")
     if type(target_words) is not int or not 1100 <= target_words <= 1700:
         raise ValueError("Podcast word target must be between 1100 and 1700.")
+    if language not in LANGUAGES:
+        raise ValueError(f"Unknown podcast language: {language}.")
     edited = _validate_sections(json.loads(draft_path.read_text(encoding="utf-8"))) if draft_path is not None else []
     identity = {
         "source": {"path": str(pdf_path.resolve()), "sha256": hashlib.sha256(pdf_path.read_bytes()).hexdigest()},
         "vote": vote, "model": Settings().model,
         "verification_method": PODCAST_VERIFICATION_METHOD,
         "format": "podcast", "section_plan": [list(section) for section in SECTIONS],
-        "target_words": target_words,
+        "target_words": target_words, "language": language,
     }
     log_path = output_dir / "verification.json"
     if resume:
         log = json.loads(log_path.read_text(encoding="utf-8"))
-        if not isinstance(log, dict) or log.get("status") != "failed":
+        if not isinstance(log, dict) or log.get("status") not in {"failed", "verified"}:
             raise ValueError("Only failed podcasts can resume; choose a new --output-dir.")
         if any(log.get(key) != value for key, value in identity.items()):
-            raise ValueError("Resume requires the same PDF, proposal, model and section plan.")
+            raise ValueError("Resume requires the same PDF, proposal, language, model and section plan.")
+        if log["status"] == "verified":
+            load_verified_turns(log_path)
+            return log_path
         edited = log.get("edited_sections", [])
         if edited:
             _validate_sections({"sections": edited})
@@ -91,7 +110,7 @@ def generate_podcast(
                 f"Run directory already exists: {output_dir}. "
                 "Use --resume for a failed run or choose a new --output-dir."
             ) from error
-        log = {**identity, "language": "de", "target_seconds": 600,
+        log = {**identity, "target_seconds": 600,
                "edited_sections": edited, "sections": [], "rounds": []}
     log["status"] = "running"
     log["sections"] = []
@@ -110,7 +129,7 @@ def generate_podcast(
             section_path = section_dir / "verification.json"
             section_log = json.loads(section_path.read_text(encoding="utf-8")) if section_path.exists() else {}
             if section_log:
-                expected = {key: identity[key] for key in ("source", "vote", "model", "verification_method")}
+                expected = {key: identity[key] for key in ("source", "vote", "model", "verification_method", "language")}
                 expected["section"] = context
                 if any(section_log.get(key) != value for key, value in expected.items()):
                     raise ValueError(f"Saved section {index + 1} does not match this podcast.")
@@ -121,7 +140,7 @@ def generate_podcast(
                     write_json(section_draft, edited[index])
                 generate_dialogue(
                     pdf_path, vote, section_dir, resume=bool(section_log),
-                    draft_path=section_draft if not section_log else None, section=context,
+                    draft_path=section_draft if not section_log else None, section=context, language=language,
                 )
                 section_log = json.loads(section_path.read_text(encoding="utf-8"))
             load_verified_turns(section_path)
@@ -140,8 +159,9 @@ def generate_podcast(
         load_verified_turns(log_path)
         by_id = {turn["id"]: turn for turn in final["turns"]}
         paragraphs = []
-        for section in log["sections"]:
-            paragraphs.append(f"## {section['title']}")
+        for index, section in enumerate(log["sections"]):
+            title = SECTION_TITLES[language][index] if language in SECTION_TITLES else section["title"]
+            paragraphs.append(f"## {title}")
             for turn_id in section["turn_ids"]:
                 turn = by_id[turn_id]
                 paragraphs.append(f"**{turn['speaker']} ({turn_id})**: {turn['text']}")

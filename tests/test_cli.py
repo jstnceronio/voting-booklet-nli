@@ -120,7 +120,7 @@ class CLITest(unittest.TestCase):
                 redirect_stderr(errors),
                 self.assertRaises(SystemExit) as raised,
             ):
-                main(["batch", "--input", str(input_path), "--output", str(output_path)])
+                main(["--input", str(input_path), "--output", str(output_path)])
 
             self.assertEqual(raised.exception.code, 1)
             self.assertIn("example.pdf", errors.getvalue())
@@ -164,7 +164,7 @@ class CLITest(unittest.TestCase):
                     ("1", metrics), ("0", metrics), ('["p1:0"]', metrics),
                     ("2", metrics), ("0", metrics), ('["p3:0"]', metrics),
                 ]
-                main(["batch", "--input", str(input_path), "--output", str(output_path)])
+                main(["--input", str(input_path), "--output", str(output_path)])
 
             self.assertEqual(stdout.getvalue(), "")
             self.assertIn(f"Wrote 4 predictions to {output_path}.", messages.getvalue())
@@ -307,7 +307,6 @@ class CLITest(unittest.TestCase):
     def test_invalid_command_arguments_do_not_start_model(self):
         for arguments in (
             ["unknown"],
-            ["--input", "cases.jsonl", "--output", "predictions.jsonl"],
             ["check"],
             ["check", "--pdf", "booklet.pdf"],
             ["check", "--pdf", "booklet.pdf", "--claim", "Claim.", "--input", "cases.jsonl"],
@@ -441,7 +440,7 @@ class CLITest(unittest.TestCase):
         ):
             main(["check", "--pdf", "booklet.pdf", "--claim", "Claim."])
         self.assertEqual(raised.exception.code, 1)
-        self.assertIn("Set API_KEY, BASE_URL and MODEL", errors.getvalue())
+        self.assertIn("Set API_KEY and BASE_URL", errors.getvalue())
         self.assertNotIn("Traceback", errors.getvalue())
 
     def test_configuration_errors_do_not_expose_credentials(self):

@@ -1,6 +1,7 @@
 """Application entry point: compose feature commands and report shared errors."""
 
 import argparse
+import sys
 from importlib.metadata import version
 
 from openai import OpenAIError
@@ -13,16 +14,17 @@ from voting_nli.nli.cli import add_commands as add_nli_commands
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="voting-nli",
-        description="Check claims and generate voting-booklet podcasts with a factual review.",
+        usage="%(prog)s --input JSONL --output JSONL\n       %(prog)s COMMAND [options]",
+        description="Classify reference and booklet cases by default, check one claim, or generate a verified podcast.",
         epilog=(
             "Examples:\n"
-            "  voting-nli batch --input cases.jsonl --output runs/predictions.jsonl\n"
+            "  voting-nli --input cases.jsonl --output runs/predictions.jsonl\n"
             '  voting-nli check --pdf booklet.pdf --claim "The vote is in June."\n'
             '  voting-nli podcast --pdf booklet.pdf --vote "Proposal" --output-dir runs/podcast\n'
             '  voting-nli dialogue --pdf booklet.pdf --vote "Proposal" --output-dir runs/excerpt\n'
             "  voting-nli audio --input runs/excerpt/verification.json --output runs/excerpt/excerpt.wav\n\n"
             "Run voting-nli COMMAND --help for command options.\n"
-            "NLI/dialogue requests require API_KEY, BASE_URL and MODEL.\n"
+            "NLI/dialogue requests require API_KEY and BASE_URL. MODEL overrides the default Apertus model.\n"
             "Speech requests require LLMHUB_API_KEY. Use the environment or .env."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -32,11 +34,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.set_defaults(
         configuration_error=(
-            "Invalid model configuration. Set API_KEY, BASE_URL "
-            "and MODEL in your environment or .env."
+            "Invalid model configuration. Set API_KEY and BASE_URL in your environment or .env."
         )
     )
-    commands = parser.add_subparsers(dest="command", title="commands")
+    commands = parser.add_subparsers(dest="command", title="commands", prog=parser.prog)
     add_nli_commands(commands)
     add_dialogue_commands(commands)
     return parser
@@ -44,7 +45,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    arguments = sys.argv[1:] if argv is None else argv
+    if arguments and arguments[0].startswith("-") and arguments[0] not in {"-h", "--help", "--version"}:
+        arguments = ["batch", *arguments]
+    args = parser.parse_args(arguments)
     if args.command is None:
         parser.print_help()
         return

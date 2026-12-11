@@ -173,7 +173,7 @@ def _load_failed_run(log_path: Path, expected: dict, passages: list[Passage]) ->
     log = json.loads(log_path.read_text(encoding="utf-8"))
     if not isinstance(log, dict) or log.get("status") != "failed":
         raise ValueError(f"Only failed runs can resume. Inspect {log_path} or use a new --output-dir.")
-    identity_fields = ("source", "vote", "model", "verification_method", "section")
+    identity_fields = ("source", "vote", "model", "verification_method", "section", "language")
     if any(log.get(field) != expected.get(field) for field in identity_fields):
         raise ValueError("Resume requires the same PDF, proposal, model and verification method.")
     rounds = log.get("rounds")
@@ -277,7 +277,7 @@ def _verify_round(
 def generate_dialogue(
     pdf_path: Path, vote: str, output_dir: Path, resume: bool = False,
     draft_path: Path | None = None,
-    *, section: dict | None = None,
+    *, section: dict | None = None, language: str = "de",
 ) -> Path:
     """Create or resume a draft → extract → retrieve → verify → revise workflow."""
     if not vote.strip():
@@ -296,7 +296,7 @@ def generate_dialogue(
     log_path = output_dir / "verification.json"
     log = {
         "status": "running",
-        "language": "de",
+        "language": language,
         "target_seconds": 60,
         "source": {
             "path": str(pdf_path.resolve()),
@@ -346,7 +346,7 @@ def generate_dialogue(
     try:
         if not resume_round:
             turns = edited_turns or _request_validated(
-                model, prompts.draft(source, vote, section), log, "draft", validate,
+                model, prompts.draft(source, vote, section, language=prompts.LANGUAGES[language]), log, "draft", validate,
             )
             write_json(output_dir / "draft.json", {"turns": turns})
         revision_sources = []
@@ -384,7 +384,7 @@ def generate_dialogue(
                 log["status"] = "needs_review"
                 raise ValueError(f"Unsupported claims remain after two revisions; inspect {log_path}.")
             turns, revision_sources = _request_validated(
-                model, prompts.revision(passage_data, vote, turns, claims, section), log,
+                model, prompts.revision(passage_data, vote, turns, claims, section, language=prompts.LANGUAGES[language]), log,
                 f"revision {round_number + 1}",
                 lambda data: _validate_revision(
                     data, turns, claims, booklet.passages, mode="section" if section else "excerpt",
