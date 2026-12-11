@@ -69,7 +69,6 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = `${translate(language, 'Abstimmungen')} · voting-nli`;
     const url = new URL(window.location.href);
     url.searchParams.set('language', language);
     url.searchParams.set('ballot_date', ballotDate);
@@ -178,7 +177,7 @@ export function App() {
         <aside className="task-panel" aria-label={t('Auftrag eingeben')}>
           <div className="task-controls">
             <div className="mb-8 space-y-1">
-              <h1 className="text-2xl font-semibold tracking-tight">{t('Abstimmungen')}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">voting-nli</h1>
             </div>
 
             <div className="mb-5 space-y-2">

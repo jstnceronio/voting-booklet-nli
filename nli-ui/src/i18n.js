@@ -13,7 +13,6 @@ export const LanguageContext = createContext('de');
 const translations = {
   'Sprache und Büchlein': ['Langue et brochure', 'Lingua e opuscolo', 'Language and booklet'],
   'Sprache': ['Langue', 'Lingua', 'Language'],
-  'Abstimmungen': ['Votations', 'Votazioni', 'Popular votes'],
   'Zum Ergebnis springen': ['Aller au résultat', 'Vai al risultato', 'Skip to result'],
   'Auftrag eingeben': ['Nouvelle demande', 'Nuova richiesta', 'New request'],
   'Auftragsergebnis': ['Résultat', 'Risultato', 'Result'],
