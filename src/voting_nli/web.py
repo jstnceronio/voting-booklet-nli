@@ -412,7 +412,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main() -> None:
-    # shortcut: one local user and the included voting materials; add auth/storage before hosting.
+    # shortcut: one local user and the included voting materials.
     jobs = Jobs(ROOT / "runs/ui")
     server = ThreadingHTTPServer(("127.0.0.1", 8765), partial(Handler, jobs=jobs))
     print("Voting UI: http://127.0.0.1:8765 (Ctrl+C to stop)", flush=True)
