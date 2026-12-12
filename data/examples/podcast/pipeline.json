@@ -1,0 +1,147 @@
+{
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "pipeline_version": 3,
+  "speech": {
+    "base_url": "https://api.llmhub.infs.ai/v1",
+    "model": "qwen-tts",
+    "voices": {
+      "host": "Ono_anna",
+      "explainer": "Ryan"
+    }
+  },
+  "language": "de",
+  "status": "complete",
+  "stage": "complete",
+  "model_calls": [
+    {
+      "stage": "draft section 1",
+      "metrics": {
+        "input_tokens": 14525,
+        "output_tokens": 352,
+        "inference_time_ms": 10619.247
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"speaker\": \"host\",\n      \"text\": \"Wir reden heute über die Volksinitiative «Keine 10-Millionen-Schweiz!» – Nachhaltigkeitsinitiative. Was genau ist die Frage, die am 14. Juni zur Abstimmung kommt?\"\n    },\n    {\n      \"id\": \"t002\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Die Abstimmungsfrage lautet: «Wollen Sie die Volksinitiative «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)» annehmen?»\"\n    },\n    {\n      \"id\": \"t003\",\n      \"speaker\": \"host\",\n      \"text\": \"Worum geht es kurz gesagt?\"\n    },\n    {\n      \"id\": \"t004\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Die Initiative will die ständige Wohnbevölkerung vor 2050 auf höchstens 10 Millionen deckeln; bei Überschreiten sollen Massnahmen und Abkommen gekündigt werden.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"speaker\": \"host\",\n      \"text\": \"Wer unterstützt das Vorhaben, und wer nicht?\"\n    },\n    {\n      \"id\": \"t006\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Bundesrat und Parlament empfehlen mit «Nein»; das Initiativkomitee ruft mit «Ja» dazu auf, die Zuwanderung auf ein nachhaltiges Mass zu begrenzen.\"\n    }\n  ]\n}"
+    },
+    {
+      "stage": "draft section 2",
+      "metrics": {
+        "input_tokens": 14827,
+        "output_tokens": 306,
+        "inference_time_ms": 7606.891
+      },
+      "response": "{\"turns\": [{\"id\": \"t001\", \"speaker\": \"host\", \"text\": \"Wann und warum steht dieses Volksbegehren genau zur Abstimmung?\"},\n{\"id\": \"t002\", \"speaker\": \"explainer\", \"text\": \"Die «Keine 10-Millionen-Schweiz»-Initiative wurde am 3. April 2024 eingereicht, von Volk und Ständen für gültig erklärt und steht am 14. Juni 2026 zur Abstimmung.\"},\n{\"id\": \"t003\", \"speaker\": \"host\", \"text\": \"Was ist der Kern der Initiative?\"},\n{\"id\": \"t004\", \"speaker\": \"explainer\", \"text\": \"Die ständige Wohnbevölkerung soll vor 2050 maximal zehn Millionen Menschen bleiben; bei Überschreiten fordert die Initiative Massnahmen und kann Abkommen kündigen.\"},\n{\"id\": \"t005\", \"speaker\": \"host\", \"text\": \"Welche aktuelle Entwicklung betrachtet die Initiative als Problem?\"},\n{\"id\": \"t006\", \"speaker\": \"explainer\", \"text\": \"Seit Einführung der Personenfreizügigkeit im Jahr 2002 wuchs die Bevölkerung um etwa 1,7 Millionen, vor allem durch Zuwanderung. Das stellt gemäss den Initianten eine Belastung dar.\"}]}"
+    },
+    {
+      "stage": "draft section 3",
+      "metrics": {
+        "input_tokens": 15127,
+        "output_tokens": 372,
+        "inference_time_ms": 10131.151
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"speaker\": \"host\",\n      \"text\": \"Wie ist aktuell geregelt, wer in der Schweiz wohnen und arbeiten darf, und was ändert die Initiative?\"\n    },\n    {\n      \"id\": \"t002\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Nach heutigem Recht regelt das Freizügigkeitsabkommen mit der EU die Zulassung von Arbeitskräften. Die Initiative möchte zusätzlich eine Grenze für die ständige Wohnbevölkerung setzen.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"speaker\": \"host\",\n      \"text\": \"Was passiert bei Überschreitung dieser Grenze laut Initiative?\"\n    },\n    {\n      \"id\": \"t004\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Überschreitet die ständige Wohnbevölkerung vor 2050 neun Millionen, müssen im Asylbereich und beim Familiennachzug Massnahmen folgen; bei zehn Millionen droht Kündigung von Abkommen über Freizügigkeit und Schengen/Dublin.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"speaker\": \"host\",\n      \"text\": \"Und welche Bestimmungen sollen jetzt genau angepasst werden?\"\n    },\n    {\n      \"id\": \"t006\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Der Verfassungsentwurf verpflichtet Bund und Kantone, die Grenzen einzuhalten; bei Überschreitung sind spezifische Massnahmen zwingend – etwa im Asylrecht und bei Abkommen – sonst muss auch das Personenfreizügigkeitsabkommen gekündigt werden.\"\n    }\n  ]\n}"
+    },
+    {
+      "stage": "draft section 4",
+      "metrics": {
+        "input_tokens": 15452,
+        "output_tokens": 334,
+        "inference_time_ms": 9504.96
+      },
+      "response": "{\"turns\": [{\"id\": \"t001\", \"speaker\": \"host\", \"text\": \"Was ändert die Nachhaltigkeitsinitiative konkret?\"},\n{\"id\": \"t002\", \"speaker\": \"explainer\", \"text\": \"Sie schreibt in der Verfassung fest: Bis spätestens 2050 dürfen höchstens 10 Millionen Menschen dauerhaft hier wohnen. Überschreitet die Zahl 9,5 Millionen vor 2050, müssen insbesondere im Asylrecht und beim Familiennachzug Massnahmen folgen.\"},\n{\"id\": \"t003\", \"speaker\": \"host\", \"text\": \"Und wenn die 10-Millionen-Grenze überschritten ist?\"},\n{\"id\": \"t004\", \"speaker\": \"explainer\", \"text\": \"Dann muss der Bundesrat alle verfügbaren Massnahmen ergreifen, damit die Zahl wieder unter 10 Millionen fällt. Zudem müssen internationale Abkommen, die das Wachstum fördern, gekündigt werden – falls Ausnahmeklauseln nicht greifen.\"},\n{\"id\": \"t005\", \"speaker\": \"host\", \"text\": \"Gilt diese Grenze für alle Einwohner gleich?\"},\n{\"id\": \"t006\", \"speaker\": \"explainer\", \"text\": \"Ja, die ständige Wohnbevölkerung umfasst alle mit Hauptwohnsitz mindestens zwölf Monate – Schweizer sowie Ausländer mit Aufenthalts- oder Niederlassungsbewilligung, soweit sie die 12‑Monats‑Frist erfüllen.\"}]}"
+    },
+    {
+      "stage": "draft section 5",
+      "metrics": {
+        "input_tokens": 15781,
+        "output_tokens": 383,
+        "inference_time_ms": 9694.897
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"speaker\": \"host\",\n      \"text\": \"Wer ist von der Initiative betroffen, und welche Folgen prognostiziert das Bundesamt?\"\n    },\n    {\n      \"id\": \"t002\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Betroffen sind alle Personen mit mindestens zwölfmonatigem Hauptwohnsitz in der Schweiz – Schweizer und Ausländer. Das BfS sagt voraus, die Schwelle von 9,5 Millionen könnte bereits 2031 überschritten werden.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"speaker\": \"host\",\n      \"text\": \"Welche praktischen Konsequenzen soll das für Wirtschaft und Arbeitnehmer haben?\"\n    },\n    {\n      \"id\": \"t004\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Initiativkomitee befürchtet Wohnungsdruck, steigende Mieten und Fachkräftemangel. Bundesrat warnt hingegen, dass Schweizer Unternehmen ohne Personenfreizügigkeit deutlich schwerer qualifizierte Fachkräfte aus dem EU/EFTA-Raum rekrutieren könnten.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"speaker\": \"host\",\n      \"text\": \"Wie wirkt sich die Vorlage laut Initiative auf internationale Abkommen aus?\"\n    },\n    {\n      \"id\": \"t006\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Erreicht die Bevölkerung 10 Millionen, müssen internationale Vereinbarungen gekündigt werden. Betroffen wären Personenfreizügigkeitsabkommen ebenso wie Schengen/Dublin – mit möglichem Verlust von Sicherheits- und Asylzusammenarbeit.\"\n    }\n  ]\n}"
+    },
+    {
+      "stage": "draft section 6",
+      "metrics": {
+        "input_tokens": 16117,
+        "output_tokens": 345,
+        "inference_time_ms": 10660.979
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"speaker\": \"host\",\n      \"text\": \"Was sind die Hauptargumente der Befürworter dieser Initiative?\"\n    },\n    {\n      \"id\": \"t002\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Nach dem Initiativkomitee ist die Zuwanderung heute zu hoch. Sie führe zu Wohnungsnot, steigenden Mieten, Verlust von Grünfläche und überfüllten Zügen, höherer Kriminalität sowie abnehmender Bildungsqualität.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"speaker\": \"host\",\n      \"text\": \"Wie soll das verhindert werden?\"\n    },\n    {\n      \"id\": \"t004\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Durch eine Verfassungsbestimmung, die die ständige Wohnbevölkerung auf maximal zehn Millionen Menschen vor 2050 beschränkt und bei Überschreitung neunhalb Millionen behördliche Eingriffe sowie mögliche Kündigungen von Abkommen verlangt.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"speaker\": \"host\",\n      \"text\": \"Warum wird die Begrenzung als nachhaltig angesehen?\"\n    },\n    {\n      \"id\": \"t006\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Das Komitee argumentiert, eine massvolle Entwicklung schütze Umwelt, Infrastruktur, Gesundheitsversorgung und Sozialwerke, damit die Schweiz ihre Lebensgrundlagen behält.\"\n    }\n  ]\n}"
+    },
+    {
+      "stage": "draft section 7",
+      "metrics": {
+        "input_tokens": 16414,
+        "output_tokens": 318,
+        "inference_time_ms": 7789.683
+      },
+      "response": "{\"turns\": [{\"id\": \"t001\", \"speaker\": \"host\", \"text\": \"Welche Hauptgründe sprechen Bundesrat und Parlament gegen die Begrenzung auf maximal zehn Millionen?\"},\n{\"id\": \"t002\", \"speaker\": \"explainer\", \"text\": \"Sie befürchten Wohlstandsverlust, weil Schweizer Unternehmen qualifizierte Arbeitskräfte aus dem EU/EFTA-Raum benötigt. Zusätzlich wäre der bilaterale Weg mit der EU gefährdet und Schengen/Dublin betroffen.\"},\n{\"id\": \"t003\", \"speaker\": \"host\", \"text\": \"Was wäre konkret mit den Beziehungen zur EU und der Sicherheit?\"},\n{\"id\": \"t004\", \"speaker\": \"explainer\", \"text\": \"Bei Überschreiten der 10-Millionen-Grenze droht die Kündigung des Personenfreizügigkeitsabkommens. Auch Schengen/Dublin sind in Gefahr, was den grenzüberschreitenden Datenverkehr und die Flüchtlingszusammenarbeit einschränkt.\"},\n{\"id\": \"t005\", \"speaker\": \"host\", \"text\": \"Gibt es noch weitere wirtschaftliche Bedenken aus Sicht der Regierung?\"},\n{\"id\": \"t006\", \"speaker\": \"explainer\", \"text\": \"Ja. Aufgrund des Wegfalls der Bilateralen I erwarten Studien, dass der Schweizer Wirtschaft Milliarden entgehen könnten und die Bevölkerung weniger Geld zur Verfügung hat.\"}]}"
+    },
+    {
+      "stage": "draft section 8",
+      "metrics": {
+        "input_tokens": 16727,
+        "output_tokens": 366,
+        "inference_time_ms": 9317.37
+      },
+      "response": "```json\n{\n  \"turns\": [\n    {\n      \"id\": \"t043\",\n      \"speaker\": \"host\",\n      \"text\": \"Welche offiziellen Empfehlungen gibt es zur Nachhaltigkeitsinitiative?\"\n    },\n    {\n      \"id\": \"t044\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Bundesrat und Parlament empfehlen mit «Nein» zu stimmen. Sie warnen, die Initiative schade der Wirtschaft, Wohlstand, inneren Sicherheit und der humanitären Tradition.\"\n    },\n    {\n      \"id\": \"t045\",\n      \"speaker\": \"host\",\n      \"text\": \"Und wie argumentiert das Initiativkomitee?\"\n    },\n    {\n      \"id\": \"t046\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Das Komitee ruft zu «Ja». Es sieht eine zu hohe Zuwanderung, die Wohnungsnot, steigende Mieten und Belastungen für Gesundheit und Schulen verschärft.\"\n    },\n    {\n      \"id\": \"t047\",\n      \"speaker\": \"host\",\n      \"text\": \"Gibt es dem laut der dafür- oder dagegen-Seite konkrete Folgen beim Überschreiten der 10‑Mio‑Grenze?\"\n    },\n    {\n      \"id\": \"t048\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Bei 9,5 Mio muss im Asyl‑ und Familiennachzug gehandelt werden; bei 10 Mio droht Kündigung des Personenfreizügigkeitsabkommens und infolgedessen Wegfall von Schengen/Dublin.\"\n    }\n  ]\n}\n```"
+    },
+    {
+      "stage": "draft section 9",
+      "metrics": {
+        "input_tokens": 17046,
+        "output_tokens": 341,
+        "inference_time_ms": 8578.093
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t049\",\n      \"speaker\": \"host\",\n      \"text\": \"Wie hoch ist die heutige Bevölkerung? Und welche Werte gelten nach der Initiative?\"\n    },\n    {\n      \"id\": \"t050\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Ende 2025 lebten rund 9,1 Millionen Menschen dauerhaft in der Schweiz. Die Initiative will, dass die Zahl vor dem Jahr 2050 nicht über 10 Millionen steigt.\"\n    },\n    {\n      \"id\": \"t051\",\n      \"speaker\": \"host\",\n      \"text\": \"Wann muss die Regierung Massnahmen ergreifen?\"\n    },\n    {\n      \"id\": \"t052\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Überschreitet die Bevölkerung vor 2050 9,5 Millionen, müssen Bundesrat und Parlament Massnahmen – insbesondere im Asyl- und Familiennachzug – prüfen.\"\n    },\n    {\n      \"id\": \"t053\",\n      \"speaker\": \"host\",\n      \"text\": \"Und wenn die Grenze von zehn Millionen überschritten wird?\"\n    },\n    {\n      \"id\": \"t054\",\n      \"speaker\": \"explainer\",\n      \"text\": \"Dann müssen Bundesrat und Bundesversammlung alle verfügbaren Schritte unternehmen, um die Zahl wieder unter die Grenze zu drücken; bei Ausbleiben von Schutzklauseln ist eine Kündigung des Personenfreizügigkeitsabkommens vorgesehen.\"\n    }\n  ]\n}"
+    },
+    {
+      "stage": "draft section 10",
+      "metrics": {
+        "input_tokens": 17342,
+        "output_tokens": 274,
+        "inference_time_ms": 6840.025
+      },
+      "response": "{\"turns\": [{\"id\": \"t001\", \"speaker\": \"host\", \"text\": \"Was genau steht am 14. Juni zur Abstimmung?\"}, {\"id\": \"t002\", \"speaker\": \"explainer\", \"text\": \"Wollen Sie die Volksinitiative annehmen, die die ständige Wohnbevölkerung vor 2050 auf maximal zehn Millionen begrenzen soll?\"}, {\"id\": \"t003\", \"speaker\": \"host\", \"text\": \"Kurz gesagt: Was wird verlangt?\"}, {\"id\": \"t004\", \"speaker\": \"explainer\", \"text\": \"Die Schwelle von zehn Millionen dürfen wir vor 2050 nicht überschreiten; bei 9,5 Millionen bereits Massnahmen, bei zehn Millionen Kündigung von Freizügigkeitsabkommen.\"}, {\"id\": \"t005\", \"speaker\": \"host\", \"text\": \"Was sagen Befürworter?\"}, {\"id\": \"t006\", \"speaker\": \"explainer\", \"text\": \"Das Komitee will die Zuwanderung drosseln, um Wohnungsnot, steigende Mieten und Belastung der Infrastruktur zu stoppen; eine nachhaltige Bevölkerungsgrenze sei nötig.\"}]}"
+    }
+  ],
+  "duration_history": [
+    {
+      "script_sha256": "11be21468fb9a72a8f1c1f756b06413bc4988b04cc5ab978b8f73af3077f0349",
+      "duration_seconds": 492.83004166666666
+    }
+  ],
+  "audio_script_sha256": "11be21468fb9a72a8f1c1f756b06413bc4988b04cc5ab978b8f73af3077f0349",
+  "audio": {
+    "path": "data/examples/podcast/podcast.wav",
+    "duration_seconds": 492.83,
+    "model": "qwen-tts",
+    "voices": {
+      "host": "Ono_anna",
+      "explainer": "Ryan"
+    },
+    "minimum_duration_seconds": 480,
+    "meets_duration_target": true
+  },
+  "result": {
+    "status": "complete",
+    "script": "data/examples/podcast/final-script.md",
+    "audio": {
+      "path": "data/examples/podcast/podcast.wav",
+      "duration_seconds": 492.83,
+      "model": "qwen-tts",
+      "voices": {
+        "host": "Ono_anna",
+        "explainer": "Ryan"
+      },
+      "minimum_duration_seconds": 480,
+      "meets_duration_target": true
+    },
+    "review": "data/examples/podcast/review.html",
+    "review_status": "complete"
+  }
+}

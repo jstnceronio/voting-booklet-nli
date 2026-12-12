@@ -1,0 +1,82 @@
+{
+  "topics": [
+    {
+      "title": "Bevölkerungsgrenzwert bis 2050 bei maximal 10 Millionen Menschen",
+      "page": 11,
+      "quote": "Die Initiative «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)» verlangt, die ständige Wohnbevölkerung zu begrenzen: Sie darf vor 2050 10 Millionen Menschen nicht überschreiten. Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen und die Leistungsfähigkeit der Infrastrukturen, der Gesundheitsversorgung sowie der Sozialversicherungen erhalten. Bund und Kantone müssen nach Annahme der Initiative Massnahmen ergreifen, insbesondere wenn gewisse Grenzwerte überschritten werden.",
+      "match": {
+        "turn_id": "t020",
+        "text": "Sie schreibt in der Verfassung fest: Bis spätestens 2050 dürfen höchstens 10 Millionen Menschen dauerhaft hier wohnen."
+      }
+    },
+    {
+      "title": "Notwendigkeit von Massnahmen bei Überschreitung der 9,5-Millionen-Grenze",
+      "page": 11,
+      "quote": "Massnahmen bei 9,5 Millionen Menschen",
+      "match": null
+    },
+    {
+      "title": "Automatischer Wegfall der Personenfreizügigkeit mit der EU bei Überschreitung von 10 Millionen",
+      "page": 12,
+      "quote": "Falls die ständige Wohnbevölkerung zwei Jahre nach dem erstmaligen Überschreiten der 10-Millionen-Grenze noch immer über diesem Wert liegt, muss das Abkommen über die Personenfreizügigkeit mit der EU gekündigt werden. Die Schweiz könnte von einer Kündigung absehen, wenn bis dahin Ausnahme- oder Schutzklauseln angewendet oder angerufen werden konnten, mit denen die Einhaltung dieser 10-Millionen- Grenze erreicht wird.",
+      "match": {
+        "turn_id": "t028",
+        "text": "Initiativkomitee befürchtet Wohnungsdruck, steigende Mieten und Fachkräftemangel. Bundesrat warnt hingegen, dass Schweizer Unternehmen ohne Personenfreizügigkeit deutlich schwerer qualifizierte Fachkräfte aus dem EU/EFTA-Raum rekrutieren könnten."
+      }
+    },
+    {
+      "title": "Bedarf an ausländischen Arbeitskräften zur Sicherung der Wirtschaft und Sozialversicherungen",
+      "page": 10,
+      "quote": "Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können. Die Zahl der Menschen, die in Pension gehen, ist bereits heute grösser als die Zahl jener, die neu in den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr alte Menschen gepflegt werden müssen.5",
+      "match": {
+        "turn_id": "t032",
+        "text": "Nach dem Initiativkomitee ist die Zuwanderung heute zu hoch. Sie führe zu Wohnungsnot, steigenden Mieten, Verlust von Grünfläche und überfüllten Zügen, höherer Kriminalität sowie abnehmender Bildungsqualität."
+      }
+    },
+    {
+      "title": "Finanzielle und wirtschaftliche Folgen des bilateralen Wegfalls mit der EU",
+      "page": 13,
+      "quote": "7 «Volkswirtschaftliche Auswirkungen eines Wegfalls der Bilateralen I», Aktualisierung der Ecoplan-Studie 2015 im Auftrag des Staatssekretariats für Wirtschaft SECO, Januar 2025 sowie «Die mittel- und langfristigen Auswirkungen eines Wegfalls der Bilateralen I auf die Schweizerische Volkswirtschaft», Studie im Auftrag des SECO, November 2015 ( seco.admin.ch > SECO – Staatssekretariat für Wirtschaft > Aussenwirtschaft & Wirtschaftliche Zusammenarbeit > Wirtschaftsbeziehungen > Europäische Union (EU) > Wirtschaftliche Bedeutung der Bilateralen I > Volkswirtschaftliche Auswirkungen eines Wegfalls der Bilateralen I)",
+      "match": {
+        "turn_id": "t042",
+        "text": "Ja. Aufgrund des Wegfalls der Bilateralen I erwarten Studien, dass der Schweizer Wirtschaft Milliarden entgehen könnten und die Bevölkerung weniger Geld zur Verfügung hat."
+      }
+    },
+    {
+      "title": "Gefahr einer Schwächung von Menschenrechten und humanitärer Tradition",
+      "page": 14,
+      "quote": "Wenn die Schweiz Abkommen zum Schutz der Menschenrechte neu aushandeln oder kündigen müsste, könnte das zum Bruch mit der humanitären Tradition und zur aussenpolitischen Isolierung der Schweiz führen. Das Ansehen der Schweiz in der Welt könnte beeinträchtigt und ihre Glaubwürdigkeit in Frage gestellt werden.",
+      "match": {
+        "turn_id": "t038",
+        "text": "Sie befürchten Wohlstandsverlust, weil Schweizer Unternehmen qualifizierte Arbeitskräfte aus dem EU/EFTA-Raum benötigt."
+      }
+    },
+    {
+      "title": "Abhängigkeit von internationalen Kooperationen (Schengen/Dublin) im Asyl- und Sicherheitssystem",
+      "page": 14,
+      "quote": "Im Asylbereich, bei der inneren Sicherheit und beim Grenzschutz wäre mit mehr Aufwand und zusätzlichen Kosten von mehreren hundert Millionen Franken pro Jahr zu rechnen.8",
+      "match": {
+        "turn_id": "t030",
+        "text": "Betroffen wären Personenfreizügigkeitsabkommen ebenso wie Schengen/Dublin – mit möglichem Verlust von Sicherheits- und Asylzusammenarbeit."
+      }
+    },
+    {
+      "title": "Initiativkomitee: Massive Zuwanderung verursacht Wohnungsnot, steigende Mieten und Infrastrukturprobleme",
+      "page": 16,
+      "quote": "Wir alle sehen und spüren die Folgen der massiven Zuwanderung: Wohnungsnot, die Mieten werden immer teurer. Die Zubetonierung der Landschaft. Stau und überfüllte Züge. Steigende Kriminalität. Das Gesundheitswesen ist am Anschlag. In den Schulen sinkt die Bildungsqualität. Viele fühlen sich zunehmend fremd im eigenen Land.",
+      "match": {
+        "turn_id": "t032",
+        "text": "Nach dem Initiativkomitee ist die Zuwanderung heute zu hoch. Sie führe zu Wohnungsnot, steigenden Mieten, Verlust von Grünfläche und überfüllten Zügen, höherer Kriminalität sowie abnehmender Bildungsqualität."
+      }
+    },
+    {
+      "title": "Empfehlung von Bundesrat und Parlament: Ablehnung wegen Gefährdung von Wohlstand, Sicherheit und Stabilität",
+      "page": 5,
+      "quote": "Aus Sicht von Bundesrat und Parlament bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz. Sie schadet der Wirtschaft, bedroht den Wohlstand und die innere Sicherheit und führt zu erheblichen Kosten für Bund und Kantone. Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage.",
+      "match": {
+        "turn_id": "t044",
+        "text": "Bundesrat und Parlament empfehlen mit «Nein» zu stimmen. Sie warnen, die Initiative schade der Wirtschaft, Wohlstand, inneren Sicherheit und der humanitären Tradition."
+      }
+    }
+  ]
+}
