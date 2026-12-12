@@ -16,6 +16,7 @@ from httpx2 import Request
 from openai import APIConnectionError
 
 from voting_nli.cli import main
+from voting_nli.nli.cli import check_booklet
 
 
 class CLITest(unittest.TestCase):
@@ -64,7 +65,7 @@ class CLITest(unittest.TestCase):
                 model.return_value.get_response.side_effect = [
                     ("0", metrics), ('```json\n["p3:0"]\n```', metrics),
                 ]
-                main(["check", "--pdf", str(pdf), "--claim", "Eine Behauptung.", "--booklet-mode", "separate"])
+                main(["check", "--pdf", str(pdf), "--claim", "Eine Behauptung."])
 
             self.assertIn("Classifying claim...", progress.getvalue())
             self.assertIn("Selecting evidence (attempt 1/2)...", progress.getvalue())
@@ -107,6 +108,55 @@ class CLITest(unittest.TestCase):
             self.assertEqual(rows[1]["evidence"][0]["page"], 1)
             self.assertEqual(rows[1]["metrics"], metrics)
             self.assertEqual(model.return_value.get_response.call_count, 3)
+
+    def test_default_scoped_check_uses_proposal_bookmarks_and_verifies_disagreements(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pdf = Path(directory) / "source.pdf"
+            with pymupdf.open() as document:
+                for number in range(1, 7):
+                    document.new_page().insert_text((72, 72), f"Source paragraph number {number}.")
+                document.set_toc([[1, "Named proposal", 4], [1, "Other proposal", 6]])
+                document.save(pdf)
+
+            metrics = {"input_tokens": 10, "output_tokens": 2, "inference_time_ms": 1}
+            for initial_label, scoped_label, verified, expected_label in ((0, 0, None, 0), (0, 2, "1", 0), (1, 2, "2", 2)):
+                with (
+                    self.subTest(initial_label=initial_label, scoped_label=scoped_label, verified=verified),
+                    patch("voting_nli.nli.cli.Model") as model,
+                    redirect_stderr(io.StringIO()),
+                    redirect_stdout(io.StringIO()) as stdout,
+                ):
+                    responses = [(str(initial_label), metrics)]
+                    if initial_label == 0:
+                        responses.append(('["p4:0"]', metrics))
+                    responses.append((json.dumps({"label": scoped_label, "citations": [2]}), metrics))
+                    if verified is not None:
+                        responses.append((verified, metrics))
+                    model.return_value.get_response.side_effect = responses
+                    main(["check", "--pdf", str(pdf), "--claim", "Claim", "--vote", "Named proposal"])
+                prediction = json.loads(stdout.getvalue())
+                self.assertEqual(prediction["label"], expected_label)
+                expected_pages = {5} if expected_label == 2 else {4, 5} if scoped_label == 0 else {4}
+                self.assertEqual({quote["page"] for quote in prediction["evidence"]}, expected_pages)
+                self.assertEqual(prediction["metrics"], {key: value * len(responses) for key, value in metrics.items()})
+                prompt = model.return_value.get_response.call_args.args[0]
+                self.assertNotIn("Source paragraph number 6.", prompt)
+                if verified is not None:
+                    self.assertIn("Source paragraph number 5.", prompt)
+                    self.assertNotIn("Source paragraph number 4.", prompt)
+
+            inputs, outputs = pdf.parent / "cases.jsonl", pdf.parent / "predictions.jsonl"
+            inputs.write_text(json.dumps({
+                "id": "A", "booklet": {"path": pdf.name}, "claim": {"text": "Claim"},
+                "vote": "Named proposal",
+            }) + "\n")
+            responses = [("0", metrics), ('["p4:0"]', metrics), ('{"label":0,"citations":[2]}', metrics)]
+            with patch("voting_nli.nli.cli.Model") as model, redirect_stderr(io.StringIO()):
+                model.return_value.get_response.side_effect = responses * 2
+                main(["--input", str(inputs), "--output", str(outputs)])
+                web_prediction = check_booklet(pdf, "Claim", vote="Named proposal")
+            self.assertEqual(json.loads(outputs.read_text()), {"id": "A", **web_prediction})
+            self.assertEqual({quote["page"] for quote in web_prediction["evidence"]}, {4, 5})
 
     def test_batch_requires_both_paths(self):
         for arguments in ([], ["--input", "cases.jsonl"], ["--output", "predictions.jsonl"]):
@@ -190,7 +240,7 @@ class CLITest(unittest.TestCase):
                     ("1", metrics), ("0", metrics), ('["p1:0"]', metrics),
                     ("2", metrics), ("0", metrics), ('["p3:0"]', metrics),
                 ]
-                main(["--input", str(input_path), "--output", str(output_path), "--booklet-mode", "separate"])
+                main(["--input", str(input_path), "--output", str(output_path)])
 
             self.assertEqual(stdout.getvalue(), "")
             self.assertIn(f"Wrote 4 predictions to {output_path}.", messages.getvalue())
@@ -448,7 +498,7 @@ class CLITest(unittest.TestCase):
                 model.return_value.get_response.side_effect = [
                     ("0", metrics), ("2", metrics), ("null", metrics), ("null", metrics),
                 ]
-                main(["batch", "-i", str(inputs), "-o", str(outputs), "--booklet-mode", "separate"])
+                main(["batch", "-i", str(inputs), "-o", str(outputs)])
             self.assertEqual(raised.exception.code, 1)
             self.assertIn("evidence selection after two attempts", errors.getvalue())
             self.assertNotIn("Wrote", errors.getvalue())

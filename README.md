@@ -215,23 +215,33 @@ relative to the input JSONL file; absolute paths also work. For example,
 Predictions preserve case IDs, labels and per-case metrics. Booklet pages retain
 their 1-based PDF page numbers, including gaps for blank pages.
 
-Task A accepts `--booklet-mode joint` or `--booklet-mode separate` in batch and
-single-PDF checks. Separate mode is the default. The [paired Task A benchmark](evaluation/joint-booklet/README.md) compares token use, latency, accuracy and evidence retrieval. Joint mode sends the numbered passages once and requests a
-JSON object containing the verdict and supporting passage IDs. An invalid
-response gets one repair attempt. For example:
+Task A uses `scoped` mode by default in batch and single-PDF checks. It looks
+for more precise quotes from the named proposal using PDF bookmarks or
+printed headings. It verifies a competing
+verdict against the quoted excerpts before using it. Pass `--vote` with the
+booklet’s proposal title for a single-PDF scoped check. See the
+[scoped evidence evaluation](evaluation/evidence-pipeline/README.md). Pass
+`--booklet-mode joint` to send the numbered passages once and request a
+JSON verdict and supporting passage IDs, with one retry for an invalid response.
+The [joint-mode benchmark](evaluation/joint-booklet/README.md) compares cost
+and accuracy.
 
 ```sh
 uv run voting-nli --booklet-mode joint --input cases.jsonl --output predictions.jsonl
 ```
 
-In separate mode, a second Apertus call selects 1–5 source passages for
-entailment (`0`) or contradiction (`2`). Python resolves the selected passage IDs to verbatim text
-and 1-based PDF page numbers; the model does not generate quotations. Passages
+After the initial full-booklet verdict, the checker selects up to five source
+passages for entailment (`0`) or contradiction (`2`). Python resolves the
+selected passage IDs to verbatim text and 1-based PDF page numbers; the model does not generate quotations. Passages
 stay within a page and contain at most 5,000 characters. Neutral and reference-only
 predictions keep `evidence: []`. When a claim explicitly cites the summary and the
 proposal title matches its heading, the booklet checker can include a verbatim
 summary paragraph alongside the model-selected evidence. It keeps the first four
 quotes and uses at most five in total. This step runs locally.
+A cross-language summary claim can also match recurring wording from the cited
+source passages. When a slot is still available, the checker can append one
+verbatim excerpt from a cited page or a page within two pages of it.
+See the [paired Hit@5 evaluation](evaluation/nearby-evidence/README.md).
 
 An evidence item has this shape:
 

@@ -16,6 +16,7 @@ class Passage:
 class Booklet:
     reference: str
     passages: list[Passage]
+    outline: tuple[tuple[int, str, int], ...] = ()
 
 
 @dataclass
@@ -25,6 +26,7 @@ class Case:
     claim: str
     vote: str | None = None
     passages: list[Passage] | None = None
+    outline: tuple[tuple[int, str, int], ...] = ()
 
 
 def required_text(data: object, field: str) -> str:
@@ -37,6 +39,7 @@ def required_text(data: object, field: str) -> str:
 def read_booklet(pdf_path: Path) -> Booklet:
     with pymupdf.open(pdf_path) as document:
         pages = [page.get_text(sort=True) for page in document]
+        outline = tuple((depth, title, page) for depth, title, page in document.get_toc())
 
     if not any(text.strip() for text in pages):
         raise ValueError("PDF contains no extractable text.")
@@ -63,7 +66,7 @@ def read_booklet(pdf_path: Path) -> Booklet:
             # Page number and character offset identify the exact source passage.
             passages.append(Passage(f"p{number}:{start}", number, text[start:end]))
             start = end
-    return Booklet(reference, passages)
+    return Booklet(reference, passages, outline)
 
 
 def load_cases(input_path: Path, output_path: Path) -> list[Case]:
@@ -83,6 +86,7 @@ def load_cases(input_path: Path, output_path: Path) -> list[Case]:
                     raise ValueError("Provide exactly one of 'reference' or 'booklet'.")
 
                 passages = None
+                outline = ()
                 if "booklet" in data:
                     pdf_path = (input_path.parent / required_text(data["booklet"], "path")).resolve()
                     if pdf_path == output_path.resolve():
@@ -91,6 +95,7 @@ def load_cases(input_path: Path, output_path: Path) -> list[Case]:
                         booklets[pdf_path] = read_booklet(pdf_path)
                     booklet = booklets[pdf_path]
                     reference, passages = booklet.reference, booklet.passages
+                    outline = booklet.outline
                 else:
                     reference = required_text(data["reference"], "text")
 
@@ -100,6 +105,7 @@ def load_cases(input_path: Path, output_path: Path) -> list[Case]:
                     claim=claim,
                     vote=vote,
                     passages=passages,
+                    outline=outline,
                 ))
             except (ValueError, OSError, RuntimeError) as error:
                 raise ValueError(f"{input_path}:{line_number}: {error}") from error

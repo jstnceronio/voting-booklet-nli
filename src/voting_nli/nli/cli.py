@@ -9,7 +9,6 @@ from tempfile import TemporaryDirectory
 from voting_nli.cases import Case, load_cases, read_booklet
 from voting_nli.model import Model
 from voting_nli.nli import Classifier, LABEL_NAMES
-from voting_nli.nli.classifier import DEFAULT_JOINT_BOOKLET
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
@@ -38,13 +37,13 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     check.add_argument(
         "--claim", required=True, metavar="TEXT", help="Claim to check; quote multiword claims.",
     )
+    check.add_argument("--vote", help="Source-language proposal title used for scoped evidence.")
     check.set_defaults(handler=_run_check)
 
     for command in (batch, check):
         command.add_argument(
-            "--booklet-mode", choices=("joint", "separate"),
-            default="joint" if DEFAULT_JOINT_BOOKLET else "separate",
-            help="Predict the booklet verdict and evidence in one request or separately (default: %(default)s).",
+            "--booklet-mode", choices=("joint", "scoped"), default="scoped",
+            help="Choose joint or proposal-scoped inference (default: %(default)s).",
         )
 
 
@@ -59,11 +58,14 @@ def _run_batch(args: argparse.Namespace) -> None:
 
 
 def _run_check(args: argparse.Namespace) -> None:
-    result = check_booklet(args.pdf, args.claim, joint_booklet=args.booklet_mode == "joint")
+    result = check_booklet(
+        args.pdf, args.claim, vote=args.vote,
+        joint_booklet=args.booklet_mode == "joint",
+    )
     print(json.dumps(result, ensure_ascii=False))
 
 
-def classify_batch(cases: list[Case], output_path: Path, *, joint_booklet: bool = DEFAULT_JOINT_BOOKLET) -> None:
+def classify_batch(cases: list[Case], output_path: Path, *, joint_booklet: bool = False) -> None:
     classifier = Classifier(Model(), joint_booklet=joint_booklet)
     with TemporaryDirectory(dir=output_path.parent, prefix=f".{output_path.name}.") as directory:
         temporary_path = Path(directory) / "predictions.jsonl"
@@ -74,6 +76,7 @@ def classify_batch(cases: list[Case], output_path: Path, *, joint_booklet: bool 
                     claim=case.claim,
                     vote=case.vote,
                     passages=case.passages,
+                    outline=case.outline,
                 )
                 prediction = {
                     "id": case.case_id,
@@ -87,12 +90,12 @@ def classify_batch(cases: list[Case], output_path: Path, *, joint_booklet: bool 
 
 
 def check_booklet(
-    pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = DEFAULT_JOINT_BOOKLET,
+    pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = False,
 ) -> dict:
     booklet = read_booklet(pdf_path)
     classifier = Classifier(Model(), joint_booklet=joint_booklet)
     label, evidence, metrics = classifier.classify_with_evidence(
-        booklet.reference, claim, vote=vote, passages=booklet.passages,
+        booklet.reference, claim, vote=vote, passages=booklet.passages, outline=booklet.outline,
     )
     return {
         "label": label,

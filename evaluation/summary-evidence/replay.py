@@ -32,7 +32,7 @@ def main():
                     raise ValueError(f"Expected a complete source passage for {raw['id']}")
             claim = case["claim"]["text"]
             previous = _include_evidence_excerpts(raw["evidence"], claim)
-            current = _summary_evidence(passages, case.get("vote"), claim, previous)
+            current = _summary_evidence(passages, case.get("vote"), claim, previous, source_fallback=False)
             for stream, evidence in ((before, previous), (after, current)):
                 print(json.dumps({**raw, "evidence": evidence}, ensure_ascii=False), file=stream)
 

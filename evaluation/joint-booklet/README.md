@@ -15,7 +15,7 @@ Both modes used swiss-ai/Apertus-v1.5-70B-thinking. The first joint prompt lost 
 | Fresh | Separate | 64,715 | 426 | 36.6 s | 199.0 s | 34 (0) | 0 | 0.669 | 7/12 |
 | Fresh | Joint | 41,504 | 135 | 17.2 s | 44.3 s | 22 (4) | 3 | 0.597 | 7/12 |
 
-Joint mode passed the 25% input-token savings target on both samples (31% pilot, 36% fresh). Its fresh median latency fell by 53%. Three cases per sample still failed validation after repair. Separate mode remains the default because it returned a valid prediction on every case and achieved higher fresh macro-F1.
+Joint mode passed the 25% input-token savings target on both samples (31% pilot, 36% fresh). Its fresh median latency fell by 53%. Three cases per sample still failed validation after repair. Separate mode returned a valid prediction on every case and achieved higher fresh macro-F1 than joint mode.
 
 ## Reproduction
 
