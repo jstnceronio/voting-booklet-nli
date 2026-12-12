@@ -97,6 +97,11 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     assert.match(html, /Ohne Beleg/);
     assert.match(html, /t002/);
     assert.match(html, /2026_11_29_fr.pdf#page=6/);
+
+    job.coverage.topics.push({ title: 'Recommandation', page: 7, quote: 'Source', match: null, unchecked: true });
+    const partial = render(PodcastResult, { job });
+    assert.match(partial, /Nicht geprüft/);
+    assert.match(partial, /Offene Themen erneut prüfen/);
   });
 
   await t.test('a recording failure keeps the transcript and disables resume when unavailable', () => {

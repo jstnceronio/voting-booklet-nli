@@ -130,7 +130,9 @@ class WebTest(unittest.TestCase):
             respond = model.return_value.get_response
             respond.side_effect = [(json.dumps(data), {}) for data in [
                 {'topics': [dict(topics[0], source=999)]}, {'topics': topics},
-                {'matches': ['c2', None]}, {'matches': {'topic2': None, 'topic1': 'c1'}},
+                {'matches': {'topic1': 'c1', 'topic2': 'c2, c999'}},
+                {'matches': {'topic2': 'c2, c999'}},
+                {'matches': {'topic1': None}},
             ]]
             status, report = self.request('POST', endpoint, {})
             self.assertEqual(status, 200)
@@ -139,9 +141,15 @@ class WebTest(unittest.TestCase):
             self.assertEqual(report['topics'][1]['page'], 4)
             self.assertNotIn('Unrelated proposal.', respond.call_args_list[0].args[0])
             self.assertIsNone(report['topics'][1]['match'])
+            self.assertTrue(report['topics'][1]['unchecked'])
             self.assertNotIn('Unverified sentence.', respond.call_args_list[2].args[0])
+            status, report = self.request('POST', endpoint, {})
+            self.assertEqual(status, 200)
+            self.assertEqual(report['topics'][0]['match']['turn_id'], 't1')
+            self.assertIsNone(report['topics'][1]['match'])
+            self.assertNotIn('unchecked', report['topics'][1])
             self.assertEqual(self.request('POST', endpoint, {}), (200, report))
-            self.assertEqual(respond.call_count, 4)
+            self.assertEqual(respond.call_count, 5)
             self.assertEqual(Jobs(self.root).snapshot(directory.name)['coverage'], report)
 
     def test_podcast_outputs_progress_downloads_and_incomplete_review_resume(self):

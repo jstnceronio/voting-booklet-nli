@@ -9,8 +9,9 @@ export function PodcastCoverage({ job }) {
   const [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const topics = (job.coverage || report)?.topics;
+  const topics = (report || job.coverage)?.topics;
   const covered = topics?.filter(topic => topic.match).length;
+  const hasUncheckedTopics = topics?.some(topic => topic.unchecked);
   const source = `/booklet/${job.ballot_date?.replaceAll('-', '_')}_${job.language}.pdf`;
 
   async function check() {
@@ -52,7 +53,9 @@ export function PodcastCoverage({ job }) {
             {topic.match ? <Check aria-hidden="true" className="size-4 shrink-0 text-emerald-700" />
               : <Minus aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
             <span className="min-w-0 flex-1 font-medium">{topic.title}</span>
-            <span className="text-xs text-muted-foreground">{t(topic.match ? 'Belegt' : 'Ohne Beleg')}</span>
+            <span className="text-xs text-muted-foreground">
+              {t(topic.unchecked ? 'Nicht geprüft' : topic.match ? 'Belegt' : 'Ohne Beleg')}
+            </span>
             <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
           </summary>
           <div className="space-y-3 pb-4 pl-7 text-sm leading-relaxed">
@@ -63,10 +66,11 @@ export function PodcastCoverage({ job }) {
             {topic.match && <p><strong>{t('Transkript')} · {topic.match.turn_id}</strong><br />{topic.match.text}</p>}
           </div>
         </details>
-      ))}</div> : <div className="space-y-2 p-4">
+      ))}</div> : null}
+      {(!topics || hasUncheckedTopics) && <div className="space-y-2 p-4">
         <Button variant="outline" onClick={check} disabled={busy}>
           {busy ? <LoaderCircle className="animate-spin" /> : <AudioLines />}
-          {t(busy ? 'Themen werden verglichen …' : 'Themen prüfen')}
+          {t(busy ? 'Themen werden verglichen …' : hasUncheckedTopics ? 'Offene Themen erneut prüfen' : 'Themen prüfen')}
         </Button>
         {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
       </div>}
