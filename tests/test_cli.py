@@ -254,8 +254,12 @@ class CLITest(unittest.TestCase):
                 [], [{"page": 3, "text": third_page_text}],
             ])
             self.assertEqual(model.call_count, 1)
-            prompts = [json.loads(call.args[0].split("Input:", 1)[1].strip())
-                       for call in model.return_value.get_response.call_args_list]
+            raw_prompts = [call.args[0] for call in model.return_value.get_response.call_args_list]
+            self.assertIn("same actor, proposal, event, and relevant timeframe", raw_prompts[0])
+            self.assertIn("an unrelated topic, or silence about the claim is neutral", raw_prompts[0])
+            self.assertIn("Classify the claim using only the supplied reference.", raw_prompts[1])
+            self.assertNotIn("Before choosing 2", raw_prompts[1])
+            prompts = [json.loads(prompt.split("Input:", 1)[1].strip()) for prompt in raw_prompts]
             self.assertEqual(prompts[0]["reference"], "Reference text.")
             self.assertEqual(prompts[1]["claim"], booklet_case["claim"]["text"])
             self.assertEqual(prompts[1]["vote"], "Example proposal")

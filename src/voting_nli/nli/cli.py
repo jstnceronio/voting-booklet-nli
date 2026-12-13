@@ -73,13 +73,16 @@ def _run_check(args: argparse.Namespace) -> None:
 
 
 def predict_case(classifier: Classifier, case: Case, *, retrieved: list[Passage] | None = None) -> dict:
-    if retrieved is None:
+    if retrieved is not None:
+        label, evidence, metrics = classifier.classify_booklet_joint(retrieved, case.claim, case.vote, retrieved=True)
+    elif case.passages is None:
+        label, metrics = classifier.classify_reference(case.reference, case.claim, case.vote)
+        evidence = []
+    else:
         label, evidence, metrics = classifier.classify_with_evidence(
             reference=case.reference, claim=case.claim, vote=case.vote,
             passages=case.passages, outline=case.outline,
         )
-    else:
-        label, evidence, metrics = classifier.classify_booklet_joint(retrieved, case.claim, case.vote, retrieved=True)
     return {
         "id": case.case_id,
         "label": label,
