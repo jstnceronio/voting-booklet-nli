@@ -38,6 +38,14 @@ evidence; **Original-PDF** opens the unchanged source.
 Download the result as JSON to retain the exact claim, evidence and model metrics.
 Editing the claim hides its old assessment; it remains available in history.
 
+Install `uv pip install sentence-transformers rank-bm25` in the project environment
+to enable **Zusätzlichen Beleg suchen** for new claim checks. This option is
+selected by default when the dependencies are available. The first use can
+download the pinned local embedding model. The server searches the booklet and
+asks Apertus to select one additional citation after the verdict. Clear the
+checkbox to run a scoped-only check. A failed search still returns the original
+verdict and citations.
+
 **Create a podcast.** Choose **Podcast erstellen** and the proposal. Anna and Ryan
 explain it in German. The pipeline records the conversation, measures its duration,
 and extends it until the audio reaches at least eight minutes. The interface shows

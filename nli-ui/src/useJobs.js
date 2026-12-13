@@ -39,7 +39,7 @@ export function useJobs(language, ballotDate) {
     };
   }, [language, ballotDate]);
 
-  async function start(mode, vote, claim, resumeId) {
+  async function start(mode, vote, claim, resumeId, evidenceRag) {
     if (pending.current) return null;
     pending.current = true;
     revision.current += 1;
@@ -48,7 +48,9 @@ export function useJobs(language, ballotDate) {
     try {
       const path = resumeId ? `/api/jobs/${resumeId}/resume`
         : mode === 'check' ? '/api/check' : '/api/podcasts';
-      const job = await request(path, { vote, language, ballot_date: ballotDate, claim: claim.trim() });
+      const body = { vote, language, ballot_date: ballotDate, claim: claim.trim() };
+      if (mode === 'check' && !resumeId) body.evidence_rag = evidenceRag;
+      const job = await request(path, body);
       revision.current += 1;
       setJobs(current => [...current.filter(saved => saved.id !== job.id), job]);
       return job;

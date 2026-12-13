@@ -299,6 +299,24 @@ are stored separately. Task A uses the same scoped evidence pipeline as
 `predictions.jsonl` and `scores.json`. Repeat the command with `--resume` to
 reuse saved predictions and run the unfinished or failed cases.
 
+### Optional local evidence retrieval
+
+Install the retrieval dependencies with `uv pip install sentence-transformers rank-bm25`.
+Pass `--evidence-rag` to the scoped batch, single-booklet check, or benchmark command.
+In the browser, the additional citation search is selected by default when these
+dependencies are available and can be turned off in the claim-check form.
+The first use downloads a pinned multilingual E5 model. Booklet indexing and search
+run on the CPU, with model files and vectors cached under `runs/rag-cache/`.
+Apertus can select one additional verbatim quote after the scoped verdict is final.
+The first four quotes are preserved. A failed or abstaining selection keeps the
+original citations.
+
+For a paired comparison, pass `--baseline-predictions /path/to/predictions.jsonl`
+with `--evidence-rag` and the original cases and gold labels. The runner reuses the
+saved verdicts and response coverage, then writes both prediction and score files,
+`rag-candidates.jsonl` with the shortlist and selector outcome, and
+`rag-comparison.json` with Recall@20, paired Hit@5 changes and additional usage.
+
 ## Structure
 
 - `src/voting_nli/`: application code, starting with the CLI.

@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import pymupdf
 
+from voting_nli.cases import Passage
 from voting_nli.evaluation.run_benchmark import main
 
 
@@ -100,3 +101,24 @@ class BenchmarkTest(unittest.TestCase):
         self.assertIn("duplicate ID", self.errors.getvalue())
         self.assertFalse(self.output.exists())
         self.model.assert_not_called()
+
+    def test_rag_replay_keeps_missing_ids_and_does_not_repeat_classification(self):
+        baseline = self.cases.parent / "baseline.jsonl"
+        _write_jsonl(baseline, [{
+            "id": "booklet", "label": 0, "label_name": "entailment",
+            "evidence": [{"page": 1, "text": "An earlier, unrelated quotation."}],
+            "metrics": METRICS,
+        }])
+        with patch("voting_nli.evaluation.run_benchmark.LocalEvidenceRetriever") as retriever:
+            retriever.return_value.retrieve.return_value = [Passage("p4:0/0-20", 4, "The vote is in June.")]
+            self.answer.return_value = '{"id":"p4:0/0-20"}', METRICS
+            main([*self.flags, "--evidence-rag", "--baseline-predictions", str(baseline)])
+        self.assertEqual([call.kwargs["stage"] for call in self.answer.call_args_list], ["retrieved evidence selection"])
+        report = json.loads((self.output / "rag-comparison.json").read_text())
+        self.assertEqual(report["changes"], {"gained": ["booklet"], "lost": []})
+        self.assertEqual(report["recall_at_20"], {"hits": 1, "cases": 1, "score": 1.0})
+        prediction = json.loads((self.output / "predictions.jsonl").read_text())
+        self.assertEqual((prediction["id"], prediction["label"]), ("booklet", 0))
+        self.assertNotIn("_rag_trace", prediction)
+        scores = json.loads((self.output / "scores.json").read_text())
+        self.assertEqual(scores["tasks"]["B"]["missing_predictions"], 1)
