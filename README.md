@@ -302,6 +302,8 @@ reuse saved predictions and run the unfinished or failed cases.
 
 Install the retrieval dependencies with `uv pip install sentence-transformers rank-bm25`.
 Pass `--evidence-rag` to the scoped batch, single-booklet check, or benchmark command.
+In the browser, the additional citation search is selected by default when these
+dependencies are available and can be turned off in the claim-check form.
 The first use downloads a pinned multilingual E5 model. Booklet indexing and search
 run on the CPU, with model files and vectors cached under `runs/rag-cache/`.
 Apertus can select one additional verbatim quote after the scoped verdict is final.

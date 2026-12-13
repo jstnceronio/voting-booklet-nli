@@ -47,8 +47,10 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
     );
   }
 
-  const { label, evidence } = job.result;
+  const { label, evidence, evidence_rag: ragStatus } = job.result;
   const { Icon, className } = assessments[label];
+  const ragFailed = ['unavailable', 'retrieval_error', 'selection_error', 'invalid_response'].includes(ragStatus);
+  const ragSkipped = ['no_candidates', 'abstained'].includes(ragStatus);
 
   return (
     <div className="space-y-5">
@@ -58,6 +60,10 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
       <blockquote className="whitespace-pre-wrap break-words text-lg font-semibold leading-relaxed">{job.claim}</blockquote>
       {label === 1 && <p className="text-muted-foreground">{t('Die Quelle stützt oder widerlegt diese Aussage nicht eindeutig.')}</p>}
       <p className="text-sm text-muted-foreground">{job.vote}</p>
+      {ragFailed && <p className="text-sm text-muted-foreground">
+        {t('Zusätzliche Belegsuche fehlgeschlagen. Die ursprünglichen Belege werden angezeigt.')}
+      </p>}
+      {ragSkipped && <p className="text-sm text-muted-foreground">{t('Kein zusätzlicher Beleg gefunden.')}</p>}
 
       {evidence.length > 0 && (
         <div className="border-t pt-5">
@@ -65,7 +71,11 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
           <Accordion type="multiple" defaultValue={['evidence-0']}>
             {evidence.map((passage, index) => (
               <AccordionItem key={`${passage.page}-${index}`} value={`evidence-${index}`}>
-                <AccordionTrigger>{t('Originalstelle · Seite {page}', { page: passage.page })}</AccordionTrigger>
+                <AccordionTrigger>{t(
+                  ragStatus === 'selected' && index === evidence.length - 1
+                    ? 'Zusätzlicher Beleg · Seite {page}' : 'Originalstelle · Seite {page}',
+                  { page: passage.page },
+                )}</AccordionTrigger>
                 <AccordionContent className="space-y-3">
                   <blockquote className="max-h-72 overflow-y-auto break-words text-base leading-relaxed text-muted-foreground">{passage.text}</blockquote>
                   <Button variant="link" className="h-auto whitespace-normal p-0 text-left"

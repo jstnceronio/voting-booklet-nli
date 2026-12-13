@@ -13,7 +13,8 @@ import { Textarea } from './ui/textarea';
 export const proposals = Object.keys(ballots[defaultBallot].de.proposals);
 
 export function RequestForm({ mode, onModeChange, proposal, onProposalChange, claim, onClaimChange,
-  onSubmit, error, submitting, runningJob, onSelectJob, ready, ballotDate = defaultBallot }) {
+  onSubmit, error, submitting, runningJob, onSelectJob, ready, ballotDate = defaultBallot,
+  evidenceRag, onEvidenceRagChange, evidenceRagAvailable }) {
   const { language, t } = useLanguage();
   const edition = ballots[ballotDate][language];
   const followingYear = new Date(ballotDate);
@@ -51,6 +52,20 @@ export function RequestForm({ mode, onModeChange, proposal, onProposalChange, cl
               <span id="claim-hint">{t('Eine Aussage pro Prüfung.')}</span>
               <span id="claim-count" className="tabular-nums">{claim.length}/1200</span>
             </div>
+            {typeof evidenceRagAvailable === 'boolean' && (
+              <div className="flex items-start gap-2 pt-2">
+                <input id="evidence-rag" type="checkbox" checked={evidenceRagAvailable && evidenceRag}
+                  onChange={event => onEvidenceRagChange(event.target.checked)} disabled={!evidenceRagAvailable}
+                  aria-describedby={evidenceRagAvailable ? undefined : 'evidence-rag-hint'}
+                  className="mt-0.5 size-4 shrink-0 accent-primary" />
+                <div className="space-y-1">
+                  <Label htmlFor="evidence-rag">{t('Zusätzlichen Beleg suchen')}</Label>
+                  {!evidenceRagAvailable && <p id="evidence-rag-hint" className="text-sm text-muted-foreground">
+                    {t('Lokale Belegsuche auf dem Server nicht verfügbar.')}
+                  </p>}
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="podcast" className="space-y-5">

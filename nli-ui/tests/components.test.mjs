@@ -130,6 +130,33 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     assert.match(html, /type="submit"[^>]*disabled=""/);
   });
 
+  await t.test('additional citation search is a claim-only option', () => {
+    const props = { mode: 'check', proposal: proposals[0], claim: 'A claim', ready: true,
+      evidenceRag: true, onEvidenceRagChange() {} };
+    const available = render(RequestForm, { ...props, evidenceRagAvailable: true });
+    assert.match(available, /for="evidence-rag">Zusätzlichen Beleg suchen/);
+    assert.match(available, /<input [^>]*id="evidence-rag"[^>]*checked=""/);
+    const unavailable = render(RequestForm, { ...props, evidenceRagAvailable: false });
+    assert.match(unavailable, /<input [^>]*id="evidence-rag"[^>]*disabled=""/);
+    assert.match(unavailable, /Lokale Belegsuche auf dem Server nicht verfügbar/);
+    assert.doesNotMatch(render(RequestForm, { ...props, mode: 'podcast', evidenceRagAvailable: true }), /id="evidence-rag"/);
+  });
+
+  await t.test('the claim result identifies the retrieved quote and explains fallback', () => {
+    const job = { status: 'complete', claim: 'A claim', artifacts: {}, result: {
+      label: 0, evidence_rag: 'selected', evidence: [
+        { page: 3, text: 'A scoped citation.' }, { page: 7, text: 'A retrieved citation.' },
+      ],
+    } };
+    const selected = render(ClaimResult, { job });
+    assert.match(selected, /Originalstelle · Seite 3/);
+    assert.match(selected, /Zusätzlicher Beleg · Seite 7/);
+    job.result.evidence_rag = 'unavailable';
+    const fallback = render(ClaimResult, { job });
+    assert.match(fallback, /Die ursprünglichen Belege werden angezeigt/);
+    assert.doesNotMatch(fallback, /Zusätzlicher Beleg · Seite 7/);
+  });
+
   await t.test('evidence markers use page-relative geometry and the viewer links to the PDF', () => {
     const html = render(EvidenceHighlights, { rects: [{ x: 0.1, y: 0.2, width: 0.3, height: 0.04 }] });
     assert.match(html, /left:10%;top:20%;width:30%;height:4%/);

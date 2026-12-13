@@ -1,8 +1,9 @@
 """Local browser interface; inference and checkpoint recovery stay in Python."""
 
 from datetime import datetime, timezone
-from functools import partial
+from functools import cached_property, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from importlib.util import find_spec
 import json
 import logging
 from pathlib import Path
@@ -18,6 +19,7 @@ from voting_nli.dialogue.coverage import check_coverage, proposal_pages
 from voting_nli.dialogue.pipeline import create_podcast
 from voting_nli.dialogue.workflow import write_json
 from voting_nli.nli.cli import check_booklet
+from voting_nli.nli.evidence_rag import LocalEvidenceRetriever
 from voting_nli.pdf_evidence import highlight_evidence
 
 
@@ -60,7 +62,12 @@ def configuration(language: str = "de", ballot_date: str = DEFAULT_BALLOT) -> di
         SpeechSettings()
     except ValidationError:
         issues.append("Für Podcasts zusätzlich LLMHUB_API_KEY in .env ergänzen.")
-    return {"check_ready": check_ready, "podcast_ready": not issues, "issues": issues}
+    return {
+        "check_ready": check_ready, "podcast_ready": not issues, "issues": issues,
+        "evidence_rag_available": all(find_spec(name) is not None for name in (
+            "numpy", "rank_bm25", "sentence_transformers",
+        )),
+    }
 
 
 class Jobs:
@@ -104,6 +111,10 @@ class Jobs:
                 "status": "complete" if complete else "failed" if state.get("status") == "failed" else "interrupted",
                 "created_at": datetime.fromtimestamp(checkpoint.parent.stat().st_mtime, timezone.utc).isoformat(),
             }
+
+    @cached_property
+    def evidence_retriever(self) -> LocalEvidenceRetriever:
+        return LocalEvidenceRetriever()
 
     def snapshot(self, job_id: str) -> dict:
         with self.lock:
@@ -171,7 +182,7 @@ class Jobs:
 
     def start(
         self, kind: str, vote: str, claim: str = "", *, resume_id: str | None = None,
-        language: str = "de", ballot_date: str = DEFAULT_BALLOT,
+        language: str = "de", ballot_date: str = DEFAULT_BALLOT, evidence_rag: bool = False,
     ) -> dict:
         Settings()
         if kind == "podcast":
@@ -183,6 +194,7 @@ class Jobs:
             job = {"id": job_id, "kind": kind, "vote": vote, "claim": claim.strip() if kind == "check" else "",
                    "language": language, "ballot_date": ballot_date, "status": "queued", "created_at": datetime.now(timezone.utc).isoformat()}
             if kind == "check":
+                job["evidence_rag"] = evidence_rag
                 (self.directory / job_id).mkdir(parents=True)
                 write_json(self.directory / job_id / "check.json", job)
             self.jobs[job_id] = job
@@ -197,7 +209,13 @@ class Jobs:
             language = job["language"]
             pdf = booklet_pdf(language, job["ballot_date"])
             if job["kind"] == "check":
-                result = check_booklet(pdf, job["claim"], vote=job["vote"])
+                if job["evidence_rag"]:
+                    result = check_booklet(
+                        pdf, job["claim"], vote=job["vote"], evidence_rag=True,
+                        retriever_factory=lambda: self.evidence_retriever,
+                    )
+                else:
+                    result = check_booklet(pdf, job["claim"], vote=job["vote"])
             else:
                 create_podcast(pdf, job["vote"], self.directory / job_id, resume=resume, language=language)
                 result = None
@@ -386,11 +404,14 @@ class Handler(SimpleHTTPRequestHandler):
                 ):
                     raise ValueError("Bitte wählen Sie eine gültige Vorlage.")
                 claim = body.get("claim", "")
+                evidence_rag = body.get("evidence_rag", False) if path == "/api/check" else False
+                if not isinstance(evidence_rag, bool):
+                    raise ValueError("Die Belegsuche muss ein boolescher Wert sein.")
                 if path == "/api/check" and (not isinstance(claim, str) or not 1 <= len(claim.strip()) <= 1200):
                     raise ValueError("Bitte geben Sie eine Behauptung mit 1–1200 Zeichen ein.")
                 job = self.jobs.start(
                     "check" if path == "/api/check" else "podcast", vote, claim,
-                    language=language, ballot_date=ballot_date,
+                    language=language, ballot_date=ballot_date, evidence_rag=evidence_rag,
                 )
             else:
                 self._json(404, {"error": "API-Endpunkt nicht gefunden."})

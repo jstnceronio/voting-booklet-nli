@@ -28,6 +28,7 @@ export function App() {
   const [mode, setMode] = useState('check');
   const [proposal, setProposal] = useState(() => Object.keys(edition.proposals)[0]);
   const [claim, setClaim] = useState('');
+  const [evidenceRag, setEvidenceRag] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
   const [error, setError] = useState('');
   const [page, setPage] = useState(() => edition.proposals[proposal]);
@@ -93,6 +94,7 @@ export function App() {
     setMode(saved.kind);
     setProposal(saved.vote);
     setClaim(saved.claim || '');
+    if (saved.kind === 'check') setEvidenceRag(Boolean(saved.evidence_rag));
     selectId(saved.id);
     setError('');
     showResult();
@@ -149,7 +151,7 @@ export function App() {
 
     setError('');
     try {
-      const accepted = await start(mode, proposal, claim, resumeId);
+      const accepted = await start(mode, proposal, claim, resumeId, Boolean(configuration?.evidence_rag_available && evidenceRag));
       if (accepted) {
         selectId(accepted.id);
         showResult();
@@ -204,6 +206,7 @@ export function App() {
 
             <RequestForm mode={mode} onModeChange={changeMode} proposal={proposal} onProposalChange={changeProposal} ballotDate={ballotDate}
               claim={claim} onClaimChange={changeClaim} onSubmit={submit} error={t(error)}
+              evidenceRag={evidenceRag} onEvidenceRagChange={setEvidenceRag} evidenceRagAvailable={configuration?.evidence_rag_available}
               submitting={submitting} runningJob={runningJob} onSelectJob={selectJob} ready={ready} />
 
             <div className="mt-6 space-y-3 empty:hidden">

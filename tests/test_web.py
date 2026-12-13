@@ -16,6 +16,7 @@ from unittest.mock import patch
 from pydantic import ValidationError
 import pymupdf
 
+from voting_nli.cases import Passage
 from voting_nli.web import BALLOTS, Handler, Jobs, PROPOSALS
 
 
@@ -71,6 +72,54 @@ class WebTest(unittest.TestCase):
             self.assertEqual(check.call_args.args[1], 'A claim')
             self.assertEqual(check.call_args.kwargs, {'vote': PROPOSALS[1]})
             self.assertEqual(self.request('GET', f"/api/jobs/{job['id']}")[1]['result'], result)
+
+    def test_claim_can_add_retrieved_citation_and_reuse_retriever(self):
+        citation = 'Die Kosten steigen ab Juni.'
+        with pymupdf.open() as document:
+            document.new_page().insert_text((40, 60), 'Die Kosten steigen.')
+            document.new_page().insert_text((40, 60), citation)
+            document.save(self.pdf)
+        payload = {'claim': 'Die Kosten steigen.', 'vote': PROPOSALS[0], 'evidence_rag': True}
+        metrics = {'input_tokens': 100, 'output_tokens': 2, 'inference_time_ms': 5}
+        with patch('voting_nli.web.LocalEvidenceRetriever') as retriever, patch('voting_nli.nli.cli.Model') as model:
+            retriever.return_value.retrieve.return_value = [Passage('p2:0/0-27', 2, citation)]
+            model.return_value.get_response.side_effect = [
+                ('0', metrics), ('["p1:0"]', metrics), ('{"id":"p2:0/0-27"}', metrics),
+            ] * 2
+            for _ in range(2):
+                status, job = self.request('POST', '/api/check', payload)
+                self.assertEqual(status, 202)
+                self.assertTrue(job['evidence_rag'])
+                done = self.wait(job['id'])
+                self.assertEqual(done['status'], 'complete')
+                self.assertEqual(done['result']['label'], 0)
+                self.assertEqual(done['result']['evidence_rag'], 'selected')
+                self.assertEqual(done['result']['evidence'][-1], {'page': 2, 'text': citation})
+            retriever.assert_called_once()
+            self.assertEqual(retriever.return_value.retrieve.call_count, 2)
+        restored = Jobs(self.root).snapshot(job['id'])
+        self.assertEqual(restored['result'], done['result'])
+        self.assertTrue(restored['evidence_rag'])
+        status, highlighted = self.request('GET', f"/api/jobs/{job['id']}/highlights")
+        self.assertEqual(status, 200)
+        self.assertEqual(highlighted['evidence'][-1]['page'], 2)
+        self.assertTrue(highlighted['evidence'][-1]['rects'])
+
+    def test_unavailable_retrieval_keeps_completed_scoped_result(self):
+        metrics = {'input_tokens': 100, 'output_tokens': 2, 'inference_time_ms': 5}
+        with patch('voting_nli.web.LocalEvidenceRetriever', side_effect=OSError('private model path')), \
+                patch('voting_nli.nli.cli.Model') as model, self.assertLogs(level='WARNING'):
+            model.return_value.get_response.side_effect = [('0', metrics), ('["p1:0"]', metrics)]
+            status, job = self.request('POST', '/api/check', {
+                'claim': 'Die Kosten steigen.', 'vote': PROPOSALS[0], 'evidence_rag': True,
+            })
+            self.assertEqual(status, 202)
+            done = self.wait(job['id'])
+        self.assertEqual(done['status'], 'complete')
+        self.assertEqual(done['result']['evidence_rag'], 'unavailable')
+        self.assertEqual(done['result']['label'], 0)
+        self.assertIn('Die Kosten steigen.', done['result']['evidence'][0]['text'])
+        self.assertNotIn('private model path', json.dumps(done))
 
     def test_localized_claim_uses_the_same_booklet_for_check_and_highlight(self):
         ballot_date = '2026-09-27'
@@ -246,6 +295,9 @@ class WebTest(unittest.TestCase):
         with patch('voting_nli.web.check_booklet') as check:
             for body in ([], {}, {'vote': PROPOSALS[0], 'claim': ' '}, {'vote': PROPOSALS[0], 'claim': 'x' * 1201}, {'vote': '../../.env', 'claim': 'text'}):
                 self.assertEqual(self.request('POST', '/api/check', body)[0], 400)
+            self.assertEqual(self.request('POST', '/api/check', {
+                'vote': PROPOSALS[0], 'claim': 'A claim', 'evidence_rag': 'true',
+            })[0], 400)
             self.assertEqual(self.request('POST', '/api/check', raw=b'{')[0], 400)
             self.assertEqual(self.request('POST', '/api/check', {}, headers={'Content-Type': 'text/plain'})[0], 415)
             self.assertEqual(self.request('POST', '/api/check', {}, headers={'Content-Type': 'application/json', 'Origin': 'https://untrusted.example'})[0], 403)
@@ -320,6 +372,16 @@ class WebTest(unittest.TestCase):
             configuration = self.request('GET', '/api/jobs')[1]['configuration']
         self.assertFalse(configuration['check_ready'])
         self.assertFalse(configuration['podcast_ready'])
+
+    def test_readiness_exposes_optional_retrieval_support_without_loading_model(self):
+        with patch('voting_nli.web.find_spec', return_value=None), patch('voting_nli.web.LocalEvidenceRetriever') as retriever:
+            configuration = self.request('GET', '/api/jobs')[1]['configuration']
+            self.assertTrue(configuration['check_ready'])
+            self.assertFalse(configuration['evidence_rag_available'])
+            retriever.assert_not_called()
+        with patch('voting_nli.web.find_spec', return_value=object()):
+            configuration = self.request('GET', '/api/jobs')[1]['configuration']
+            self.assertTrue(configuration['evidence_rag_available'])
 
     def test_storage_failure_returns_actionable_error_without_starting_inference(self):
         with patch('voting_nli.web.write_json', side_effect=OSError('secret path')), \

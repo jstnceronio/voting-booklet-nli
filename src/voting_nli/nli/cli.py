@@ -1,7 +1,9 @@
 """Argument registration and handlers for the batch and check commands."""
 
 import argparse
+from collections.abc import Callable
 import json
+import logging
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -104,15 +106,23 @@ def classify_batch(
 
 def check_booklet(
     pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = False, evidence_rag: bool = False,
+    retriever_factory: Callable[[], LocalEvidenceRetriever] | None = None,
 ) -> dict:
     if joint_booklet and evidence_rag:
         raise ValueError("--evidence-rag requires scoped booklet mode.")
-    retriever = LocalEvidenceRetriever() if evidence_rag else None
     booklet = read_booklet(pdf_path)
     classifier = Classifier(Model(), joint_booklet=joint_booklet)
     case = Case("", booklet.reference, claim, vote=vote, passages=booklet.passages, outline=booklet.outline)
     prediction = predict_case(classifier, case)
-    if retriever is not None:
-        prediction, _ = augment_evidence(classifier.model, retriever, case, prediction)
+    if evidence_rag and prediction["label"] in (0, 2):
+        try:
+            retriever = (retriever_factory or LocalEvidenceRetriever)()
+        except Exception as error:
+            logging.warning("Optional evidence retriever could not start (%s).", type(error).__name__)
+            prediction["evidence_rag"] = "unavailable"
+        else:
+            prediction, trace = augment_evidence(classifier.model, retriever, case, prediction)
+            if trace is not None:
+                prediction["evidence_rag"] = trace["status"]
     del prediction["id"]
     return prediction
