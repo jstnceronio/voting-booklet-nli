@@ -11,13 +11,14 @@ import time
 import unittest
 from functools import partial
 from http.server import ThreadingHTTPServer
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from pydantic import ValidationError
 import pymupdf
 
 from voting_nli.cases import Passage
-from voting_nli.web import BALLOTS, Handler, Jobs, PROPOSALS
+from voting_nli.model import ModelTimeoutError
+from voting_nli.web import BALLOTS, CLAIM_TIMEOUT_MESSAGE, Handler, Jobs, PROPOSALS
 
 
 class WebTest(unittest.TestCase):
@@ -33,7 +34,7 @@ class WebTest(unittest.TestCase):
         pdf.start()
         self.addCleanup(pdf.stop)
         self.jobs = Jobs(self.root)
-        for name in ('Settings', 'SpeechSettings'):
+        for name in ('Settings', 'SpeechSettings', 'Model'):
             context = patch(f'voting_nli.web.{name}')
             context.start()
             self.addCleanup(context.stop)
@@ -70,7 +71,7 @@ class WebTest(unittest.TestCase):
             self.assertEqual(self.wait(job['id'])['result'], result)
             check.assert_called_once()
             self.assertEqual(check.call_args.args[1], 'A claim')
-            self.assertEqual(check.call_args.kwargs, {'vote': PROPOSALS[1]})
+            self.assertEqual(check.call_args.kwargs, {'vote': PROPOSALS[1], 'model': ANY})
             self.assertEqual(self.request('GET', f"/api/jobs/{job['id']}")[1]['result'], result)
 
     def test_claim_can_add_retrieved_citation_and_reuse_retriever(self):
@@ -81,7 +82,7 @@ class WebTest(unittest.TestCase):
             document.save(self.pdf)
         payload = {'claim': 'Die Kosten steigen.', 'vote': PROPOSALS[0], 'evidence_rag': True}
         metrics = {'input_tokens': 100, 'output_tokens': 2, 'inference_time_ms': 5}
-        with patch('voting_nli.web.LocalEvidenceRetriever') as retriever, patch('voting_nli.nli.cli.Model') as model:
+        with patch('voting_nli.web.LocalEvidenceRetriever') as retriever, patch('voting_nli.web.Model') as model:
             retriever.return_value.retrieve.return_value = [Passage('p2:0/0-27', 2, citation)]
             model.return_value.get_response.side_effect = [
                 ('0', metrics), ('["p1:0"]', metrics), ('{"id":"p2:0/0-27"}', metrics),
@@ -97,6 +98,8 @@ class WebTest(unittest.TestCase):
                 self.assertEqual(done['result']['evidence'][-1], {'page': 2, 'text': citation})
             retriever.assert_called_once()
             self.assertEqual(retriever.return_value.retrieve.call_count, 2)
+            self.assertTrue(all(call.kwargs['timeout_seconds'] == 120 and call.kwargs['max_retries'] == 0
+                                for call in model.call_args_list))
         restored = Jobs(self.root).snapshot(job['id'])
         self.assertEqual(restored['result'], done['result'])
         self.assertTrue(restored['evidence_rag'])
@@ -105,10 +108,35 @@ class WebTest(unittest.TestCase):
         self.assertEqual(highlighted['evidence'][-1]['page'], 2)
         self.assertTrue(highlighted['evidence'][-1]['rects'])
 
+    def test_retrieval_first_checks_only_the_selected_excerpts(self):
+        citation = 'Die Kosten steigen ab Juni.'
+        with pymupdf.open() as document:
+            document.new_page().insert_text((40, 60), 'First page omitted from the shortlist.')
+            document.new_page().insert_text((40, 60), citation)
+            document.save(self.pdf)
+        metrics = {'input_tokens': 100, 'output_tokens': 2, 'inference_time_ms': 5}
+        with patch('voting_nli.web.LocalEvidenceRetriever') as retriever, patch('voting_nli.web.Model') as model:
+            retriever.return_value.retrieve.return_value = [Passage('p2:0/0-27', 2, citation)]
+            model.return_value.get_response.return_value = '{"label":0,"passage_ids":["p2:0/0-27"]}', metrics
+            status, job = self.request('POST', '/api/check', {
+                'claim': 'Die Kosten steigen.', 'vote': PROPOSALS[0], 'booklet_mode': 'retrieval-first',
+            })
+            self.assertEqual(status, 202)
+            done = self.wait(job['id'])
+            self.assertEqual(done['booklet_mode'], 'retrieval-first')
+            self.assertEqual(done['result']['label'], 0)
+            self.assertEqual(done['result']['evidence'], [{'page': 2, 'text': citation}])
+            model.return_value.get_response.assert_called_once()
+            call = model.return_value.get_response.call_args
+            self.assertEqual(call.kwargs['stage'], 'retrieval-first NLI')
+            self.assertIn(citation, call.args[0])
+            self.assertNotIn('First page omitted', call.args[0])
+        self.assertEqual(Jobs(self.root).snapshot(job['id'])['booklet_mode'], 'retrieval-first')
+
     def test_unavailable_retrieval_keeps_completed_scoped_result(self):
         metrics = {'input_tokens': 100, 'output_tokens': 2, 'inference_time_ms': 5}
         with patch('voting_nli.web.LocalEvidenceRetriever', side_effect=OSError('private model path')), \
-                patch('voting_nli.nli.cli.Model') as model, self.assertLogs(level='WARNING'):
+                patch('voting_nli.web.Model') as model, self.assertLogs(level='WARNING'):
             model.return_value.get_response.side_effect = [('0', metrics), ('["p1:0"]', metrics)]
             status, job = self.request('POST', '/api/check', {
                 'claim': 'Die Kosten steigen.', 'vote': PROPOSALS[0], 'evidence_rag': True,
@@ -120,6 +148,65 @@ class WebTest(unittest.TestCase):
         self.assertEqual(done['result']['label'], 0)
         self.assertIn('Die Kosten steigen.', done['result']['evidence'][0]['text'])
         self.assertNotIn('private model path', json.dumps(done))
+
+    def test_apertus_timeout_records_stage_without_retries_or_error_details(self):
+        error = ModelTimeoutError('evidence selection', 'ReadTimeout', 'private provider detail')
+        with patch('voting_nli.web.check_booklet', side_effect=error), patch('voting_nli.web.Model') as model, self.assertLogs(level='WARNING'):
+            _, job = self.request('POST', '/api/check', {'claim': 'A claim', 'vote': PROPOSALS[0]})
+            done = self.wait(job['id'])
+        self.assertEqual(model.call_args.kwargs['timeout_seconds'], 60)
+        self.assertEqual(model.call_args.kwargs['max_retries'], 0)
+        self.assertEqual(done['status'], 'failed')
+        self.assertEqual(done['error'], CLAIM_TIMEOUT_MESSAGE)
+        self.assertEqual(done['timeout_stage'], 'evidence selection')
+        self.assertEqual(done['timeout_cause'], 'ReadTimeout')
+        self.assertNotIn('private provider detail', json.dumps(done))
+
+    def test_claim_deadline_publishes_final_result_even_if_worker_keeps_running(self):
+        result = {'label': 0, 'evidence': [{'page': 1, 'text': 'Die Kosten steigen.'}]}
+        for rag in (False, True):
+            with self.subTest(evidence_rag=rag):
+                release, started, finished = (threading.Event() for _ in range(3))
+                run_job = self.jobs._run
+
+                def track_job(*args):
+                    try:
+                        run_job(*args)
+                    finally:
+                        finished.set()
+
+                def slow_check(*args, **options):
+                    if rag:
+                        options['on_scoped_result'](result)
+                    started.set()
+                    release.wait(3)
+                    return {'label': 2, 'evidence': []}
+
+                with (
+                    patch.object(self.jobs, '_run', side_effect=track_job),
+                    patch('voting_nli.web.claim_timeout_limits', return_value=(0.2, 0.1)),
+                    patch('voting_nli.web.check_booklet', side_effect=slow_check),
+                    self.assertLogs(level='WARNING'),
+                ):
+                    try:
+                        status, job = self.request('POST', '/api/check', {
+                            'claim': 'Die Kosten steigen.', 'vote': PROPOSALS[0], 'evidence_rag': rag,
+                        })
+                        self.assertEqual(status, 202)
+                        self.assertTrue(started.wait(1))
+                        done = self.wait(job['id'])
+                        self.assertFalse(finished.is_set())
+                        self.assertEqual(done['timeout_cause'], 'deadline')
+                        if rag:
+                            self.assertEqual(done['status'], 'complete')
+                            self.assertEqual(done['result'], {**result, 'evidence_rag': 'selection_error'})
+                        else:
+                            self.assertEqual(done['status'], 'failed')
+                            self.assertEqual(done['error'], CLAIM_TIMEOUT_MESSAGE)
+                    finally:
+                        release.set()
+                        self.assertTrue(finished.wait(1))
+                self.assertEqual(self.jobs.snapshot(job['id']), done)
 
     def test_localized_claim_uses_the_same_booklet_for_check_and_highlight(self):
         ballot_date = '2026-09-27'
@@ -136,7 +223,7 @@ class WebTest(unittest.TestCase):
             })
             self.assertEqual(status, 202)
             self.assertEqual(self.wait(job['id'])['language'], 'fr')
-            check.assert_called_once_with(pdf, claim, vote=vote)
+            check.assert_called_once_with(pdf, claim, vote=vote, model=ANY)
         restored = Jobs(self.root)
         self.assertEqual(restored.snapshot(job['id'])['language'], 'fr')
         self.assertEqual(restored.snapshot(job['id'])['ballot_date'], ballot_date)
@@ -298,6 +385,10 @@ class WebTest(unittest.TestCase):
             self.assertEqual(self.request('POST', '/api/check', {
                 'vote': PROPOSALS[0], 'claim': 'A claim', 'evidence_rag': 'true',
             })[0], 400)
+            for mode in ('unknown', 'retrieval-first'):
+                self.assertEqual(self.request('POST', '/api/check', {
+                    'vote': PROPOSALS[0], 'claim': 'A claim', 'booklet_mode': mode, 'evidence_rag': True,
+                })[0], 400)
             self.assertEqual(self.request('POST', '/api/check', raw=b'{')[0], 400)
             self.assertEqual(self.request('POST', '/api/check', {}, headers={'Content-Type': 'text/plain'})[0], 415)
             self.assertEqual(self.request('POST', '/api/check', {}, headers={'Content-Type': 'application/json', 'Origin': 'https://untrusted.example'})[0], 403)

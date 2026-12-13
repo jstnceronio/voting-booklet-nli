@@ -29,6 +29,7 @@ export function App() {
   const [proposal, setProposal] = useState(() => Object.keys(edition.proposals)[0]);
   const [claim, setClaim] = useState('');
   const [evidenceRag, setEvidenceRag] = useState(true);
+  const [bookletMode, setBookletMode] = useState('scoped');
   const [selectedId, setSelectedId] = useState(null);
   const [error, setError] = useState('');
   const [page, setPage] = useState(() => edition.proposals[proposal]);
@@ -49,6 +50,8 @@ export function App() {
   const job = currentJobs.includes(selectedJob) ? selectedJob : mode === 'podcast' ? currentJobs.at(-1) : null;
   const runningJob = jobs.find(saved => saved.kind === mode && active(saved));
   const ready = connection === 'connected' && Boolean(configuration?.[`${mode}_ready`]);
+  const ragAvailable = configuration?.evidence_rag_available;
+  const claimMode = ragAvailable ? bookletMode : 'scoped';
   const canStart = ready && !submitting && !runningJob;
 
   useEffect(() => {
@@ -94,7 +97,10 @@ export function App() {
     setMode(saved.kind);
     setProposal(saved.vote);
     setClaim(saved.claim || '');
-    if (saved.kind === 'check') setEvidenceRag(Boolean(saved.evidence_rag));
+    if (saved.kind === 'check') {
+      setEvidenceRag(Boolean(saved.evidence_rag));
+      setBookletMode(saved.booklet_mode ?? 'scoped');
+    }
     selectId(saved.id);
     setError('');
     showResult();
@@ -151,7 +157,9 @@ export function App() {
 
     setError('');
     try {
-      const accepted = await start(mode, proposal, claim, resumeId, Boolean(configuration?.evidence_rag_available && evidenceRag));
+      const accepted = await start(mode, proposal, claim, resumeId, {
+        bookletMode: claimMode, evidenceRag: Boolean(ragAvailable && evidenceRag && claimMode === 'scoped'),
+      });
       if (accepted) {
         selectId(accepted.id);
         showResult();
@@ -206,7 +214,8 @@ export function App() {
 
             <RequestForm mode={mode} onModeChange={changeMode} proposal={proposal} onProposalChange={changeProposal} ballotDate={ballotDate}
               claim={claim} onClaimChange={changeClaim} onSubmit={submit} error={t(error)}
-              evidenceRag={evidenceRag} onEvidenceRagChange={setEvidenceRag} evidenceRagAvailable={configuration?.evidence_rag_available}
+              evidenceRag={evidenceRag} onEvidenceRagChange={setEvidenceRag} evidenceRagAvailable={ragAvailable}
+              bookletMode={claimMode} onBookletModeChange={setBookletMode}
               submitting={submitting} runningJob={runningJob} onSelectJob={selectJob} ready={ready} />
 
             <div className="mt-6 space-y-3 empty:hidden">

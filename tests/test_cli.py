@@ -9,13 +9,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pymupdf
 from httpx2 import Request
 from openai import APIConnectionError
 
 from voting_nli.cli import main
+from voting_nli.nli import Classifier
 from voting_nli.nli.cli import check_booklet
 
 
@@ -254,8 +255,13 @@ class CLITest(unittest.TestCase):
                 [], [{"page": 3, "text": third_page_text}],
             ])
             self.assertEqual(model.call_count, 1)
-            prompts = [json.loads(call.args[0].split("Input:", 1)[1].strip())
-                       for call in model.return_value.get_response.call_args_list]
+            raw_prompts = [call.args[0] for call in model.return_value.get_response.call_args_list]
+            self.assertIn("same actor, proposal, event, and relevant timeframe", raw_prompts[0])
+            self.assertIn("an unrelated topic, or silence about the claim is neutral", raw_prompts[0])
+            self.assertIn("Classify the claim using only the supplied reference.", raw_prompts[1])
+            self.assertIn("Do not include reasoning or any other text", raw_prompts[0])
+            self.assertNotIn("Decide privately", raw_prompts[1])
+            prompts = [json.loads(prompt.split("Input:", 1)[1].strip()) for prompt in raw_prompts]
             self.assertEqual(prompts[0]["reference"], "Reference text.")
             self.assertEqual(prompts[1]["claim"], booklet_case["claim"]["text"])
             self.assertEqual(prompts[1]["vote"], "Example proposal")
@@ -263,6 +269,31 @@ class CLITest(unittest.TestCase):
                              ["[Page 1]", "First page.", "[Page 3]", "Third page."])
             self.assertEqual(prompts[1], prompts[4])
             self.assertEqual(prompts[2]["vote"], "Example proposal")
+
+    def test_reference_label_recovery_requires_unambiguous_first_line(self):
+        metrics = {"input_tokens": 10, "output_tokens": 4, "inference_time_ms": 5}
+        model = Mock()
+        classifier = Classifier(model)
+        recovered = "2 \r\n \r\nThe source specifies an incompatible date."
+        model.get_response.return_value = recovered, metrics
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(classifier.classify_reference("Référence.", "Behauptung."), (2, metrics))
+            with self.assertRaisesRegex(ValueError, "Invalid NLI response"):
+                classifier.classify("Reference.", "Claim.", claim_context="Host: Claim.")
+
+        invalid = (
+            "2\nReasoning follows without a blank line.",
+            "2.\n\nThe source rules it out.",
+            "Label: 2\n\nThe source rules it out.",
+            "2\n\n1",
+            "2\n\n1, 0",
+            "2\n\nAn explanation.\n\n0",
+        )
+        for response in invalid:
+            with self.subTest(response=response), redirect_stderr(io.StringIO()):
+                model.get_response.return_value = response, metrics
+                with self.assertRaisesRegex(ValueError, "Invalid NLI response"):
+                    classifier.classify_reference("Reference.", "Claim.")
 
     def test_invalid_cases_preserve_existing_output(self):
         valid = {"id": "example", "claim": {"text": "Claim."}, "reference": {"text": "Reference."}}

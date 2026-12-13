@@ -14,7 +14,7 @@ export const proposals = Object.keys(ballots[defaultBallot].de.proposals);
 
 export function RequestForm({ mode, onModeChange, proposal, onProposalChange, claim, onClaimChange,
   onSubmit, error, submitting, runningJob, onSelectJob, ready, ballotDate = defaultBallot,
-  evidenceRag, onEvidenceRagChange, evidenceRagAvailable }) {
+  evidenceRag, onEvidenceRagChange, evidenceRagAvailable, bookletMode = 'scoped', onBookletModeChange }) {
   const { language, t } = useLanguage();
   const edition = ballots[ballotDate][language];
   const followingYear = new Date(ballotDate);
@@ -53,6 +53,21 @@ export function RequestForm({ mode, onModeChange, proposal, onProposalChange, cl
               <span id="claim-count" className="tabular-nums">{claim.length}/1200</span>
             </div>
             {typeof evidenceRagAvailable === 'boolean' && (
+              <div className="space-y-2 pt-2">
+                <Label htmlFor="booklet-mode">{t('Prüfmethode')}</Label>
+                <Select value={bookletMode} onValueChange={onBookletModeChange} disabled={submitting}>
+                  <SelectTrigger id="booklet-mode" className="h-10 w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent position="popper">
+                    <SelectItem value="scoped">{t('Gesamtes Büchlein prüfen')}</SelectItem>
+                    <SelectItem value="retrieval-first" disabled={!evidenceRagAvailable}>{t('Belegsuche zuerst')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {bookletMode === 'retrieval-first' && <p className="text-sm text-muted-foreground">
+                  {t('Apertus prüft die Behauptung anhand der lokal gefundenen Auszüge.')}
+                </p>}
+              </div>
+            )}
+            {bookletMode === 'scoped' && typeof evidenceRagAvailable === 'boolean' && (
               <div className="flex items-start gap-2 pt-2">
                 <input id="evidence-rag" type="checkbox" checked={evidenceRagAvailable && evidenceRag}
                   onChange={event => onEvidenceRagChange(event.target.checked)} disabled={!evidenceRagAvailable}

@@ -122,3 +122,34 @@ class BenchmarkTest(unittest.TestCase):
         self.assertNotIn("_rag_trace", prediction)
         scores = json.loads((self.output / "scores.json").read_text())
         self.assertEqual(scores["tasks"]["B"]["missing_predictions"], 1)
+
+    def test_web_mode_scores_retrieved_evidence_and_measures_failed_attempts(self):
+        with patch("voting_nli.evaluation.run_benchmark.LocalEvidenceRetriever") as retriever:
+            retriever.return_value.retrieve.return_value = [Passage("p4:0/0-20", 4, "The vote is in June.")]
+            self.answer.side_effect = [('{"label":0,"passage_ids":["p4:0/0-20"]}', METRICS), ("invalid", METRICS)]
+            main([*self.flags, "--web-mode", "retrieval-first"])
+        self.assertEqual([call.kwargs["stage"] for call in self.answer.call_args_list],
+                         ["retrieval-first NLI", "NLI classification"])
+        limits = self.model.call_args.kwargs
+        self.assertEqual(limits["timeout_seconds"], 60)
+        self.assertEqual(limits["max_retries"], 0)
+        scores = json.loads((self.output / "scores.json").read_text())
+        timings = json.loads((self.output / "latency.json").read_text())
+        prediction = json.loads((self.output / "predictions.jsonl").read_text())
+        self.assertEqual(scores["tasks"]["A"]["evidence_score"], 1.0)
+        self.assertEqual(timings["all_cases"]["count"], 2)
+        self.assertEqual(timings["successful_cases"]["count"], 1)
+        self.assertEqual(timings["cases"]["reference"]["status"], "failed")
+        self.assertNotIn("_wall_ms", prediction)
+
+    def test_web_mode_scoped_rag_records_the_extended_browser_limits(self):
+        self.answer.side_effect = [
+            ("1", METRICS), ('{"label":1,"citations":[]}', METRICS), ("1", METRICS),
+        ]
+        with patch("voting_nli.evaluation.run_benchmark.LocalEvidenceRetriever"):
+            main([*self.flags, "--web-mode", "scoped", "--evidence-rag"])
+        settings = json.loads((self.output / "benchmark.json").read_text())
+        self.assertEqual(settings["browser_limits"], {"claim_seconds": 180, "request_seconds": 120})
+        requests = [call.kwargs for call in self.model.call_args_list if call.kwargs]
+        self.assertEqual([(request["timeout_seconds"], request["max_retries"]) for request in requests],
+                         [(120, 0), (120, 0)])

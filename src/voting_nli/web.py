@@ -9,6 +9,7 @@ import logging
 from pathlib import Path
 import re
 import threading
+from time import perf_counter
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
@@ -18,6 +19,7 @@ from voting_nli.config import Settings, SpeechSettings
 from voting_nli.dialogue.coverage import check_coverage, proposal_pages
 from voting_nli.dialogue.pipeline import create_podcast
 from voting_nli.dialogue.workflow import write_json
+from voting_nli.model import Model, ModelTimeoutError, claim_deadline, claim_timeout_limits
 from voting_nli.nli.cli import check_booklet
 from voting_nli.nli.evidence_rag import LocalEvidenceRetriever
 from voting_nli.pdf_evidence import highlight_evidence
@@ -44,6 +46,7 @@ ARTIFACTS = {"podcast.wav": "audio/wav", "review.html": "text/html; charset=utf-
              "evidence.pdf": "application/pdf"}
 ACTIVE = {"queued", "running"}
 JOB_PATH = re.compile(r"/api/jobs/([0-9a-f]{32})(?:/([^/]+))?")
+CLAIM_TIMEOUT_MESSAGE = "Apertus hat zu lange gebraucht. Starten Sie die Prüfung erneut."
 
 
 def configuration(language: str = "de", ballot_date: str = DEFAULT_BALLOT) -> dict:
@@ -119,8 +122,9 @@ class Jobs:
     def snapshot(self, job_id: str) -> dict:
         with self.lock:
             job = self.jobs[job_id].copy()
+        stage = job.get("stage", job["status"]) if job["status"] in ACTIVE else job["status"]
         job.update(language=job.get("language", "de"), ballot_date=job.get("ballot_date", DEFAULT_BALLOT),
-                   stage=job["status"], artifacts={}, can_resume=False)
+                   stage=stage, artifacts={}, can_resume=False)
         if job["kind"] == "check" and (self.directory / job_id / "check.json").is_file():
             job["artifacts"]["check.json"] = f"/api/jobs/{job_id}/check.json"
             if (self.directory / job_id / "evidence.pdf").is_file():
@@ -183,6 +187,7 @@ class Jobs:
     def start(
         self, kind: str, vote: str, claim: str = "", *, resume_id: str | None = None,
         language: str = "de", ballot_date: str = DEFAULT_BALLOT, evidence_rag: bool = False,
+        booklet_mode: str = "scoped",
     ) -> dict:
         Settings()
         if kind == "podcast":
@@ -195,45 +200,104 @@ class Jobs:
                    "language": language, "ballot_date": ballot_date, "status": "queued", "created_at": datetime.now(timezone.utc).isoformat()}
             if kind == "check":
                 job["evidence_rag"] = evidence_rag
+                job["booklet_mode"] = booklet_mode
                 (self.directory / job_id).mkdir(parents=True)
                 write_json(self.directory / job_id / "check.json", job)
             self.jobs[job_id] = job
         threading.Thread(target=self._run, args=(job_id, bool(resume_id)), daemon=True).start()
         return self.snapshot(job_id)
 
+    def _finish_check(self, job_id: str, **updates) -> None:
+        """Publish one final state even when the worker and deadline race."""
+        with self.lock:
+            job = self.jobs[job_id]
+            if job["status"] != "running":
+                return
+            completed = {**job, **updates}
+            try:
+                write_json(self.directory / job_id / "check.json", completed)
+            except OSError:
+                logging.warning("Could not save UI check %s", job_id)
+                completed.update(status="failed", error="Prüfung konnte nicht gespeichert werden.")
+                completed.pop("result", None)
+            job.update(completed)
+
+    def _run_check(self, job: dict) -> None:
+        job_id = job["id"]
+        scoped_result = None
+
+        def set_stage(stage: str) -> None:
+            with self.lock:
+                if job["status"] == "running":
+                    job["stage"] = stage
+
+        def save_scoped_result(result: dict) -> None:
+            nonlocal scoped_result
+            scoped_result = {**result, "evidence_rag": "selection_error"}
+            scoped_result.pop("id", None)
+            set_stage("local evidence retrieval")
+
+        def timed_out(stage: str, cause: str) -> None:
+            logging.warning("UI check %s timed out at %s (%s).", job_id, stage, cause)
+            diagnostics = {"timeout_stage": stage, "timeout_cause": cause}
+            if scoped_result is not None:
+                self._finish_check(job_id, status="complete", result=scoped_result, **diagnostics)
+            else:
+                self._finish_check(job_id, status="failed", error=CLAIM_TIMEOUT_MESSAGE, **diagnostics)
+
+        set_stage("reading booklet")
+        budget, request_timeout = claim_timeout_limits(evidence_rag=job["evidence_rag"])
+        # Leave time to publish a result when an optional model call hits its budget.
+        deadline = claim_deadline(perf_counter(), budget)
+        timer = threading.Timer(budget, lambda: timed_out(job["stage"], "deadline"))
+        timer.daemon = True
+        timer.start()
+        try:
+            model = Model(
+                timeout_seconds=request_timeout, max_retries=0,
+                deadline=deadline, on_stage=set_stage,
+            )
+            pdf = booklet_pdf(job["language"], job["ballot_date"])
+            options = {"vote": job["vote"], "model": model}
+            if job["booklet_mode"] == "retrieval-first":
+                set_stage("local evidence retrieval")
+                options.update(retrieval_first=True, retriever_factory=lambda: self.evidence_retriever)
+            elif job["evidence_rag"]:
+                options.update(
+                    evidence_rag=True, retriever_factory=lambda: self.evidence_retriever,
+                    on_scoped_result=save_scoped_result,
+                )
+            result = check_booklet(pdf, job["claim"], **options)
+            self._finish_check(job_id, status="complete", result=result)
+        except ModelTimeoutError as error:
+            timed_out(error.stage, error.cause)
+        except Exception as error:
+            self._finish_check(
+                job_id, status="failed",
+                error=f"Auftrag fehlgeschlagen ({type(error).__name__}). "
+                      "Prüfen Sie die Serverkonfiguration und versuchen Sie es erneut.",
+            )
+        finally:
+            timer.cancel()
+
     def _run(self, job_id: str, resume: bool) -> None:
         with self.lock:
             job = self.jobs[job_id]
             job["status"] = "running"
+        if job["kind"] == "check":
+            self._run_check(job)
+            return
         try:
             language = job["language"]
             pdf = booklet_pdf(language, job["ballot_date"])
-            if job["kind"] == "check":
-                if job["evidence_rag"]:
-                    result = check_booklet(
-                        pdf, job["claim"], vote=job["vote"], evidence_rag=True,
-                        retriever_factory=lambda: self.evidence_retriever,
-                    )
-                else:
-                    result = check_booklet(pdf, job["claim"], vote=job["vote"])
-            else:
-                create_podcast(pdf, job["vote"], self.directory / job_id, resume=resume, language=language)
-                result = None
-            completed = {**job, "status": "complete", "result": result}
-            if job["kind"] == "check":
-                write_json(self.directory / job_id / "check.json", completed)
+            create_podcast(pdf, job["vote"], self.directory / job_id, resume=resume, language=language)
             with self.lock:
-                job.update(completed)
+                job.update(status="complete", result=None)
         except Exception as error:
             # Upstream exceptions may contain credentials or request data; expose only the type.
             with self.lock:
                 job.update(status="failed", error=f"Auftrag fehlgeschlagen ({type(error).__name__}). "
                            "Prüfen Sie die Serverkonfiguration und versuchen Sie es erneut.")
-                if job["kind"] == "check":
-                    try:
-                        write_json(self.directory / job_id / "check.json", job)
-                    except OSError:
-                        logging.warning("Could not save failed UI check %s", job_id)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -405,13 +469,16 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("Bitte wählen Sie eine gültige Vorlage.")
                 claim = body.get("claim", "")
                 evidence_rag = body.get("evidence_rag", False) if path == "/api/check" else False
+                booklet_mode = body.get("booklet_mode", "scoped") if path == "/api/check" else "scoped"
                 if not isinstance(evidence_rag, bool):
                     raise ValueError("Die Belegsuche muss ein boolescher Wert sein.")
+                if booklet_mode not in ("scoped", "retrieval-first") or (booklet_mode == "retrieval-first" and evidence_rag):
+                    raise ValueError("Ungültiger Prüfmodus.")
                 if path == "/api/check" and (not isinstance(claim, str) or not 1 <= len(claim.strip()) <= 1200):
                     raise ValueError("Bitte geben Sie eine Behauptung mit 1–1200 Zeichen ein.")
                 job = self.jobs.start(
                     "check" if path == "/api/check" else "podcast", vote, claim,
-                    language=language, ballot_date=ballot_date, evidence_rag=evidence_rag,
+                    language=language, ballot_date=ballot_date, evidence_rag=evidence_rag, booklet_mode=booklet_mode,
                 )
             else:
                 self._json(404, {"error": "API-Endpunkt nicht gefunden."})

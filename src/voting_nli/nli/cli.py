@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
-from voting_nli.cases import Case, load_cases, read_booklet
+from voting_nli.cases import Case, Passage, load_cases, read_booklet
 from voting_nli.model import Model
 from voting_nli.nli import Classifier, LABEL_NAMES
 from voting_nli.nli.evidence_rag import LocalEvidenceRetriever, augment_evidence
@@ -72,11 +72,17 @@ def _run_check(args: argparse.Namespace) -> None:
     print(json.dumps(result, ensure_ascii=False))
 
 
-def predict_case(classifier: Classifier, case: Case) -> dict:
-    label, evidence, metrics = classifier.classify_with_evidence(
-        reference=case.reference, claim=case.claim, vote=case.vote,
-        passages=case.passages, outline=case.outline,
-    )
+def predict_case(classifier: Classifier, case: Case, *, retrieved: list[Passage] | None = None) -> dict:
+    if retrieved is not None:
+        label, evidence, metrics = classifier.classify_booklet_joint(retrieved, case.claim, case.vote, retrieved=True)
+    elif case.passages is None:
+        label, metrics = classifier.classify_reference(case.reference, case.claim, case.vote)
+        evidence = []
+    else:
+        label, evidence, metrics = classifier.classify_with_evidence(
+            reference=case.reference, claim=case.claim, vote=case.vote,
+            passages=case.passages, outline=case.outline,
+        )
     return {
         "id": case.case_id,
         "label": label,
@@ -104,17 +110,22 @@ def classify_batch(
         temporary_path.replace(output_path)
 
 
-def check_booklet(
-    pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = False, evidence_rag: bool = False,
+def check_case(
+    case: Case, model: Model, *, booklet_mode: str = "scoped", evidence_rag: bool = False,
     retriever_factory: Callable[[], LocalEvidenceRetriever] | None = None,
+    on_scoped_result: Callable[[dict], None] | None = None,
 ) -> dict:
-    if joint_booklet and evidence_rag:
+    if booklet_mode != "scoped" and evidence_rag:
         raise ValueError("--evidence-rag requires scoped booklet mode.")
-    booklet = read_booklet(pdf_path)
-    classifier = Classifier(Model(), joint_booklet=joint_booklet)
-    case = Case("", booklet.reference, claim, vote=vote, passages=booklet.passages, outline=booklet.outline)
+    classifier = Classifier(model, joint_booklet=booklet_mode == "joint")
+    if booklet_mode == "retrieval-first" and case.passages is not None:
+        retriever = (retriever_factory or LocalEvidenceRetriever)()
+        return predict_case(classifier, case, retrieved=retriever.retrieve(case, []))
+
     prediction = predict_case(classifier, case)
-    if evidence_rag and prediction["label"] in (0, 2):
+    if evidence_rag and case.passages is not None and prediction["label"] in (0, 2):
+        if on_scoped_result is not None:
+            on_scoped_result(prediction)
         try:
             retriever = (retriever_factory or LocalEvidenceRetriever)()
         except Exception as error:
@@ -124,5 +135,26 @@ def check_booklet(
             prediction, trace = augment_evidence(classifier.model, retriever, case, prediction)
             if trace is not None:
                 prediction["evidence_rag"] = trace["status"]
+    return prediction
+
+
+def check_booklet(
+    pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = False, evidence_rag: bool = False,
+    retriever_factory: Callable[[], LocalEvidenceRetriever] | None = None,
+    model: Model | None = None, on_scoped_result: Callable[[dict], None] | None = None,
+    retrieval_first: bool = False,
+) -> dict:
+    if retrieval_first and joint_booklet:
+        raise ValueError("Select one booklet mode.")
+    if evidence_rag and (joint_booklet or retrieval_first):
+        raise ValueError("--evidence-rag requires scoped booklet mode.")
+    booklet = read_booklet(pdf_path)
+    model = model if model is not None else Model()
+    case = Case("", booklet.reference, claim, vote=vote, passages=booklet.passages, outline=booklet.outline)
+    mode = "retrieval-first" if retrieval_first else "joint" if joint_booklet else "scoped"
+    prediction = check_case(
+        case, model, booklet_mode=mode, evidence_rag=evidence_rag,
+        retriever_factory=retriever_factory, on_scoped_result=on_scoped_result,
+    )
     del prediction["id"]
     return prediction

@@ -12,6 +12,17 @@ const assessments = [
   { Icon: XCircle, className: 'border-red-200 bg-red-50 text-red-800' },
 ];
 
+const checkProgress = {
+  'reading booklet': 'Das Abstimmungsbüchlein wird gelesen.',
+  'NLI classification': 'Apertus prüft die Behauptung.',
+  'retrieval-first NLI': 'Apertus prüft die Behauptung anhand der gefundenen Auszüge.',
+  'evidence selection': 'Apertus sucht Belegstellen.',
+  'proposal evidence and verdict': 'Apertus sucht Belegstellen.',
+  'scoped evidence verification': 'Apertus prüft die ausgewählten Belegstellen.',
+  'local evidence retrieval': 'Das Büchlein wird lokal nach einem weiteren Beleg durchsucht.',
+  'retrieved evidence selection': 'Apertus prüft die ausgewählten Belegstellen.',
+};
+
 export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
   const { t } = useLanguage();
   if (!job) {
@@ -29,7 +40,9 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
       <div className="flex min-h-52 flex-col items-center justify-center gap-3 px-4 py-8 text-center" role="status">
         <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden="true" />
         <h3 className="text-lg font-semibold">{t('Die Aussage wird geprüft')}</h3>
-        <p className="max-w-sm leading-relaxed text-muted-foreground">{t('Quellenabgleich und Suche nach Belegstellen laufen.')}</p>
+        <p className="max-w-sm leading-relaxed text-muted-foreground">
+          {t(checkProgress[job.stage] ?? 'Quellenabgleich und Suche nach Belegstellen laufen.')}
+        </p>
       </div>
     );
   }
@@ -60,6 +73,7 @@ export function ClaimResult({ job, onShowEvidence, onRetry, canRetry }) {
       <blockquote className="whitespace-pre-wrap break-words text-lg font-semibold leading-relaxed">{job.claim}</blockquote>
       {label === 1 && <p className="text-muted-foreground">{t('Die Quelle stützt oder widerlegt diese Aussage nicht eindeutig.')}</p>}
       <p className="text-sm text-muted-foreground">{job.vote}</p>
+      {job.booklet_mode === 'retrieval-first' && <p className="text-sm text-muted-foreground">{t('Belegsuche zuerst')}</p>}
       {ragFailed && <p className="text-sm text-muted-foreground">
         {t('Zusätzliche Belegsuche fehlgeschlagen. Die ursprünglichen Belege werden angezeigt.')}
       </p>}
