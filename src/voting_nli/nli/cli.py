@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from voting_nli.cases import Case, load_cases, read_booklet
 from voting_nli.model import Model
 from voting_nli.nli import Classifier, LABEL_NAMES
+from voting_nli.nli.evidence_rag import LocalEvidenceRetriever, augment_evidence
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
@@ -45,6 +46,10 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
             "--booklet-mode", choices=("joint", "scoped"), default="scoped",
             help="Choose joint or proposal-scoped inference (default: %(default)s).",
         )
+        command.add_argument(
+            "--evidence-rag", action="store_true",
+            help="Use local retrieval to add one citation after a scoped booklet verdict.",
+        )
 
 
 def _run_batch(args: argparse.Namespace) -> None:
@@ -53,14 +58,14 @@ def _run_batch(args: argparse.Namespace) -> None:
     cases = load_cases(args.input, args.output)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print(f"Classifying {len(cases)} cases...", file=sys.stderr)
-    classify_batch(cases, args.output, joint_booklet=args.booklet_mode == "joint")
+    classify_batch(cases, args.output, joint_booklet=args.booklet_mode == "joint", evidence_rag=args.evidence_rag)
     print(f"Wrote {len(cases)} predictions to {args.output}.", file=sys.stderr)
 
 
 def _run_check(args: argparse.Namespace) -> None:
     result = check_booklet(
         args.pdf, args.claim, vote=args.vote,
-        joint_booklet=args.booklet_mode == "joint",
+        joint_booklet=args.booklet_mode == "joint", evidence_rag=args.evidence_rag,
     )
     print(json.dumps(result, ensure_ascii=False))
 
@@ -79,27 +84,35 @@ def predict_case(classifier: Classifier, case: Case) -> dict:
     }
 
 
-def classify_batch(cases: list[Case], output_path: Path, *, joint_booklet: bool = False) -> None:
+def classify_batch(
+    cases: list[Case], output_path: Path, *, joint_booklet: bool = False, evidence_rag: bool = False,
+) -> None:
+    if joint_booklet and evidence_rag:
+        raise ValueError("--evidence-rag requires scoped booklet mode.")
+    retriever = LocalEvidenceRetriever() if evidence_rag and any(case.passages is not None for case in cases) else None
     classifier = Classifier(Model(), joint_booklet=joint_booklet)
     with TemporaryDirectory(dir=output_path.parent, prefix=f".{output_path.name}.") as directory:
         temporary_path = Path(directory) / "predictions.jsonl"
         with temporary_path.open("w", encoding="utf-8") as outputs:
             for case in cases:
-                outputs.write(json.dumps(predict_case(classifier, case), ensure_ascii=False) + "\n")
+                prediction = predict_case(classifier, case)
+                if retriever is not None:
+                    prediction, _ = augment_evidence(classifier.model, retriever, case, prediction)
+                outputs.write(json.dumps(prediction, ensure_ascii=False) + "\n")
         temporary_path.replace(output_path)
 
 
 def check_booklet(
-    pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = False,
+    pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = False, evidence_rag: bool = False,
 ) -> dict:
+    if joint_booklet and evidence_rag:
+        raise ValueError("--evidence-rag requires scoped booklet mode.")
+    retriever = LocalEvidenceRetriever() if evidence_rag else None
     booklet = read_booklet(pdf_path)
     classifier = Classifier(Model(), joint_booklet=joint_booklet)
-    label, evidence, metrics = classifier.classify_with_evidence(
-        booklet.reference, claim, vote=vote, passages=booklet.passages, outline=booklet.outline,
-    )
-    return {
-        "label": label,
-        "label_name": LABEL_NAMES[label],
-        "evidence": evidence,
-        "metrics": metrics,
-    }
+    case = Case("", booklet.reference, claim, vote=vote, passages=booklet.passages, outline=booklet.outline)
+    prediction = predict_case(classifier, case)
+    if retriever is not None:
+        prediction, _ = augment_evidence(classifier.model, retriever, case, prediction)
+    del prediction["id"]
+    return prediction

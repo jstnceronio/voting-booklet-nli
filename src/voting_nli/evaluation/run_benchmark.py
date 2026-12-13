@@ -19,6 +19,9 @@ from voting_nli.cases import Case, load_cases, required_text, resolve_booklet_pa
 from voting_nli.model import Model
 from voting_nli.nli import Classifier
 from voting_nli.nli.cli import predict_case
+from voting_nli.nli.evidence_rag import (
+    EMBEDDING_MODEL, EMBEDDING_REVISION, INDEX_VERSION, LocalEvidenceRetriever, augment_evidence,
+)
 
 DEFAULT_DATA = Path("data/benchmarks")
 
@@ -73,9 +76,9 @@ def _prepare_inputs(
     return cases, inputs, pdfs
 
 
-def _predict_to_checkpoint(classifier: Classifier, case: Case, path: Path) -> dict | None:
+def _predict_to_checkpoint(predict: Callable[[Case], dict], case: Case, path: Path) -> dict | None:
     try:
-        prediction = predict_case(classifier, case)
+        prediction = predict(case)
     except APIStatusError as error:
         if error.status_code in (401, 402, 403, 404):
             raise RuntimeError(f"Apertus rejected the benchmark request (HTTP {error.status_code}).") from error
@@ -90,7 +93,7 @@ def _predict_to_checkpoint(classifier: Classifier, case: Case, path: Path) -> di
 
 
 def _predict_pending(
-    classifier: Classifier, checkpoints: list[tuple[Case, Path]], workers: int, failure_path: Path,
+    predict: Callable[[Case], dict], checkpoints: list[tuple[Case, Path]], workers: int, failure_path: Path,
 ) -> None:
     pending = [(case, path) for case, path in checkpoints if not path.exists()]
     total = len(checkpoints)
@@ -99,7 +102,7 @@ def _predict_pending(
     remaining = iter(pending)
     with failure_path.open("a", encoding="utf-8") as failures, ThreadPoolExecutor(max_workers=workers) as pool:
         active = {
-            pool.submit(_predict_to_checkpoint, classifier, case, path): case
+            pool.submit(_predict_to_checkpoint, predict, case, path): case
             for case, path in islice(remaining, workers)
         }
         while active:
@@ -114,7 +117,7 @@ def _predict_pending(
                 status = "saved" if failure is None else f"failed ({failure['error']})"
                 print(f"Benchmark {completed}/{total}: {case.case_id} {status}.", file=sys.stderr)
             for case, path in islice(remaining, len(finished)):
-                active[pool.submit(_predict_to_checkpoint, classifier, case, path)] = case
+                active[pool.submit(_predict_to_checkpoint, predict, case, path)] = case
 
 
 def _read_checkpoints(
@@ -131,10 +134,11 @@ def _read_checkpoints(
     return predictions
 
 
-def _score(root: Path, cases: list[Case], predictions: dict[str, dict]) -> None:
-    destination = root / "predictions.jsonl"
+def _score(root: Path, cases: list[Case], predictions: dict[str, dict], *, baseline: bool = False) -> None:
+    prefix = "baseline-" if baseline else ""
+    destination = root / f"{prefix}predictions.jsonl"
     _write_text(destination, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in predictions.values()))
-    temporary = root / "scores.evaluator.json.tmp"
+    temporary = root / f"{prefix}scores.evaluator.json.tmp"
     evaluation = subprocess.run([
         sys.executable, str(Path(__file__).with_name("evaluate.py")),
         "--cases", str(root / "cases.jsonl"), "--expected", str(root / "expected-labels.jsonl"),
@@ -149,7 +153,7 @@ def _score(root: Path, cases: list[Case], predictions: dict[str, dict]) -> None:
         )
         result["missing_predictions"] = missing
         print(f"Task {task} missing predictions: {missing}/{result['cases']}.")
-    _write_json(root / "scores.json", report)
+    _write_json(root / f"{prefix}scores.json", report)
     temporary.unlink()
     print(f"Predictions and scores saved to {root}.")
 
@@ -161,6 +165,15 @@ def run_benchmark(args: argparse.Namespace) -> None:
         raise RuntimeError("Install evaluator dependencies with uv pip install rapidfuzz scikit-learn.") from error
 
     cases, inputs, pdfs = _prepare_inputs(args, read_jsonl)
+    baseline = None
+    if args.baseline_predictions is not None:
+        existing = read_jsonl(args.baseline_predictions)
+        case_ids = {case.case_id for case in cases}
+        if not _unique_ids(existing, args.baseline_predictions) <= case_ids:
+            raise ValueError("Baseline predictions contain case IDs outside the supplied inputs.")
+        baseline = {row["id"]: row for row in existing}
+        if any(label_of(row)[1] is not None for row in existing):
+            raise ValueError("Baseline contains an invalid verdict.")
     model = Model()
     identity = {
         "version": 1,
@@ -170,6 +183,13 @@ def run_benchmark(args: argparse.Namespace) -> None:
         "inputs_sha256": {name: sha256(data).hexdigest() for name, data in inputs.items()},
         "booklets_sha256": pdfs,
     }
+    if args.evidence_rag:
+        identity["evidence_rag"] = {
+            "embedding_model": EMBEDDING_MODEL, "revision": EMBEDDING_REVISION, "index_version": INDEX_VERSION,
+        }
+        if baseline is not None:
+            baseline_content = json.dumps(baseline, ensure_ascii=False, sort_keys=True).encode()
+            identity["baseline_predictions_sha256"] = sha256(baseline_content).hexdigest()
     root = args.output_dir
     root.parent.mkdir(parents=True, exist_ok=True)
     with (root.parent / f".{root.name}.lock").open("a", encoding="utf-8") as lock:
@@ -193,11 +213,39 @@ def run_benchmark(args: argparse.Namespace) -> None:
 
         directory = root / "checkpoints"
         directory.mkdir(exist_ok=True)
-        checkpoints = [(case, directory / f"{index:06d}.json") for index, case in enumerate(cases)]
+        checkpoints = [
+            (case, directory / f"{index:06d}.json") for index, case in enumerate(cases)
+            if baseline is None or case.case_id in baseline
+        ]
         if args.resume:
             _read_checkpoints(checkpoints, label_of)
-        _predict_pending(Classifier(model), checkpoints, args.workers, root / "failures.jsonl")
-        _score(root, cases, _read_checkpoints(checkpoints, label_of))
+        classifier = Classifier(model)
+        retriever = LocalEvidenceRetriever() if args.evidence_rag else None
+
+        def predict(case: Case) -> dict:
+            prediction = predict_case(classifier, case) if baseline is None else baseline[case.case_id]
+            if retriever is None:
+                return prediction
+            result, trace = augment_evidence(model, retriever, case, prediction)
+            return {**result, "_rag_trace": trace} if trace is not None else result
+
+        _predict_pending(predict, checkpoints, args.workers, root / "failures.jsonl")
+        predictions = _read_checkpoints(checkpoints, label_of)
+        traces = {case_id: row.pop("_rag_trace") for case_id, row in predictions.items() if "_rag_trace" in row}
+        if args.evidence_rag:
+            _write_text(root / "rag-candidates.jsonl", "".join(
+                json.dumps({"id": case_id, **trace}, ensure_ascii=False) + "\n" for case_id, trace in traces.items()
+            ))
+        _score(root, cases, predictions)
+        if baseline is not None:
+            from voting_nli.evaluation.rag_comparison import compare_evidence
+
+            _score(root, cases, baseline, baseline=True)
+            comparison = compare_evidence(
+                read_jsonl(root / "cases.jsonl"), read_jsonl(root / "expected-labels.jsonl"),
+                baseline, predictions, traces,
+            )
+            _write_json(root / "rag-comparison.json", comparison)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -208,11 +256,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--output-dir", type=Path, help="New run directory, or an existing run with --resume.")
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--resume", action="store_true", help="Continue a run using its saved predictions.")
+    parser.add_argument("--evidence-rag", action="store_true", help="Add a retrieved quote after a scoped verdict.")
+    parser.add_argument("--baseline-predictions", type=Path, help="Replay evidence selection on saved verdicts.")
     args = parser.parse_args(argv)
     if args.workers < 1:
         parser.error("--workers must be at least 1")
     if args.resume and args.output_dir is None:
         parser.error("--resume requires --output-dir")
+    if args.baseline_predictions is not None and not args.evidence_rag:
+        parser.error("--baseline-predictions requires --evidence-rag")
     if args.output_dir is None:
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         args.output_dir = Path("runs") / f"benchmark-{timestamp}"
