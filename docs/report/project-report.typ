@@ -44,32 +44,31 @@ It can be used from the command line or through a React interface backed by a
 local HTTP server. Both stages use the same NLI classifier, and both use the
 official booklet as the source when a PDF is supplied.
 
-#let step(body) = block(
-  width: 100%,
-  inset: (x: 7pt, y: 7pt),
-  radius: 3pt,
-  fill: rgb("#eef3f7"),
-  align(center, body),
-)
-#let arrow = align(center, [↓])
+#figure(
+  image(
+    "architecture/task-a.svg",
+    width: 100%,
+    alt: "Task A parses the PDF, checks the full booklet, and checks the named proposal when its pages can be found. A competing non-neutral verdict must be confirmed using only its cited excerpts. Python returns the verdict and resolves up to five quotations to their source pages.",
+  ),
+  caption: [Task A checks the full booklet, then rechecks competing verdicts against the cited excerpts.],
+) <architecture-task-a>
 
 #figure(
-  grid(
-    columns: (1fr, 1fr),
-    column-gutter: 12pt,
-    row-gutter: 4pt,
-    step([*Stage 1 · Claim checking*]),
-    step([*Stage 2 · Verified dialogue*]),
-    step([Claim + reference (B) or booklet (A)]),
-    step([Booklet + selected proposal]),
-    arrow, arrow,
-    step([Apertus NLI classifier]),
-    step([Draft → extract claims → check with Stage 1]),
-    arrow, arrow,
-    step([Verdict + page quotations for supported or contradicted booklet claims]),
-    step([Revise and recheck flagged claims → final transcript → WAV]),
+  image(
+    "architecture/task-b.svg",
+    width: 100%,
+    alt: "Task B gives Apertus a claim and a reference passage. Python trims the response and accepts only 0 for entailment, 1 for neutral, or 2 for contradiction. An invalid response raises an error.",
   ),
-  caption: [The two stages share the Apertus NLI classifier. The dialogue path shown verifies the script before speech synthesis.],
+  caption: [Task B accepts one of three verdict codes and raises an error for malformed responses.],
+) <architecture-task-b>
+
+#figure(
+  image(
+    "architecture/podcast.svg",
+    width: 100%,
+    alt: "The strict CLI podcast workflow drafts a two-speaker dialogue for the selected proposal, extracts factual claims, and checks them with Apertus. Flagged claims send the draft back for revision and rechecking. Once all extracted claims pass, Qwen synthesizes the speech.",
+  ),
+  caption: [The strict CLI podcast workflow revises and rechecks flagged claims before speech synthesis.],
 ) <architecture>
 
 = Implementation
@@ -90,6 +89,11 @@ PDF page in the extracted text. This keeps the quotation in the original source
 language. The result can include up to five quotes, including shorter verbatim
 excerpts from the selected pages. Batch predictions are written as JSONL and
 include the case ID, label, evidence, token counts and model request time.
+
+By default, Task A also checks the named proposal when PDF bookmarks or printed
+headings identify its pages. The checker ranks the candidate excerpts and uses
+a competing non-neutral verdict only if a second check on the cited excerpts
+confirms it.
 
 == Dialogue verification and audio
 
@@ -219,9 +223,38 @@ intended use case. Both fresh samples use new claims from known booklets.
 Case lists, predictions and reproduction instructions are in
 `evaluation/summary-evidence/`.
 
+== Evaluating the proposal-specific check
+
+We compared the current Task A checker with the full-booklet baseline on 36
+additional public v1.1 claims. The sample had four cases per combination of
+claim language and gold label. Both versions returned all 36 predictions.
+Hit\@5 uses the 24 gold entailment and contradiction cases.
+
+#table(
+  columns: (1fr, auto, auto, auto),
+  inset: 4pt,
+  align: (left, right, right, right),
+  table.header([*Task A variant*], [*Macro-F1*], [*Accuracy*], [*Hit\@5*]),
+  [Full-booklet baseline], [0.696], [25/36 (69.4%)], [17/24 (70.8%)],
+  [Current proposal-specific checker], [0.701], [26/36 (72.2%)], [19/24 (79.2%)],
+)
+
+The current checker gained three evidence matches and lost one. Mean input
+tokens per case rose from 59,144 to 68,205 (+15.3%). It correctly labelled four
+of 12 neutral claims, down from eight with the baseline. The saved results
+and reproduction instructions are in `evaluation/evidence-pipeline/`.
+
 == Stage 2 · Dialogue and audio
 
-We generated a German two-speaker episode about the proposed amendment to
+#block(breakable: false)[
+  The archived German two-speaker episode on the Sustainability Initiative ran
+  8 minutes and 13 seconds. After recording, the advisory review marked 40 of 42
+  extracted claims as supported and two as unsupported. Both flagged claims
+  remain in the audio. The recording, transcript and review are in
+  `data/examples/podcast/`.
+]
+
+We also generated a German two-speaker episode about the proposed amendment to
 the Civil Service Act. The saved WAV was 8 minutes and 22 seconds long, within
 the required 8–12 minutes. The advisory review checked 48 extracted claims.
 It labelled 46 as entailment, one as neutral and one as contradiction.
@@ -272,8 +305,8 @@ The transcript and finding are in `runs/podcast-20261201-04/`.
 
 *Benchmark coverage.* The main comparison used 90 public rows. Some language pairs had
 only five cases, so a few errors can change their scores substantially.
-The separate 36-row evidence evaluation excluded earlier rows, but
-booklets could recur across the two samples. Performance on unseen booklets
+The later evidence evaluations excluded earlier rows, but booklets could recur
+across samples. Performance on unseen booklets
 remains an open question.
 
 *Claim labels and evidence.* The classifier sometimes reads a lack of

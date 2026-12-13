@@ -201,10 +201,11 @@ uv run --no-editable voting-nli --input data/examples/reference_cases.jsonl --ou
 
 ## Booklet NLI
 
-Run the included German 2026 booklet example with:
+Run the mixed batch example after placing the German booklet for 22 September 2024
+at `data/booklets/2024_09_22_de.pdf`:
 
 ```sh
-uv run --no-editable voting-nli --input data/examples/booklet_cases.jsonl --output runs/booklet-predictions.jsonl
+uv run --no-editable voting-nli --input data/examples/cases.jsonl --output runs/booklet-predictions.jsonl
 ```
 
 An input JSONL file can mix reference and booklet cases. Each case must contain
@@ -310,6 +311,12 @@ reuse saved predictions and run the unfinished or failed cases.
 - `report/`: report, architecture diagram and evaluation summaries.
 
 ## Reading the code
+
+The [developer and oral exam guide](docs/report/developer-guide.pdf) traces a claim from input to
+page evidence, compares the CLI and browser podcast workflows, and maps saved
+artifacts to the code and tests that maintain them. Sections 7–11 cover the oral
+exam, including benchmark interpretation, a real claim correction and a live demo. The
+[Typst source](docs/report/developer-guide.typ) is included alongside the PDF.
 
 The command flow is `main → args.handler(args)`. Each feature registers its own
 arguments and handler through `add_commands(commands)`.
