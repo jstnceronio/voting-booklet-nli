@@ -33,6 +33,40 @@ class EvidenceRagTest(unittest.TestCase):
         self.assertEqual(prediction["metrics"], {key: value * 2 for key, value in METRICS.items()})
         self.assertEqual(trace["selected_id"], self.candidate.id)
 
+    def test_compares_original_fifth_quote_and_keeps_it_on_abstention(self):
+        original = {"page": 12, "text": "This equals CHF 4–8 billion, or 1–2% of GDP."}
+        self.prediction["evidence"][4] = original
+        self.model.get_response.return_value = '{"id":null}', METRICS
+
+        prediction, trace = augment_evidence(self.model, self.retriever, self.case, self.prediction)
+        prompt = self.model.get_response.call_args.args[0]
+        context = json.loads(prompt.split("Input:\n", 1)[1])
+
+        self.assertEqual(context["original_fifth"], original)
+        self.assertEqual(context["fixed_verdict"], self.prediction["label_name"])
+        self.assertEqual(prediction["evidence"], self.prediction["evidence"])
+        self.assertEqual(trace["status"], "abstained")
+
+    def test_appends_quote_if_no_fifth_exists(self):
+        self.prediction["evidence"].pop()
+        self.model.get_response.return_value = json.dumps({"id": self.candidate.id}), METRICS
+
+        prediction, _ = augment_evidence(self.model, self.retriever, self.case, self.prediction)
+        context = json.loads(self.model.get_response.call_args.args[0].split("Input:\n", 1)[1])
+
+        self.assertIsNone(context["original_fifth"])
+        self.assertEqual(prediction["evidence"][:-1], self.prediction["evidence"])
+        self.assertEqual(prediction["evidence"][-1], {"page": self.candidate.page, "text": self.candidate.text})
+
+    def test_duplicate_candidate_cannot_displace_fifth_quote(self):
+        self.prediction["evidence"][0]["text"] = self.candidate.text.upper() + "  "
+        self.model.get_response.return_value = json.dumps({"id": self.candidate.id}), METRICS
+
+        prediction, trace = augment_evidence(self.model, self.retriever, self.case, self.prediction)
+
+        self.assertEqual(prediction["evidence"], self.prediction["evidence"])
+        self.assertEqual(trace["status"], "invalid_response")
+
     def test_invalid_id_abstention_and_timeout_preserve_original_evidence(self):
         for answer, expected in (
             ('{"id":"unknown"}', "invalid_response"),
