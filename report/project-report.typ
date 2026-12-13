@@ -201,6 +201,95 @@ heuristic. On a separate 36-case Task A sample, the summary heuristic
 raised hits from 9/24 to 11/24 with Macro-F1 fixed at 0.772. The result
 and its saved replays are in `evaluation/summary-evidence/`.
 
+== Fresh confirmation on 89 public rows
+
+The final comparison used 89 fresh claims shared across Tasks A and B.
+We screened out 607 prior dataset rows and normalized claim and reference
+text to detect reuse from the earlier experiments. All nine language
+pairs are present. There are 30 entailments, 29 neutrals and 30
+contradictions. Only 29 unique neutral claims remained under the earlier
+reference exclusions. These 29 claims use 17 distinct reference passages.
+The inputs and selection seed are saved in the confirmation archive.
+
+The controlled runs used the same Apertus model, six workers, a
+180-second request timeout and two SDK retries. We used the CLI inference
+path without a browser deadline. Task A replay changes only citations on
+saved scoped verdicts. Task B sends independent requests to Apertus for
+the two prompts. Two 18-case diagnostic pilots preceded confirmation. The
+Task A pilot exposed partial support among improved matches. The Task B
+pilot exposed responses that put a valid label before extra prose.
+
+=== Task A comparison against the existing fifth quote
+
+The evidence selector now compares each proposed replacement with the
+existing fifth quotation. It can keep the original if a new quote omits
+a material figure, qualification or attribution. The first four quotes
+and verdict stay fixed. Duplicate quotes, invalid IDs and selection
+failures leave the original evidence in place.
+
+Hit\@5 rose from *48/60 to 51/60*. Macro-F1 stayed at 0.721 and both
+runs returned all 89 predictions. All three gains were cross-language
+(30/41 to 33/41). Same-language hits stayed at 18/19. We inspected the
+three added quotations against the claims and the booklet pages.
+
+#table(
+  columns: (auto, auto, 1fr),
+  inset: 4pt,
+  table.header([*Case row*], [*PDF page*], [*What the citation establishes*]),
+  [302], [47], [The Italian booklet gives the French claim's 20–40% tariff reduction on Indonesian palm oil and the annual limit of 12,500 tonnes.],
+  [95], [7], [The French proposal summary gives age 65 for both women and men, as the German claim states.],
+  [268], [7], [The German proposal summary gives both VAT changes stated in French, from 2.5% to 2.6% and from 7.7% to 8.1%.],
+)
+
+Recall\@20 was 59/59 on eligible cases where retrieval ran. Of 78
+selector calls, 12 returned invalid replies and kept the original
+quotes. Mean selection time was 1.55 s, with about 2,874 additional
+input tokens per call. Mean local retrieval time was 45 ms. The
+candidate gained three validated hits, lost none and met the release
+gates. It is available through `--evidence-rag` and the browser's
+additional citation search. The CLI defaults to scoped inference.
+
+=== Task B reference-only prompt
+
+We asked Apertus to decide whether the reference explicitly supports
+or conflicts with the claim for the same subject, proposal and time
+period. A passage that merely discusses a different subject supplies
+neither support nor a conflict. The format parser accepts a lone label or
+recovers it when Apertus supplies the label on its own first line followed
+by a blank line and extra prose. This parser and prompt apply only to
+reference cases.
+
+On the fresh 89 cases, Macro-F1 rose from *0.694 to 0.836* and both
+runs returned all 89 predictions. Neutral recall rose from 8/29 to
+17/29. Correct classifications increased from 65 to 75. Fourteen cases
+were corrected and four regressed. The candidate met the release gates
+for Macro-F1, coverage and recall.
+
+#table(
+  columns: (1fr, auto, auto, auto, auto),
+  inset: 4pt,
+  align: (left, right, right, right, right),
+  table.header([*Gold class*], [*Correct before*], [*Correct after*], [*F1 before*], [*F1 after*]),
+  [Entailment], [30/30], [30/30], [0.968], [0.968],
+  [Neutral], [8/29], [17/29], [0.421], [0.739],
+  [Contradiction], [27/30], [28/30], [0.692], [0.800],
+)
+
+Cross-language accuracy rose from 44/55 to 50/55. Same-language
+accuracy rose from 21/34 to 25/34. French sources paired with Italian
+claims declined from 8/8 to 7/8. For `v1.1-row-911-B`, the new prompt
+correctly labels a claim about women's retirement age as neutral
+against a passage about the drinking-water initiative. A persistent
+failure mode is numerical grounding. In `v1.1-row-1117-B`, the candidate
+returned entailment for a claim that says under 16, while the source
+specifies under 14. The baseline had classified it as a contradiction.
+
+Mean input tokens per prediction rose from 2,061 to 2,171, and mean
+output tokens fell from 182 to 71. Median successful model-call time
+was 0.411 s before and 0.416 s after. The mean fell from 7.29 s to
+4.20~s. These measured model times exclude scheduling and local
+work, and the runs were independent.
+
 == Browser latency and timeouts
 
 We made fresh predictions on the same 150 Task A cases for each browser
@@ -253,6 +342,8 @@ The frozen inputs, predictions, and scores used here are available under
 `evaluation/benchmark-finish/`. The historical archive preserves the
 original run directory names in `historical-results.zip`. Each run includes
 its cases, expected labels, scores and saved predictions.
+`confirmation-results.zip` contains the fresh runs and their diagnostic
+pilots. The archive can be unpacked and rescored without an Apertus call.
 
 For fresh web runs use `--web-mode scoped --evidence-rag` or
 `--web-mode retrieval-first` with a new output directory. Compare
@@ -303,7 +394,10 @@ booklet gives 122 for that example. The 43 refers to military service after
 the fourth course. The verifier returned neutral even though the table gives
 a conflicting value. That verdict still triggered a revision. The revised
 turn described the proposed minimum of 150 days and the recheck cited page 26.
-The section log records both versions under turn `t004`, rounds 0 and 1.
+The earlier run recorded both versions under turn `t004`, rounds 0 and 1.
+A separate tracked example in `evaluation/heldout-v1.1/round-1.json`
+shows a verified revision of turn `t002` with booklet references on
+pages 26–27.
 
 *The recording overstated who would lose access to civil service.*
 In turn `t036` of the separate 8:22 episode, the explainer said medical
