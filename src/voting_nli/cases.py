@@ -69,7 +69,18 @@ def read_booklet(pdf_path: Path) -> Booklet:
     return Booklet(reference, passages, outline)
 
 
-def load_cases(input_path: Path, output_path: Path) -> list[Case]:
+def resolve_booklet_path(path: str, cases_dir: Path, booklets_dir: Path | None = None) -> Path:
+    source = Path(path)
+    if booklets_dir is not None and not source.is_absolute():
+        if source.is_relative_to("booklets"):
+            source = source.relative_to("booklets")
+        return (booklets_dir / source).resolve()
+    return (cases_dir / source).resolve()
+
+
+def load_cases(
+    input_path: Path, output_path: Path, *, booklets_dir: Path | None = None,
+) -> list[Case]:
     """Validate and load every source before the output file is opened."""
     cases = []
     booklets: dict[Path, Booklet] = {}
@@ -88,7 +99,9 @@ def load_cases(input_path: Path, output_path: Path) -> list[Case]:
                 passages = None
                 outline = ()
                 if "booklet" in data:
-                    pdf_path = (input_path.parent / required_text(data["booklet"], "path")).resolve()
+                    pdf_path = resolve_booklet_path(
+                        required_text(data["booklet"], "path"), input_path.parent, booklets_dir,
+                    )
                     if pdf_path == output_path.resolve():
                         raise ValueError("Output must not overwrite a source booklet.")
                     if pdf_path not in booklets:
