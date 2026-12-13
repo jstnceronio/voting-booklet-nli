@@ -8,4 +8,3 @@ data/*
 data/booklets/*
 !data/booklets/federal_ballots.json
 output/
-examples/

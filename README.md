@@ -201,10 +201,11 @@ uv run --no-editable voting-nli --input data/examples/reference_cases.jsonl --ou
 
 ## Booklet NLI
 
-Run the included German 2026 booklet example with:
+Run the mixed batch example after placing the German booklet for 22 September 2024
+at `data/booklets/2024_09_22_de.pdf`:
 
 ```sh
-uv run --no-editable voting-nli --input data/examples/booklet_cases.jsonl --output runs/booklet-predictions.jsonl
+uv run --no-editable voting-nli --input data/examples/cases.jsonl --output runs/booklet-predictions.jsonl
 ```
 
 An input JSONL file can mix reference and booklet cases. Each case must contain
@@ -337,6 +338,12 @@ initial embedding model setup occur before per-case timing.
 - `report/`: report, architecture diagram and evaluation summaries.
 
 ## Reading the code
+
+The [project report](docs/report/project-report.pdf) traces a claim from input to
+page evidence, compares the CLI and browser podcast workflows, and explains
+the benchmark results and a claim correction. The [Typst source](docs/report/project-report.typ)
+and the [presentation with live demo notes](docs/report/voting-nli-presentation-draft.pptx)
+are included alongside the PDF.
 
 The command flow is `main → args.handler(args)`. Each feature registers its own
 arguments and handler through `add_commands(commands)`.
