@@ -281,6 +281,23 @@ The direct PDF command is also available:
 uv run --no-editable voting-nli check --pdf data/booklets/2026_06_14_de.pdf --claim "Die Volksabstimmung findet am 14. Juni 2026 statt."
 ```
 
+## Run and score a benchmark
+
+Install the evaluator dependencies after `make setup`.
+
+```sh
+uv pip install rapidfuzz scikit-learn
+PYTHONPATH=src uv run --no-sync python -m voting_nli.evaluation.run_benchmark \
+  --output-dir runs/nli-benchmark
+```
+
+The runner defaults to the case and label JSONL files in `data/benchmarks/`.
+Use `--cases` and `--expected` for a sample, and `--booklets-dir` if the PDFs
+are stored separately. Task A uses the same scoped evidence pipeline as
+`voting-nli batch`. The runner saves each successful prediction and produces
+`predictions.jsonl` and `scores.json`. Repeat the command with `--resume` to
+reuse saved predictions and run the unfinished or failed cases.
+
 ## Structure
 
 - `src/voting_nli/`: application code, starting with the CLI.

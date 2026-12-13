@@ -1,0 +1,102 @@
+"""Benchmark entry point with real booklet parsing and a mocked Apertus model."""
+
+from contextlib import redirect_stderr, redirect_stdout
+from importlib.util import find_spec
+import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import pymupdf
+
+from voting_nli.evaluation.run_benchmark import main
+
+
+METRICS = {"input_tokens": 100, "output_tokens": 2, "inference_time_ms": 5}
+
+
+def _write_jsonl(path, rows):
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+
+@unittest.skipUnless(find_spec("rapidfuzz") and find_spec("sklearn"), "benchmark evaluator dependencies required")
+class BenchmarkTest(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        booklets = root / "pdfs"
+        booklets.mkdir()
+        with pymupdf.open() as document:
+            for _ in range(3):
+                document.new_page()
+            document.new_page().insert_text((72, 72), "The vote is in June.")
+            document.set_toc([[1, "Proposal", 4]])
+            document.save(booklets / "vote.pdf")
+        self.cases = root / "cases.jsonl"
+        self.expected = root / "expected-labels.jsonl"
+        self.output = root / "run"
+        self.rows = [
+            {"id": "booklet", "vote": "Proposal", "booklet": {"path": "booklets/vote.pdf"},
+             "claim": {"text": "The vote is in June."}},
+            {"id": "reference", "reference": {"text": "Source."}, "claim": {"text": "Unrelated claim."}},
+        ]
+        _write_jsonl(self.cases, self.rows)
+        _write_jsonl(self.expected, [
+            {"id": "booklet", "label": 0, "reference": "The vote is in June."},
+            {"id": "reference", "label": 1},
+        ])
+        self.flags = [
+            "--cases", str(self.cases), "--expected", str(self.expected),
+            "--booklets-dir", str(booklets), "--output-dir", str(self.output), "--workers", "1",
+        ]
+        self.model = self.enterContext(patch("voting_nli.evaluation.run_benchmark.Model"))
+        self.model.return_value.settings = SimpleNamespace(model="test", base_url="https://example.invalid/v1")
+        self.answer = self.model.return_value.get_response
+        self.errors = self.enterContext(redirect_stderr(io.StringIO()))
+        self.enterContext(redirect_stdout(io.StringIO()))
+
+    def test_scoped_verdict_and_missing_task_b_prediction(self):
+        self.answer.side_effect = [
+            ("1", METRICS), ('{"label":0,"citations":[1]}', METRICS),
+            ("0", METRICS), ("invalid label", METRICS),
+        ]
+        main(self.flags)
+        self.assertEqual(
+            [call.kwargs["stage"] for call in self.answer.call_args_list],
+            ["NLI classification", "proposal evidence and verdict", "scoped evidence verification", "NLI classification"],
+        )
+        prediction = json.loads((self.output / "predictions.jsonl").read_text())
+        self.assertEqual(prediction["label"], 0)
+        self.assertEqual(prediction["evidence"][0]["page"], 4)
+        scores = json.loads((self.output / "scores.json").read_text())
+        self.assertEqual(scores["tasks"]["A"]["evidence_score"], 1.0)
+        self.assertEqual(scores["tasks"]["B"]["missing_predictions"], 1)
+        self.assertEqual(json.loads((self.output / "failures.jsonl").read_text())["id"], "reference")
+
+    def test_resume_after_interruption_skips_saved_prediction(self):
+        self.answer.side_effect = [
+            ("1", METRICS), ('{"label":1,"citations":[]}', METRICS), KeyboardInterrupt(),
+        ]
+        with self.assertRaises(SystemExit) as raised:
+            main(self.flags)
+        self.assertEqual(raised.exception.code, 130)
+        self.assertEqual(len(list((self.output / "checkpoints").glob("*.json"))), 1)
+        self.assertFalse((self.output / "scores.json").exists())
+
+        self.answer.reset_mock()
+        self.answer.side_effect = [("1", METRICS)]
+        main([*self.flags, "--resume"])
+        self.answer.assert_called_once()
+        rows = (self.output / "predictions.jsonl").read_text().splitlines()
+        self.assertEqual([json.loads(row)["id"] for row in rows], ["booklet", "reference"])
+
+    def test_preflight_rejects_duplicate_case_ids(self):
+        _write_jsonl(self.cases, [*self.rows, self.rows[0]])
+        with self.assertRaises(SystemExit) as raised:
+            main(self.flags)
+        self.assertEqual(raised.exception.code, 1)
+        self.assertIn("duplicate ID", self.errors.getvalue())
+        self.assertFalse(self.output.exists())
+        self.model.assert_not_called()

@@ -65,27 +65,27 @@ def _run_check(args: argparse.Namespace) -> None:
     print(json.dumps(result, ensure_ascii=False))
 
 
+def predict_case(classifier: Classifier, case: Case) -> dict:
+    label, evidence, metrics = classifier.classify_with_evidence(
+        reference=case.reference, claim=case.claim, vote=case.vote,
+        passages=case.passages, outline=case.outline,
+    )
+    return {
+        "id": case.case_id,
+        "label": label,
+        "label_name": LABEL_NAMES[label],
+        "evidence": evidence,
+        "metrics": metrics,
+    }
+
+
 def classify_batch(cases: list[Case], output_path: Path, *, joint_booklet: bool = False) -> None:
     classifier = Classifier(Model(), joint_booklet=joint_booklet)
     with TemporaryDirectory(dir=output_path.parent, prefix=f".{output_path.name}.") as directory:
         temporary_path = Path(directory) / "predictions.jsonl"
         with temporary_path.open("w", encoding="utf-8") as outputs:
             for case in cases:
-                label, evidence, metrics = classifier.classify_with_evidence(
-                    reference=case.reference,
-                    claim=case.claim,
-                    vote=case.vote,
-                    passages=case.passages,
-                    outline=case.outline,
-                )
-                prediction = {
-                    "id": case.case_id,
-                    "label": label,
-                    "label_name": LABEL_NAMES[label],
-                    "evidence": evidence,
-                    "metrics": metrics,
-                }
-                outputs.write(json.dumps(prediction, ensure_ascii=False) + "\n")
+                outputs.write(json.dumps(predict_case(classifier, case), ensure_ascii=False) + "\n")
         temporary_path.replace(output_path)
 
 
