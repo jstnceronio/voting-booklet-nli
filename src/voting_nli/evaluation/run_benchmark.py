@@ -7,18 +7,21 @@ import fcntl
 from hashlib import file_digest, sha256
 from itertools import islice
 import json
+from math import ceil
 from pathlib import Path
+from statistics import mean, median
 import subprocess
 import sys
+from time import perf_counter
 from typing import Callable
 
 from openai import APIStatusError
 from pydantic import ValidationError
 
 from voting_nli.cases import Case, load_cases, required_text, resolve_booklet_path
-from voting_nli.model import Model
+from voting_nli.model import Model, claim_deadline, claim_timeout_limits
 from voting_nli.nli import Classifier
-from voting_nli.nli.cli import predict_case
+from voting_nli.nli.cli import check_case, predict_case
 from voting_nli.nli.evidence_rag import (
     EMBEDDING_MODEL, EMBEDDING_REVISION, INDEX_VERSION, LocalEvidenceRetriever, augment_evidence,
 )
@@ -76,24 +79,31 @@ def _prepare_inputs(
     return cases, inputs, pdfs
 
 
-def _predict_to_checkpoint(predict: Callable[[Case], dict], case: Case, path: Path) -> dict | None:
+def _predict_to_checkpoint(predict: Callable[[Case], dict], case: Case, path: Path, measure_latency: bool) -> dict | None:
+    started = perf_counter()
     try:
         prediction = predict(case)
     except APIStatusError as error:
         if error.status_code in (401, 402, 403, 404):
             raise RuntimeError(f"Apertus rejected the benchmark request (HTTP {error.status_code}).") from error
-        return {"id": case.case_id, "error": type(error).__name__, "http_status": error.status_code}
+        failure = {"id": case.case_id, "error": type(error).__name__, "http_status": error.status_code}
     except Exception as error:
         failure = {"id": case.case_id, "error": type(error).__name__}
         if isinstance(error, (ValueError, TimeoutError)):
             failure["detail"] = str(error)
-        return failure
-    _write_json(path, prediction)
-    return None
+    else:
+        if measure_latency:
+            prediction["_wall_ms"] = (perf_counter() - started) * 1000
+        _write_json(path, prediction)
+        return None
+    if measure_latency:
+        failure["wall_ms"] = (perf_counter() - started) * 1000
+    return failure
 
 
 def _predict_pending(
     predict: Callable[[Case], dict], checkpoints: list[tuple[Case, Path]], workers: int, failure_path: Path,
+    *, measure_latency: bool = False,
 ) -> None:
     pending = [(case, path) for case, path in checkpoints if not path.exists()]
     total = len(checkpoints)
@@ -102,7 +112,7 @@ def _predict_pending(
     remaining = iter(pending)
     with failure_path.open("a", encoding="utf-8") as failures, ThreadPoolExecutor(max_workers=workers) as pool:
         active = {
-            pool.submit(_predict_to_checkpoint, predict, case, path): case
+            pool.submit(_predict_to_checkpoint, predict, case, path, measure_latency): case
             for case, path in islice(remaining, workers)
         }
         while active:
@@ -117,7 +127,7 @@ def _predict_pending(
                 status = "saved" if failure is None else f"failed ({failure['error']})"
                 print(f"Benchmark {completed}/{total}: {case.case_id} {status}.", file=sys.stderr)
             for case, path in islice(remaining, len(finished)):
-                active[pool.submit(_predict_to_checkpoint, predict, case, path)] = case
+                active[pool.submit(_predict_to_checkpoint, predict, case, path, measure_latency)] = case
 
 
 def _read_checkpoints(
@@ -158,6 +168,24 @@ def _score(root: Path, cases: list[Case], predictions: dict[str, dict], *, basel
     print(f"Predictions and scores saved to {root}.")
 
 
+def _write_latency(root: Path, predictions: dict[str, dict], failures: list[dict]) -> None:
+    times = {case_id: {"wall_ms": row.pop("_wall_ms"), "status": "complete"}
+             for case_id, row in predictions.items()}
+    failed = {row["id"]: {"wall_ms": row["wall_ms"], "status": "failed", "error": row["error"]}
+              for row in failures if row["id"] not in times}
+
+    def summary(rows: dict[str, dict]) -> dict:
+        ordered = sorted(row["wall_ms"] for row in rows.values())
+        if not ordered:
+            return {"count": 0}
+        return {"count": len(ordered), "mean_ms": mean(ordered), "median_ms": median(ordered),
+                "p90_ms": ordered[ceil(len(ordered) * 0.9) - 1]}
+
+    _write_json(root / "latency.json", {
+        "all_cases": summary({**times, **failed}), "successful_cases": summary(times), "cases": {**times, **failed},
+    })
+
+
 def run_benchmark(args: argparse.Namespace) -> None:
     try:
         from voting_nli.evaluation.evaluate import label_of, read_jsonl
@@ -183,7 +211,13 @@ def run_benchmark(args: argparse.Namespace) -> None:
         "inputs_sha256": {name: sha256(data).hexdigest() for name, data in inputs.items()},
         "booklets_sha256": pdfs,
     }
-    if args.evidence_rag:
+    budget, request_timeout = claim_timeout_limits(evidence_rag=args.evidence_rag)
+    if args.web_mode is not None:
+        identity.update(
+            booklet_mode=args.web_mode,
+            browser_limits={"claim_seconds": budget, "request_seconds": request_timeout},
+        )
+    if args.evidence_rag or args.web_mode == "retrieval-first":
         identity["evidence_rag"] = {
             "embedding_model": EMBEDDING_MODEL, "revision": EMBEDDING_REVISION, "index_version": INDEX_VERSION,
         }
@@ -220,19 +254,31 @@ def run_benchmark(args: argparse.Namespace) -> None:
         if args.resume:
             _read_checkpoints(checkpoints, label_of)
         classifier = Classifier(model)
-        retriever = LocalEvidenceRetriever() if args.evidence_rag else None
+        retriever = LocalEvidenceRetriever() if args.evidence_rag or args.web_mode == "retrieval-first" else None
 
         def predict(case: Case) -> dict:
+            if args.web_mode is not None:
+                client = Model(
+                    timeout_seconds=request_timeout, max_retries=0, deadline=claim_deadline(perf_counter(), budget),
+                )
+                try:
+                    return check_case(case, client, booklet_mode=args.web_mode, evidence_rag=args.evidence_rag,
+                                      retriever_factory=lambda: retriever)
+                finally:
+                    client.client.close()
             prediction = predict_case(classifier, case) if baseline is None else baseline[case.case_id]
             if retriever is None:
                 return prediction
             result, trace = augment_evidence(model, retriever, case, prediction)
             return {**result, "_rag_trace": trace} if trace is not None else result
 
-        _predict_pending(predict, checkpoints, args.workers, root / "failures.jsonl")
+        failures = root / "failures.jsonl"
+        _predict_pending(predict, checkpoints, args.workers, failures, measure_latency=args.web_mode is not None)
         predictions = _read_checkpoints(checkpoints, label_of)
+        if args.web_mode is not None:
+            _write_latency(root, predictions, read_jsonl(failures))
         traces = {case_id: row.pop("_rag_trace") for case_id, row in predictions.items() if "_rag_trace" in row}
-        if args.evidence_rag:
+        if args.evidence_rag and args.web_mode is None:
             _write_text(root / "rag-candidates.jsonl", "".join(
                 json.dumps({"id": case_id, **trace}, ensure_ascii=False) + "\n" for case_id, trace in traces.items()
             ))
@@ -258,6 +304,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--resume", action="store_true", help="Continue a run using its saved predictions.")
     parser.add_argument("--evidence-rag", action="store_true", help="Add a retrieved quote after a scoped verdict.")
     parser.add_argument("--baseline-predictions", type=Path, help="Replay evidence selection on saved verdicts.")
+    parser.add_argument("--web-mode", choices=("scoped", "retrieval-first"), help="Benchmark a browser claim mode with interactive model timeouts and wall-clock timings.")
     args = parser.parse_args(argv)
     if args.workers < 1:
         parser.error("--workers must be at least 1")
@@ -265,6 +312,10 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--resume requires --output-dir")
     if args.baseline_predictions is not None and not args.evidence_rag:
         parser.error("--baseline-predictions requires --evidence-rag")
+    if args.web_mode is not None and args.baseline_predictions is not None:
+        parser.error("--web-mode requires fresh predictions")
+    if args.web_mode == "retrieval-first" and args.evidence_rag:
+        parser.error("--evidence-rag requires scoped booklet mode")
     if args.output_dir is None:
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         args.output_dir = Path("runs") / f"benchmark-{timestamp}"

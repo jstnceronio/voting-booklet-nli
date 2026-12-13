@@ -142,6 +142,16 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     assert.doesNotMatch(render(RequestForm, { ...props, mode: 'podcast', evidenceRagAvailable: true }), /id="evidence-rag"/);
   });
 
+  await t.test('retrieval-first uses a separate claim method without the post-verdict toggle', () => {
+    const html = render(RequestForm, {
+      mode: 'check', proposal: proposals[0], claim: 'A claim', ready: true,
+      evidenceRag: true, evidenceRagAvailable: true, bookletMode: 'retrieval-first',
+    });
+    assert.match(html, /for="booklet-mode">Prüfmethode/);
+    assert.match(html, /Apertus prüft die Behauptung anhand der lokal gefundenen Auszüge/);
+    assert.doesNotMatch(html, /id="evidence-rag"/);
+  });
+
   await t.test('the claim result identifies the retrieved quote and explains fallback', () => {
     const job = { status: 'complete', claim: 'A claim', artifacts: {}, result: {
       label: 0, evidence_rag: 'selected', evidence: [
@@ -155,6 +165,17 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     const fallback = render(ClaimResult, { job });
     assert.match(fallback, /Die ursprünglichen Belege werden angezeigt/);
     assert.doesNotMatch(fallback, /Zusätzlicher Beleg · Seite 7/);
+  });
+
+  await t.test('claim checks show the current step and offer retry after a timeout', () => {
+    const activeCheck = render(ClaimResult, { job: { status: 'running', stage: 'NLI classification' } });
+    assert.match(activeCheck, /Apertus prüft die Behauptung/);
+    const timedOut = render(ClaimResult, {
+      job: { status: 'failed', error: 'Apertus hat zu lange gebraucht. Starten Sie die Prüfung erneut.' },
+      canRetry: true,
+    });
+    assert.match(timedOut, /Apertus hat zu lange gebraucht/);
+    assert.match(timedOut, /Prüfung erneut starten/);
   });
 
   await t.test('evidence markers use page-relative geometry and the viewer links to the PDF', () => {

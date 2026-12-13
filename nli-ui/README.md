@@ -46,6 +46,17 @@ asks Apertus to select one additional citation after the verdict. Clear the
 checkbox to run a scoped-only check. A failed search still returns the original
 verdict and citations.
 
+Browser claim checks with additional evidence search have a 180-second deadline
+and up to 120 seconds per Apertus request. Scoped-only and retrieval-first checks
+have a 90-second deadline and up to 60 seconds per request. SDK retries are off.
+The result panel shows the current stage and offers a retry if Apertus times out.
+If the deadline is reached during the additional search, the completed scoped
+result is returned.
+
+**Belegsuche zuerst** is an alternative under **Prüfmethode**. It searches the
+booklet locally and asks Apertus for a verdict and citations from up to 20
+retrieved excerpts. **Gesamtes Büchlein prüfen** remains the default.
+
 **Create a podcast.** Choose **Podcast erstellen** and the proposal. Anna and Ryan
 explain it in German. The pipeline records the conversation, measures its duration,
 and extends it until the audio reaches at least eight minutes. The interface shows

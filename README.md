@@ -316,6 +316,15 @@ saved verdicts and response coverage, then writes both prediction and score file
 `rag-candidates.jsonl` with the shortlist and selector outcome, and
 `rag-comparison.json` with Recall@20, paired Hit@5 changes and additional usage.
 
+### Compare browser claim modes
+
+The browser offers **Belegsuche zuerst** as an alternative to the scoped check.
+For a paired comparison, run the benchmark on the same cases and PDFs with
+`--web-mode scoped --evidence-rag` and `--web-mode retrieval-first` in separate
+output directories. These runs use the browser's model time limits and save
+`scores.json` and `latency.json`, including failed attempts. PDF loading and
+initial embedding model setup occur before per-case timing.
+
 ## Structure
 
 - `src/voting_nli/`: application code, starting with the CLI.
