@@ -3,14 +3,12 @@
 import argparse
 import json
 from pathlib import Path
-from uuid import uuid4
 
-from voting_nli.config import SpeechSettings
 from voting_nli.dialogue.audio import VOICES, render_audio
 from voting_nli.dialogue.podcast import generate_podcast
-from voting_nli.dialogue.pipeline import podcast_lock
+from voting_nli.dialogue.pipeline import create_podcast, podcast_lock
 from voting_nli.dialogue.prompts import LANGUAGES
-from voting_nli.dialogue.workflow import generate_dialogue, write_json
+from voting_nli.dialogue.workflow import generate_dialogue
 
 
 def add_commands(commands: argparse._SubParsersAction) -> None:
@@ -87,38 +85,15 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
 
 def _run_dialogue(args: argparse.Namespace) -> None:
     generate = generate_podcast if args.full else generate_dialogue
-    log_path = generate(
-        args.pdf, args.vote, args.output_dir, resume=args.resume, draft_path=args.draft,
-    )
+    with podcast_lock(args.output_dir):
+        log_path = generate(
+            args.pdf, args.vote, args.output_dir, resume=args.resume, draft_path=args.draft,
+        )
     print(json.dumps({"verification": str(log_path)}, ensure_ascii=False))
 
 
 def _run_podcast(args: argparse.Namespace) -> None:
-    directory = args.output_dir
-    SpeechSettings()
-    with podcast_lock(directory):
-        verification = generate_podcast(
-            args.pdf, args.vote, directory, resume=args.resume, language=args.language,
-        )
-        audio_path = directory / "podcast.wav"
-        result_path = directory / "result.json"
-        if args.resume and result_path.is_file() and audio_path.is_file():
-            result = json.loads(result_path.read_text(encoding="utf-8"))
-        else:
-            if audio_path.exists():
-                raise ValueError(f"Recording already exists without a completed result: {audio_path}.")
-            staged = directory / f".podcast-{uuid4().hex}.wav"
-            try:
-                audio = render_audio(verification, staged)
-                result = {
-                    "verification": str(verification),
-                    "transcript": str(directory / "final-script.md"),
-                    "audio": {**audio, "path": str(audio_path)},
-                }
-                write_json(result_path, result)
-                staged.replace(audio_path)
-            finally:
-                staged.unlink(missing_ok=True)
+    result = create_podcast(args.pdf, args.vote, args.output_dir, resume=args.resume, language=args.language)
     print(json.dumps(result, ensure_ascii=False))
 
 

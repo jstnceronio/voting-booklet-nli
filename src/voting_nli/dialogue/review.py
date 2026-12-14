@@ -1,4 +1,4 @@
-"""Review the recorded transcript without changing it or blocking its audio."""
+"""Render verified transcripts and review older recordings."""
 
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from voting_nli.cases import Booklet
 from voting_nli.dialogue import prompts
+from voting_nli.dialogue.podcast import SECTION_TITLES
 from voting_nli.dialogue.transcript import PODCAST_VERIFICATION_METHOD
 from voting_nli.dialogue.workflow import _request_validated, _validate_extraction, _verify_round, write_json
 from voting_nli.model import Model
@@ -97,8 +98,10 @@ def _write_review(path: Path, script: dict, review: dict) -> None:
     for error in review["errors"]:
         parts.append(f'<p>{incomplete}: {escape(error["section"])} ({escape(error["error_type"])}).</p>')
     by_id = {turn["id"]: turn for turn in script["turns"]}
-    for section in script["sections"]:
-        parts.append(f'<h2>{escape(section["title"])}</h2>')
+    titles = SECTION_TITLES.get(language) if review.get("verified_before_audio") else None
+    for index, section in enumerate(script["sections"]):
+        heading = titles[index] if titles else section["title"]
+        parts.append(f'<h2>{escape(heading)}</h2>')
         for turn_id in section["turn_ids"]:
             turn = by_id[turn_id]
             selected = [claim for claim in claims if claim["turn_id"] == turn_id]
@@ -106,16 +109,17 @@ def _write_review(path: Path, script: dict, review: dict) -> None:
             if not selected and turn_id not in non_factual:
                 text = f'<mark class="unchecked" title="{labels[None]}">{escape(turn["text"])}</mark>'
             parts.append(f'<article><small>{escape(turn_id)} · {escape(turn["speaker"])}</small><p>{text}</p>')
-            flagged = [claim for claim in selected if claim.get("label") != 0]
-            if flagged:
+            if selected:
                 parts.append('<ul>')
-                for claim in flagged:
-                    parts.append(f'<li><strong>{labels[claim.get("label")]}</strong>: {escape(claim["text"])}')
+                for claim in selected:
+                    expanded = "" if claim.get("label") == 0 else " open"
+                    parts.append(f'<li><details{expanded}><summary><strong>{labels[claim.get("label")]}</strong> · '
+                                 f'{escape(claim["text"])}</summary>')
                     for evidence in claim.get("evidence", []):
                         parts.append(f'<blockquote>{page_label} {evidence["page"]}: {escape(evidence["text"])}</blockquote>')
                     if not claim.get("evidence"):
                         parts.append(f'<p><small>{no_citation}</small></p>')
-                    parts.append('</li>')
+                    parts.append('</details></li>')
                 parts.append('</ul>')
             parts.append('</article>')
     parts.append('</html>')
@@ -177,3 +181,16 @@ def review_podcast(script: dict, script_path: Path, booklet: Booklet, model: Mod
     write_json(path, review)
     _write_review(output_dir / "review.html", script, review)
     return review["status"]
+
+
+def write_verified_review(verification: Path, digest: str) -> None:
+    """Reuse the final NLI results without asking a second model to review the recording."""
+    data = verification.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("The verification log changed during recording.")
+    log = json.loads(data)
+    review = {key: log[key] for key in ("source", "vote", "verification_method", "rounds")}
+    review.update(script_sha256=digest, status="complete", errors=[], verified_before_audio=True)
+    script = {**log, "turns": log["rounds"][-1]["turns"]}
+    _write_review(verification.with_name("review.html"), script, review)
+    write_json(verification.with_name("review.json"), review)

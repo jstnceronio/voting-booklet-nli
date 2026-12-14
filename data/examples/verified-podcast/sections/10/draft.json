@@ -1,0 +1,34 @@
+{
+  "turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Fassen wir zusammen. Was würde sich mit einem Ja zur Nachhaltigkeitsinitiative für die ständige Wohnbevölkerung der Schweiz ändern?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Die Initiative verlangt, dass die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten darf."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Welches Anliegen steht für die Befürworterinnen und Befürworter im Vordergrund?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Und wie begründen Bundesrat und Parlament ihre Empfehlung für ein Nein?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit. Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage."
+    }
+  ]
+}

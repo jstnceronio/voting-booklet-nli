@@ -1,5 +1,6 @@
 """Build a complete podcast from ten independently verified, resumable sections."""
 
+from collections.abc import Callable
 import hashlib
 import json
 from pathlib import Path
@@ -69,7 +70,7 @@ def _append_section(final: dict, section: dict) -> list[str]:
 def generate_podcast(
     pdf_path: Path, vote: str, output_dir: Path, resume: bool = False,
     draft_path: Path | None = None,
-    *, target_words: int = 1400, language: str = "de",
+    *, target_words: int = 1400, language: str = "de", on_start: Callable[[dict], None] | None = None,
 ) -> Path:
     """Reuse completed sections; publish a combined transcript only when all pass."""
     if not vote.strip():
@@ -91,12 +92,14 @@ def generate_podcast(
     log_path = output_dir / "verification.json"
     if resume:
         log = json.loads(log_path.read_text(encoding="utf-8"))
-        if not isinstance(log, dict) or log.get("status") not in {"failed", "verified"}:
-            raise ValueError("Only failed podcasts can resume; choose a new --output-dir.")
+        if not isinstance(log, dict) or log.get("status") not in {"running", "failed", "verified"}:
+            raise ValueError("Only interrupted or failed podcasts can resume; choose a new --output-dir.")
         if any(log.get(key) != value for key, value in identity.items()):
             raise ValueError("Resume requires the same PDF, proposal, language, model and section plan.")
         if log["status"] == "verified":
             load_verified_turns(log_path)
+            if on_start:
+                on_start(log)
             return log_path
         edited = log.get("edited_sections", [])
         if edited:
@@ -115,6 +118,8 @@ def generate_podcast(
     log["status"] = "running"
     log["sections"] = []
     write_json(log_path, log)
+    if on_start:
+        on_start(log)
     final = {"round": 0, "turns": [], "claims": [], "non_factual_turns": []}
     drafts = []
     section_log = {}
@@ -130,6 +135,11 @@ def generate_podcast(
             section_log = json.loads(section_path.read_text(encoding="utf-8")) if section_path.exists() else {}
             if section_log:
                 expected = {key: identity[key] for key in ("source", "vote", "model", "verification_method", "language")}
+                if index < len(edited):
+                    expected["edited_turns"] = edited[index]["turns"]
+                    # An independently checked draft never used previous dialogue for generation.
+                    if section_log.get("section", {}).get("previous_dialogue") == []:
+                        context["previous_dialogue"] = []
                 expected["section"] = context
                 if any(section_log.get(key) != value for key, value in expected.items()):
                     raise ValueError(f"Saved section {index + 1} does not match this podcast.")

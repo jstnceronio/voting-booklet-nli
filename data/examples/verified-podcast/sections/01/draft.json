@@ -1,0 +1,44 @@
+{
+  "turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Wir reden über die Nachhaltigkeitsinitiative. Wie lautet die Frage, die auf dem Stimmzettel steht?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Wollen Sie die Volksinitiative «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)» annehmen?"
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was genau soll denn begrenzt werden? Geht es um die Zahl der Menschen, die dauerhaft in der Schweiz leben?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Die Initiative verlangt, die ständige Wohnbevölkerung zu begrenzen. Sie darf vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Warum wollen die Initiantinnen und Initianten die Zuwanderung begrenzen? Was möchten sie damit erreichen?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Sie wollen die Umwelt schützen und die natürlichen Lebensgrundlagen dauerhaft erhalten. Sie wollen auch die Leistungsfähigkeit der Infrastrukturen, der Gesundheitsversorgung und der Sozialversicherungen erhalten."
+    },
+    {
+      "id": "t007",
+      "speaker": "host",
+      "text": "Wer müsste bei einer Annahme der Initiative dafür sorgen, dass die Grenzwerte eingehalten werden?"
+    },
+    {
+      "id": "t008",
+      "speaker": "explainer",
+      "text": "Bund und Kantone müssen nach Annahme der Initiative Massnahmen ergreifen, insbesondere wenn gewisse Grenzwerte überschritten werden."
+    }
+  ]
+}

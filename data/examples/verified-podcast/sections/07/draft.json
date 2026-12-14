@@ -1,0 +1,34 @@
+{
+  "turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Und welche Argumente bringen Bundesrat und Parlament gegen die Initiative vor? Was befürchten sie für die Wirtschaft?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Schweizer Unternehmen sind laut Bundesrat und Parlament auf ausländische Arbeitskräfte angewiesen."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was würde es aus Sicht von Bundesrat und Parlament für die Schweizer Wirtschaft und für den Wohlstand der Bevölkerung bedeuten, wenn die Initiative angenommen würde?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Aus Sicht von Bundesrat und Parlament würden die Wirtschaft und der Wohlstand der Schweiz leiden."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Welche Folgen hätte die Initiative aus Sicht von Bundesrat und Parlament für Menschen, die Pflege brauchen?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Spitäler und Pflegeheime könnten alte und kranke Menschen nicht mehr wie gewohnt behandeln und pflegen."
+    }
+  ]
+}

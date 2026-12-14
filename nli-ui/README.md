@@ -57,12 +57,12 @@ result is returned.
 booklet locally and asks Apertus for a verdict and citations from up to 20
 retrieved excerpts. **Gesamtes Büchlein prüfen** remains the default.
 
-**Create a podcast.** Choose **Podcast erstellen** and the proposal. Anna and Ryan
-explain it in German. The pipeline records the conversation, measures its duration,
-and extends it until the audio reaches at least eight minutes. The interface shows
-actual stages: writing, recording and advisory factual review. Audio is available
-before the review finishes. Play or download the WAV, open the transcript and
-inspect the factual review. A completed review does not mean every claim is correct.
+**Create a podcast.** Choose **Podcast erstellen** and the proposal. The browser
+uses the same strict workflow as the CLI. Apertus checks extracted claims against
+the booklet, revises unsupported turns and rechecks the section. Unresolved claims
+block recording. Anna and Ryan speak the verified script in the selected language.
+The WAV is published only if it lasts 8–12 minutes. Open the review to inspect the
+final claims and citations. Automated extraction and classification can miss errors.
 
 **Check podcast coverage.** After factual review finishes, select **Themen prüfen**. The model selects up to ten topics from the booklet for this proposal, then matches each against supported transcript claims. Expand a topic to read its source quotation and any matching dialogue. The percentage counts topics with a verified match. A missing match can also mean that the factual review did not capture that point. The check uses the configured model and saves the result with the recording for later visits.
 
@@ -80,15 +80,15 @@ All results stay in `runs/ui/<job-id>/`, ignored by Git:
 | `check.json` | Claim, proposal, status, timestamp and result, including evidence and metrics |
 | `evidence-highlights.json` | Cached page-relative rectangles for each quotation |
 | `evidence.pdf` | Source copy with native PDF highlight annotations |
-| `podcast.wav` | Complete recording, available before advisory review |
+| `podcast.wav` | Verified 8–12-minute recording |
 | `final-script.md` | The recorded transcript |
-| `review.html` | Advisory review with claim highlights and source quotations |
+| `review.html` | Final claims and source quotations |
 | `pipeline.json`, `draft.json`, `.speech-cache/` | Existing pipeline checkpoints used for resume |
 
 Claim results and podcast checkpoints survive server restarts. An interrupted claim
 can be reopened and submitted again. Interrupted podcasts offer
-**Gespeicherten Auftrag fortsetzen**; unfinished reviews offer **Faktenprüfung
-fortsetzen**. Resume reuses finished work and requires the same source and model/speech
+**Gespeicherten Auftrag fortsetzen**. Older advisory recordings remain available
+in history. Start a new job for strict verification. Resume reuses finished work and requires the same source and model/speech
 settings. Earlier jobs remain accessible through history. Corrupt history files are
 skipped at startup with a server warning, without deleting them.
 

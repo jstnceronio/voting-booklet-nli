@@ -38,9 +38,10 @@ def check_coverage(directory: Path, pdf: Path, pages: list[int]) -> dict:
         if saved is not None and not any(topic.get("unchecked") for topic in saved["topics"]):
             return saved
         review = json.loads((directory / "review.json").read_text(encoding="utf-8"))
+        script_path = directory / ("verification.json" if review.get("verified_before_audio") else "draft.json")
         if (review["status"] != "complete"
                 or hashlib.sha256(pdf.read_bytes()).hexdigest() != review["source"]["sha256"]
-                or hashlib.sha256((directory / "draft.json").read_bytes()).hexdigest() != review["script_sha256"]):
+                or hashlib.sha256(script_path.read_bytes()).hexdigest() != review["script_sha256"]):
             raise ValueError("Coverage requires the reviewed script and original booklet.")
         claims = {c["id"]: c for c in review["rounds"][0]["claims"] if c.get("label") == 0 and c.get("evidence")}
         model = Model()
@@ -49,7 +50,7 @@ def check_coverage(directory: Path, pdf: Path, pages: list[int]) -> dict:
         if saved is not None:
             inventory = saved["topics"]
         else:
-            script = json.loads((directory / "draft.json").read_text(encoding="utf-8"))
+            script = json.loads(script_path.read_text(encoding="utf-8"))
             sources = {}
             with pymupdf.open(pdf) as document:
                 for number in pages:

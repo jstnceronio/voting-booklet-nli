@@ -87,7 +87,7 @@ export function RequestForm({ mode, onModeChange, proposal, onProposalChange, cl
             <p className="text-base leading-relaxed text-muted-foreground">{t('Anna und Ryan erklären die Vorlage und die Argumente beider Seiten.')}</p>
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t('Sprache')}</dt><dd>{languages[language]}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t('Dauer')}</dt><dd>{t('Mindestens 8 Minuten')}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t('Dauer')}</dt><dd>{t('8–12 Minuten')}</dd></div>
               <Separator />
               <div className="space-y-1"><dt className="text-muted-foreground">{t('Ausgabe')}</dt><dd>{t('Audio, Transkript und Prüfbericht')}</dd></div>
             </dl>

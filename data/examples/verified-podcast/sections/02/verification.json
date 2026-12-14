@@ -1,0 +1,533 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1056,
+        "output_tokens": 408,
+        "inference_time_ms": 5993.478
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"This is a question with no factual premises; it merely asks for a specific population statistic.\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        \"Ende 2025 lebten etwas mehr als 9,1 Millionen Personen dauerhaft in der Schweiz.\",\n        \"Seit Einführung der Personenfreizügigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen Personen gewachsen.\"\n      ],\n      \"reason\": \"These sentences contain factual assertions about population figures and growth trends, including quantities and attribution to the period since the introduction of free movement.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"This is a question asking for causal explanation; it contains no factual assertions itself.\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        \"80 Prozent dieses Wachstums sind auf die Zuwanderung zurückzuführen, insbesondere aus den EU- und EFTA-Staaten.\"\n      ],\n      \"reason\": \"This sentence is a factual attribution stating that 80% of population growth is due to immigration from specific regions.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"This is a question seeking explanation; it does not contain any factual assertions.\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        \"Das hängt vor allem vom Arbeitsmarkt ab.\",\n        \"Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz.\"\n      ],\n      \"reason\": \"These sentences present factual claims regarding the causal relationship between economic activity, labor market demand, and the need for recruitment in the EU area.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Wie viele Personen lebten denn Ende 2025 dauerhaft in der Schweiz?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Ende 2025 lebten etwas mehr als 9,1 Millionen Personen dauerhaft in der Schweiz. Seit Einführung der Personenfreizügigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen Personen gewachsen."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was hat zu dieser Entwicklung beigetragen?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "80 Prozent dieses Wachstums sind auf die Zuwanderung zurückzuführen, insbesondere aus den EU- und EFTA-Staaten."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Was gibt den Ausschlag dafür, wie viele Menschen in die Schweiz zuwandern?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Das hängt vor allem vom Arbeitsmarkt ab. Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz. Unternehmen, aber auch öffentliche Einrichtungen wie Spitäler und Pflegeheime rekrutieren dann fehlende Fachkräfte häufig im EU-Raum."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Ende 2025 lebten etwas mehr als 9,1 Millionen Personen dauerhaft in der Schweiz.",
+          "quote": "Ende 2025 lebten etwas mehr als 9,1 Millionen Personen dauerhaft in der Schweiz. Seit Einführung der Personenfreizügigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen Personen gewachsen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30700,
+            "output_tokens": 481,
+            "inference_time_ms": 8039.858
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t002",
+          "text": "Seit Einführung der Personenfreizügigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen Personen gewachsen.",
+          "quote": "Ende 2025 lebten etwas mehr als 9,1 Millionen Personen dauerhaft in der Schweiz. Seit Einführung der Personenfreizügigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen Personen gewachsen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31211,
+            "output_tokens": 468,
+            "inference_time_ms": 7851.726
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t004",
+          "text": "80 Prozent dieses Wachstums sind auf die Zuwanderung zurückzuführen, insbesondere aus den EU- und EFTA-Staaten.",
+          "quote": "80 Prozent dieses Wachstums sind auf die Zuwanderung zurückzuführen, insbesondere aus den EU- und EFTA-Staaten.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31208,
+            "output_tokens": 902,
+            "inference_time_ms": 14488.589
+          }
+        },
+        {
+          "id": "c004",
+          "turn_id": "t006",
+          "text": "Das hängt vor allem vom Arbeitsmarkt ab.",
+          "quote": "Das hängt vor allem vom Arbeitsmarkt ab. Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz. Unternehmen, aber auch öffentliche Einrichtungen wie Spitäler und Pflegeheime rekrutieren dann fehlende Fachkräfte häufig im EU-Raum.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31151,
+            "output_tokens": 884,
+            "inference_time_ms": 14141.498
+          }
+        },
+        {
+          "id": "c005",
+          "turn_id": "t006",
+          "text": "Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz.",
+          "quote": "Das hängt vor allem vom Arbeitsmarkt ab. Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz. Unternehmen, aber auch öffentliche Einrichtungen wie Spitäler und Pflegeheime rekrutieren dann fehlende Fachkräfte häufig im EU-Raum.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31178,
+            "output_tokens": 795,
+            "inference_time_ms": 12086.59
+          }
+        },
+        {
+          "text": "Unternehmen, aber auch öffentliche Einrichtungen wie Spitäler und Pflegeheime rekrutieren dann fehlende Fachkräfte häufig im EU-Raum.",
+          "turn_id": "t006",
+          "quote": "Das hängt vor allem vom Arbeitsmarkt ab. Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz. Unternehmen, aber auch öffentliche Einrichtungen wie Spitäler und Pflegeheime rekrutieren dann fehlende Fachkräfte häufig im EU-Raum.",
+          "passage_ids": [],
+          "extraction": "supplemental verbatim sentence",
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 14,
+              "text": "14                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nWegfall von               Die Kündigung der Personenfreizügigkeit würde auch die\nSchengen/Dublin      Beteiligung der Schweiz an den Schengen- und Dublin-Abkom­\n               men der EU gefährden. Deren Wegfall hätte weitreichende\n                  Auswirkungen für den Asylbereich und für die innere Sicher­\n                      heit der Schweiz:\n                     –    Anders als heute müsste die Schweiz Verfahren für Asyl­\n                       suchende durchführen, die bereits in der EU um Asyl\n                          ersucht haben. Die Schweiz könnte diese Asylsuchenden\n                           nicht mehr in andere europäische Staaten überstellen.\n                         Asylsuchende, die in einem EU-Land abgewiesen wurden,\n                       könnten in der Schweiz zudem ein zweites Gesuch stellen.\n                         Die Schweiz müsste deshalb voraussichtlich mehr Asylver­\n                         fahren durchführen.\n                     –    Die Schweizer Polizei- und Grenzschutzbehörden hätten\n                        keinen Zugang mehr zu den europäischen Sicherheits-\n                     und Fahndungsdatenbanken, die heute zentrale Instru­\n                     mente für die innere Sicherheit sind.\n\n                      Im Asylbereich, bei der inneren Sicherheit und beim\n                    Grenzschutz wäre mit mehr Aufwand und zusätzlichen Kosten\n                  von mehreren hundert Millionen Franken pro Jahr zu rechnen.8\n\nSchwächung           Wenn die Schweiz Abkommen zum Schutz der Menschen­\nMenschenrechte       rechte neu aushandeln oder kündigen müsste, könnte das zum\n                   Bruch mit der humanitären Tradition und zur aussenpolitischen\n                      Isolierung der Schweiz führen. Das Ansehen der Schweiz in\n                    der Welt könnte beeinträchtigt und ihre Glaubwürdigkeit in\n                    Frage gestellt werden.\n\n\n\n\n\n                      8     «Die volkswirtschaftlichen und finanziellen Auswirkungen der\n                             Schengen-Assoziierung der Schweiz», Bericht des Bundesrates,\n                             Februar 2018 (  europa.admin.ch -> Aktuell > Publikationen >\n                                Berichte)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31186,
+            "output_tokens": 756,
+            "inference_time_ms": 13210.322
+          },
+          "id": "c006"
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "This is a question with no factual premises; it merely asks for a specific population statistic."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "This is a question asking for causal explanation; it contains no factual assertions itself."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "This is a question seeking explanation; it does not contain any factual assertions."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Wie viele Personen lebten denn Ende 2025 dauerhaft in der Schweiz?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Ende 2025 lebten etwas mehr als 9,1 Millionen Personen dauerhaft in der Schweiz. Seit Einführung der Personenfreizügigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen Personen gewachsen."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was hat zu dieser Entwicklung beigetragen?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "80 Prozent dieses Wachstums sind auf die Zuwanderung zurückzuführen, insbesondere aus den EU- und EFTA-Staaten."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Was gibt den Ausschlag dafür, wie viele Menschen in die Schweiz zuwandern?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Das hängt vor allem vom Arbeitsmarkt ab. Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz. Unternehmen, aber auch öffentliche Einrichtungen wie Spitäler und Pflegeheime rekrutieren dann fehlende Fachkräfte häufig im EU-Raum."
+    }
+  ],
+  "section": {
+    "title": "Hintergrund",
+    "brief": "Explain why this proposal is being put to a vote and the relevant background.",
+    "previous_dialogue": [
+      {
+        "id": "t001",
+        "speaker": "host",
+        "text": "Wir reden über die Nachhaltigkeitsinitiative. Wie lautet die Frage, die auf dem Stimmzettel steht?"
+      },
+      {
+        "id": "t002",
+        "speaker": "explainer",
+        "text": "Wollen Sie die Volksinitiative «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)» annehmen?"
+      },
+      {
+        "id": "t003",
+        "speaker": "host",
+        "text": "Was genau soll denn begrenzt werden? Geht es um die Zahl der Menschen, die dauerhaft in der Schweiz leben?"
+      },
+      {
+        "id": "t004",
+        "speaker": "explainer",
+        "text": "Die Initiative verlangt, die ständige Wohnbevölkerung zu begrenzen. Sie darf vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten."
+      },
+      {
+        "id": "t005",
+        "speaker": "host",
+        "text": "Warum wollen die Initiantinnen und Initianten die Zuwanderung begrenzen? Was möchten sie damit erreichen?"
+      },
+      {
+        "id": "t006",
+        "speaker": "explainer",
+        "text": "Sie wollen die Umwelt schützen und die natürlichen Lebensgrundlagen dauerhaft erhalten. Sie wollen auch die Leistungsfähigkeit der Infrastrukturen, der Gesundheitsversorgung und der Sozialversicherungen erhalten."
+      },
+      {
+        "id": "t007",
+        "speaker": "host",
+        "text": "Wer müsste bei einer Annahme der Initiative dafür sorgen, dass die Grenzwerte eingehalten werden?"
+      },
+      {
+        "id": "t008",
+        "speaker": "explainer",
+        "text": "Bund und Kantone müssen nach Annahme der Initiative Massnahmen ergreifen, insbesondere wenn gewisse Grenzwerte überschritten werden."
+      }
+    ],
+    "target_words": 140
+  }
+}

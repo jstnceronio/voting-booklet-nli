@@ -134,7 +134,7 @@ class Jobs:
             checkpoint = directory / "pipeline.json"
             if checkpoint.exists():
                 state = json.loads(checkpoint.read_text(encoding="utf-8"))
-                job.update(stage=state.get("stage", job["status"]),
+                job.update(strict=state.get("pipeline_version") == 4, stage=state.get("stage", job["status"]),
                            duration_seconds=state.get("audio", {}).get("duration_seconds"),
                            review_status=state.get("result", {}).get("review_status", "pending"))
                 if job["status"] == "failed":
@@ -149,6 +149,12 @@ class Jobs:
                 job["can_resume"] = job["status"] not in ACTIVE and (
                     job["status"] != "complete" or job["review_status"] != "complete"
                 )
+                if state.get("needs_review"):
+                    job.update(can_resume=False, error="Nicht alle Aussagen konnten belegt werden. Es wurde kein Audio erstellt.")
+                elif state.get("error_type") == "AudioDurationError":
+                    job.update(can_resume=False, error="Die Aufnahme liegt ausserhalb von 8–12 Minuten. Starten Sie einen neuen Podcast.")
+                elif "pipeline_version" in state and not job["strict"]:
+                    job["can_resume"] = False
             coverage = directory / "coverage.json"
             if coverage.is_file():
                 job["coverage"] = json.loads(coverage.read_text(encoding="utf-8"))

@@ -1,0 +1,44 @@
+{
+  "turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Schauen wir als Nächstes auf den Arbeitsmarkt. In welchem Bereich des Gesundheitswesens wird es in Zukunft mehr Arbeit geben? Was steht dazu im Abstimmungsbüchlein?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Es müssen immer mehr alte Menschen gepflegt werden."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was bedeutet die Lage auf dem Arbeitsmarkt für die Suche nach Personal? Wo finden zum Beispiel Spitäler und Pflegeheime die nötigen Arbeitskräfte?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Gehen wir von der Arbeit zum Wohnen. Wenn die Bevölkerung in der Schweiz wächst, welche Auswirkungen hat das auf die Nachfrage nach Wohnraum?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Das Bevölkerungswachstum erhöht die Nachfrage nach Wohnraum."
+    },
+    {
+      "id": "t007",
+      "speaker": "host",
+      "text": "Wie reagiert der Bundesrat auf diese Entwicklung? Gibt es eine konkrete Massnahme im Wohnungsbau, die er unterstützt?"
+    },
+    {
+      "id": "t008",
+      "speaker": "explainer",
+      "text": "Der Bundesrat fördert den Bau günstiger Wohnungen."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Kommen wir zu den Argumenten für ein Ja. Wie beurteilt das Initiativkomitee die heutige Zuwanderung?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Das Komitee hält die Zuwanderung heute für massiv zu hoch. Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was führt das Komitee sonst noch an? Wie sieht es zum Beispiel die Situation auf den Strassen und in den Zügen?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Das Komitee nennt Stau und überfüllte Züge. Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Wie viel Zuwanderung wäre nach Einschätzung des Komitees mit der Initiative weiterhin möglich?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Nach Angaben des Initiativkomitees könnten immer noch rund 40 000 Personen und Fachkräfte pro Jahr einwandern."
+    }
+  ]
+}

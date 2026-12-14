@@ -1,0 +1,374 @@
+{
+  "sections": [
+    {
+      "title": "Einstieg",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Wir reden über die Nachhaltigkeitsinitiative. Wie lautet die Frage, die auf dem Stimmzettel steht?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Wollen Sie die Volksinitiative «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)» annehmen?"
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was genau soll denn begrenzt werden? Geht es um die Zahl der Menschen, die dauerhaft in der Schweiz leben?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Die Initiative verlangt, die ständige Wohnbevölkerung zu begrenzen. Sie darf vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Warum wollen die Initiantinnen und Initianten die Zuwanderung begrenzen? Was möchten sie damit erreichen?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Sie wollen die Umwelt schützen und die natürlichen Lebensgrundlagen dauerhaft erhalten. Sie wollen auch die Leistungsfähigkeit der Infrastrukturen, der Gesundheitsversorgung und der Sozialversicherungen erhalten."
+        },
+        {
+          "id": "t007",
+          "speaker": "host",
+          "text": "Wer müsste bei einer Annahme der Initiative dafür sorgen, dass die Grenzwerte eingehalten werden?"
+        },
+        {
+          "id": "t008",
+          "speaker": "explainer",
+          "text": "Bund und Kantone müssen nach Annahme der Initiative Massnahmen ergreifen, insbesondere wenn gewisse Grenzwerte überschritten werden."
+        }
+      ]
+    },
+    {
+      "title": "Hintergrund",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Wie viele Personen lebten denn Ende 2025 dauerhaft in der Schweiz?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Ende 2025 lebten etwas mehr als 9,1 Millionen Personen dauerhaft in der Schweiz. Seit Einführung der Personenfreizügigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen Personen gewachsen."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was hat zu dieser Entwicklung beigetragen?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "80 Prozent dieses Wachstums sind auf die Zuwanderung zurückzuführen, insbesondere aus den EU- und EFTA-Staaten."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Was gibt den Ausschlag dafür, wie viele Menschen in die Schweiz zuwandern?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Das hängt vor allem vom Arbeitsmarkt ab. Floriert die Wirtschaft, so finden Unternehmen nicht genügend Arbeitskräfte in der Schweiz. Unternehmen, aber auch öffentliche Einrichtungen wie Spitäler und Pflegeheime rekrutieren dann fehlende Fachkräfte häufig im EU-Raum."
+        }
+      ]
+    },
+    {
+      "title": "Geltendes Recht",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Bleiben wir einen Moment bei der Personenfreizügigkeit. Wie hängt dieses Abkommen mit den anderen Verträgen zwischen der Schweiz und der EU zusammen?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Das Abkommen über die Personenfreizügigkeit ist mit den anderen Abkommen der Bilateralen I verknüpft."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Und welche Folgen hätte es für die anderen Abkommen der Bilateralen I, wenn die Schweiz das Abkommen über die Personenfreizügigkeit kündigen würde?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Bei einer Kündigung des Abkommens über die Personenfreizügigkeit treten die anderen Abkommen der Bilateralen I automatisch ausser Kraft."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Was würde sich denn für die Unternehmen ändern, wenn sie künftig Mitarbeitende im Ausland suchen und dafür Menschen aus den Ländern der Europäischen Union gewinnen wollen?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Die Kündigung des Abkommens über die Personenfreizügigkeit würde die Rekrutierung von Arbeitskräften aus dem EU/EFTA-Raum erschweren."
+        }
+      ]
+    },
+    {
+      "title": "Vorgeschlagene Änderungen",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Was sieht die Initiative vor, wenn die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen überschreitet?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Überschreitet die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen Menschen, müssen Bundesrat und Parlament insbesondere im Asylbereich und beim Familiennachzug handeln."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Und wenn die ständige Wohnbevölkerung der Schweiz die Grenze von zehn Millionen überschreitet?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Bundesrat und Parlament müssen alle zur Verfügung stehenden Massnahmen ergreifen, damit die ständige Wohnbevölkerung wieder unter die Grenze von zehn Millionen fällt."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Wie soll es ab dem Jahr 2050 weitergehen? Welche Möglichkeit hätte der Bundesrat, wenn es in der Schweiz mehr Geburten als Todesfälle gibt?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Ab 2050 kann der Bundesrat den Grenzwert jährlich durch Verordnung um den Geburtenüberschuss anpassen."
+        }
+      ]
+    },
+    {
+      "title": "Praktische Bedeutung",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Schauen wir als Nächstes auf den Arbeitsmarkt. In welchem Bereich des Gesundheitswesens wird es in Zukunft mehr Arbeit geben? Was steht dazu im Abstimmungsbüchlein?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Es müssen immer mehr alte Menschen gepflegt werden."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was bedeutet die Lage auf dem Arbeitsmarkt für die Suche nach Personal? Wo finden zum Beispiel Spitäler und Pflegeheime die nötigen Arbeitskräfte?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Gehen wir von der Arbeit zum Wohnen. Wenn die Bevölkerung in der Schweiz wächst, welche Auswirkungen hat das auf die Nachfrage nach Wohnraum?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Das Bevölkerungswachstum erhöht die Nachfrage nach Wohnraum."
+        },
+        {
+          "id": "t007",
+          "speaker": "host",
+          "text": "Wie reagiert der Bundesrat auf diese Entwicklung? Gibt es eine konkrete Massnahme im Wohnungsbau, die er unterstützt?"
+        },
+        {
+          "id": "t008",
+          "speaker": "explainer",
+          "text": "Der Bundesrat fördert den Bau günstiger Wohnungen."
+        }
+      ]
+    },
+    {
+      "title": "Argumente dafür",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Kommen wir zu den Argumenten für ein Ja. Wie beurteilt das Initiativkomitee die heutige Zuwanderung?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Das Komitee hält die Zuwanderung heute für massiv zu hoch. Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was führt das Komitee sonst noch an? Wie sieht es zum Beispiel die Situation auf den Strassen und in den Zügen?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Das Komitee nennt Stau und überfüllte Züge. Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Wie viel Zuwanderung wäre nach Einschätzung des Komitees mit der Initiative weiterhin möglich?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Nach Angaben des Initiativkomitees könnten immer noch rund 40 000 Personen und Fachkräfte pro Jahr einwandern."
+        }
+      ]
+    },
+    {
+      "title": "Argumente dagegen",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Und welche Argumente bringen Bundesrat und Parlament gegen die Initiative vor? Was befürchten sie für die Wirtschaft?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Schweizer Unternehmen sind laut Bundesrat und Parlament auf ausländische Arbeitskräfte angewiesen."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was würde es aus Sicht von Bundesrat und Parlament für die Schweizer Wirtschaft und für den Wohlstand der Bevölkerung bedeuten, wenn die Initiative angenommen würde?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Aus Sicht von Bundesrat und Parlament würden die Wirtschaft und der Wohlstand der Schweiz leiden."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Welche Folgen hätte die Initiative aus Sicht von Bundesrat und Parlament für Menschen, die Pflege brauchen?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Spitäler und Pflegeheime könnten alte und kranke Menschen nicht mehr wie gewohnt behandeln und pflegen."
+        }
+      ]
+    },
+    {
+      "title": "Offizielle Empfehlungen",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Wir haben die Argumente beider Seiten gehört. Wie lauten nun die offiziellen Empfehlungen zur Abstimmung über die Nachhaltigkeitsinitiative? Beginnen wir beim Initiativkomitee."
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Das Initiativkomitee empfiehlt ein Ja zur Nachhaltigkeitsinitiative."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Und wenn ich mich jetzt an Bundesrat und Parlament orientieren möchte, was empfehlen diese beiden den Stimmberechtigten?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Bundesrat und Parlament empfehlen, die Nachhaltigkeitsinitiative abzulehnen. Aus ihrer Sicht bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Wie will der Bundesrat denn auf die Herausforderungen des Bevölkerungswachstums reagieren? Welche Massnahmen führt er an?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Der Bundesrat will das inländische Potenzial an Arbeitskräften besser ausschöpfen, den gemeinnützigen Wohnungsbau fördern und die Zahl der Asylgesuche deutlich reduzieren."
+        }
+      ]
+    },
+    {
+      "title": "Offene Fragen und Grenzen",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Wann könnte die Schweiz die Schwelle von 9,5 Millionen Menschen überschreiten? Was sagen die Prognosen dazu?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Gemäss Vorausschätzungen des Bundes dürfte die Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschritten werden."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Unter welcher Bedingung müsste die Schweiz laut Initiative das Abkommen über die Personenfreizügigkeit mit der EU kündigen?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Falls die ständige Wohnbevölkerung zwei Jahre nach dem erstmaligen Überschreiten der Grenze von zehn Millionen noch immer über diesem Wert liegt, muss das Abkommen über die Personenfreizügigkeit mit der EU gekündigt werden."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Gibt es dabei eine Ausnahme?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Die Schweiz könnte von einer Kündigung absehen, wenn bis dahin Ausnahme- oder Schutzklauseln angewendet oder angerufen werden konnten, mit denen die Einhaltung dieser Grenze erreicht wird."
+        }
+      ]
+    },
+    {
+      "title": "Zusammenfassung",
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Fassen wir zusammen. Was würde sich mit einem Ja zur Nachhaltigkeitsinitiative für die ständige Wohnbevölkerung der Schweiz ändern?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Die Initiative verlangt, dass die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten darf."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Welches Anliegen steht für die Befürworterinnen und Befürworter im Vordergrund?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Und wie begründen Bundesrat und Parlament ihre Empfehlung für ein Nein?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit. Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage."
+        }
+      ]
+    }
+  ]
+}

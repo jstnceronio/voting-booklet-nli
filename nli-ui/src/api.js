@@ -33,6 +33,7 @@ export const assessmentTitles = [
 export const podcastStages = {
   queued: 'Der Auftrag wartet auf den Start.',
   running: 'Der Podcast wird vorbereitet.',
+  verification: 'Apertus prüft die Aussagen und überarbeitet unbelegte Stellen vor der Aufnahme.',
   dialogue: 'Anna und Ryans Gespräch wird geschrieben.',
   audio: 'Die Stimmen werden aufgenommen und die Mindestdauer wird geprüft.',
   review: 'Die Aufnahme ist bereit. Ihre Aussagen werden mit dem Büchlein verglichen.',

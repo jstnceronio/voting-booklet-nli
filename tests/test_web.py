@@ -350,6 +350,20 @@ class WebTest(unittest.TestCase):
             self.assertNotIn('Serverkonfiguration', job['error'])
             self.assertNotIn('secret-token', job['error'])
 
+    def test_unresolved_strict_podcast_stops_before_speech(self):
+        job_id = 'e' * 32
+        directory = self.root / job_id
+        directory.mkdir()
+        (directory / 'pipeline.json').write_text(json.dumps({
+            'vote': PROPOSALS[0], 'stage': 'verification', 'status': 'failed',
+            'pipeline_version': 4, 'needs_review': True,
+        }))
+        saved = Jobs(self.root).snapshot(job_id)
+        self.assertTrue(saved['strict'])
+        self.assertIn('kein Audio', saved['error'])
+        self.assertFalse(saved['can_resume'])
+        self.assertEqual(saved['artifacts'], {})
+
     def test_browser_refresh_and_server_restart_recover_saved_podcasts(self):
         job_id = 'a' * 32
         directory = self.root / job_id

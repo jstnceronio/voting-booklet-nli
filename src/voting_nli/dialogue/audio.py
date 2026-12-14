@@ -95,7 +95,7 @@ def render_audio(verification_path: Path, output_path: Path) -> dict:
 
 
 def render_turns(turns: list[dict], output_path: Path, *, full: bool = False) -> dict:
-    """Render validated speech; the draft podcast pipeline measures its own duration."""
+    """Render validated speech and enforce the duration target for full episodes."""
     if output_path.suffix.lower() != ".wav":
         raise ValueError("Audio output must use the .wav extension.")
     turns = validate_script({"turns": turns})

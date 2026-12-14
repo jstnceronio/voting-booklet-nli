@@ -1,0 +1,302 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1035,
+        "output_tokens": 338,
+        "inference_time_ms": 5659.461
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"This turn poses questions without asserting any factual propositions; it only requests information.\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        \"Schweizer Unternehmen sind laut Bundesrat und Parlament auf ausländische Arbeitskräfte angewiesen.\"\n      ],\n      \"reason\": \"This sentence asserts a factual position attributed to the Bundesrat and Parlament about Swiss companies.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"This turn poses a question without presenting any factual assertions.\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        \"Aus Sicht von Bundesrat und Parlament würden die Wirtschaft und der Wohlstand der Schweiz leiden.\"\n      ],\n      \"reason\": \"This sentence asserts a factual consequence attributed to the Bundesrat and Parlament regarding the Swiss economy and prosperity.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"This turn poses a question without stating any factual propositions.\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        \"Spitäler und Pflegeheime könnten alte und kranke Menschen nicht mehr wie gewohnt behandeln und pflegen.\"\n      ],\n      \"reason\": \"This sentence asserts a factual consequence attributed to Bundesrat und Parlament regarding the ability of hospitals and nursing homes to care for elderly and sick people.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Und welche Argumente bringen Bundesrat und Parlament gegen die Initiative vor? Was befürchten sie für die Wirtschaft?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Schweizer Unternehmen sind laut Bundesrat und Parlament auf ausländische Arbeitskräfte angewiesen."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was würde es aus Sicht von Bundesrat und Parlament für die Schweizer Wirtschaft und für den Wohlstand der Bevölkerung bedeuten, wenn die Initiative angenommen würde?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Aus Sicht von Bundesrat und Parlament würden die Wirtschaft und der Wohlstand der Schweiz leiden."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Welche Folgen hätte die Initiative aus Sicht von Bundesrat und Parlament für Menschen, die Pflege brauchen?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Spitäler und Pflegeheime könnten alte und kranke Menschen nicht mehr wie gewohnt behandeln und pflegen."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Schweizer Unternehmen sind laut Bundesrat und Parlament auf ausländische Arbeitskräfte angewiesen.",
+          "quote": "Schweizer Unternehmen sind laut Bundesrat und Parlament auf ausländische Arbeitskräfte angewiesen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 13,
+              "text": "                                                                                      13\n\n\n\nFolgen der               Begrenzt die Schweiz die Bevölkerungszahl auf 10 Millio­\nInitiative            nen, wäre es für Unternehmen des privaten und des öffentli­\nEinschränkung       chen Sektors schwierig, weiterhin die nötigen Arbeitskräfte zu\nArbeitsmarkt          rekrutieren. Der Schweizer Wirtschaft und öffentlichen Einrich­\n                  tungen wie Spitälern und Pflegeheimen würden Arbeitskräfte\n                      fehlen. Die Kündigung des Abkommens über die Personenfrei­\n                     zügigkeit würde die Rekrutierung von Arbeitskräften aus\n               dem EU/EFTA-Raum erschweren. Wegen der Kündigung würde\n                      es auch für Schweizerinnen und Schweizer schwieriger, im\n                  EU/EFTA-Raum zu arbeiten.\n\nWegfall der              Das Abkommen über die Personenfreizügigkeit ist mit\nbilateralen          den anderen Abkommen der Bilateralen I verknüpft. Bei einer\nAbkommen         Kündigung des Abkommens über die Personenfreizügigkeit\n                     treten diese automatisch ausser Kraft. Sie betreffen den Abbau\n                  von Handelshemmnissen, den Land- und Luftverkehr, die\n                    Landwirtschaft und das öffentliche Beschaffungswesen. Für\n                     die Unternehmen und auch für die Bäuerinnen und Bauern\n                 würde der Handel mit der EU teurer und komplizierter. Studien\n                     zeigen, dass mit dem Wegfall der Bilateralen I der Schweizer\n                     Wirtschaft Erträge in Milliardenhöhe entgehen würden und\n                     die Bevölkerung weniger Geld zur Verfügung hätte.7\n\n\n\n\n\n                      7     «Volkswirtschaftliche Auswirkungen eines Wegfalls der Bilatera­\n                                     len I», Aktualisierung der Ecoplan-Studie 2015 im Auftrag des\n                                Staatssekretariats für Wirtschaft SECO, Januar 2025 sowie «Die\n                                 mittel- und langfristigen Auswirkungen eines Wegfalls der\n                                Bilateralen I auf die Schweizerische Volkswirtschaft», Studie im\n                            Auftrag des SECO, November 2015 (  seco.admin.ch > SECO –\n                                Staatssekretariat für Wirtschaft > Aussenwirtschaft & Wirtschaft­\n                                  liche Zusammenarbeit > Wirtschaftsbeziehungen > Europäische\n                           Union (EU) > Wirtschaftliche Bedeutung der Bilateralen I >\n                               Volkswirtschaftliche Auswirkungen eines Wegfalls der Bilateralen I)"
+            },
+            {
+              "page": 18,
+              "text": "18                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Bundesrat und Parlament\n\n                    Die Initiative gefährdet den Wohlstand, das Funktionieren der\n                      Gesellschaft, die innere Sicherheit und die humanitäre Tradi­\n                      tion der Schweiz. In politisch instabilen Zeiten ist die Schweiz\n                    auf verlässliche Partnerschaften angewiesen. Der Bundesrat\n                        will deshalb den bewährten bilateralen Weg mit der EU fort­\n                     führen. Auf das Bevölkerungswachstum reagiert er mit geziel­\n                    ten Massnahmen. Bundesrat und Parlament lehnen die Vor­\n                    lage insbesondere aus folgenden Gründen ab:\n\nWeniger                 Die Initiative schadet dem Wohlstand. Schweizer Unter­\nWohlstand        nehmen sind auf ausländische Arbeitskräfte angewiesen. Bei\n                     einer Begrenzung der ständigen Wohnbevölkerung könnten\n                         sie Arbeitskräfte nur noch eingeschränkt in der EU rekrutieren.\n                    Die Wirtschaft und der Wohlstand der Schweiz würden leiden.\n\nGesellschaftliche         Die Initiative gefährdet das Funktionieren der Gesell­\nProbleme             schaft. Spitäler und Pflegeheime könnten alte und kranke\n                 Menschen nicht mehr wie gewohnt behandeln und pflegen.\n                 Auch andere Branchen, z.B. das Baugewerbe, stünden vor\n                    grossen Pro­blemen; dies würde den Infrastrukturen schaden.\n\nUnsichere                Die Initiative gefährdet den bilateralen Weg mit der EU in\nBeziehungen         einer unsicheren Zeit. Der Bundesrat sieht darin ein grosses\nzur EU                 Risiko. Die EU ist die wichtigste politische und wirtschaftliche\n                     Partnerin der Schweiz. Deshalb will der Bundesrat den bilatera­\n                     len Weg fortführen und so den Wohlstand langfristig sichern.\n\nWeniger Sicherheit       Die Initiative würde den Kampf gegen Kriminalität und\n                     Terrorismus erschweren. Bei einer Beendigung der Schengen-\n                  Zusammenarbeit könnte die Schweiz nicht mehr auf Datenban­\n                  ken der EU zugreifen, die für den Schutz der Bevölkerung\n                     wichtig sind.\n\nMehr Asylgesuche        Die Schweiz müsste bei einem Wegfall des Dublin-Ab­\n                kommens mit mehr Asylgesuchen rechnen. Asylsuchende, die\n                       in einem EU-Staat abgewiesen wurden, könnten in der Schweiz\n                     ein neues Gesuch stellen. Bund und Kantone hätten im Asylbe­\n                       reich und bei der inneren Sicherheit jährliche Mehrkosten von\n                   hunderten Millionen Franken."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31680,
+            "output_tokens": 731,
+            "inference_time_ms": 12081.523000000001
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t004",
+          "text": "Aus Sicht von Bundesrat und Parlament würden die Wirtschaft und der Wohlstand der Schweiz leiden.",
+          "quote": "Aus Sicht von Bundesrat und Parlament würden die Wirtschaft und der Wohlstand der Schweiz leiden.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 19,
+              "text": "                                                                                      19\n\n\n\nHumanitäre              Die Initiative gefährdet die humanitäre Tradition. Wenn\nTradition             die Schweiz Abkommen zum Schutz der Menschenrechte nicht\ngefährdet         mehr wie bisher respektieren würde, würde sie sich aussenpoli­\n                        tisch isolieren und ihre Glaubwürdigkeit verlieren.\n\nProbleme statt           Die Initiative schafft Probleme und liefert keine Lösun­\nLösungen           gen. Der Bundesrat hingegen geht die Herausforderungen des\n                   Bevölkerungswachstums an. Er will das inländische Potenzial\n                  an Arbeitskräften besser ausschöpfen, den gemeinnützigen\n                 Wohnungsbau fördern und die Zahl der Asylgesuche deutlich\n                     reduzieren. Im Paket Schweiz – EU (Bilaterale III) hat er eine\n                     Schutzklausel ausgehandelt, mit der die Zuwanderung bei\n                  schwerwiegenden Problemen vorübergehend eingeschränkt\n                 werden kann.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Nachhaltigkeitsinitiative abzulehnen.\nund Parlament\n        Nein\n\n                              admin.ch/nachhaltigkeitsinitiative"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30316,
+            "output_tokens": 725,
+            "inference_time_ms": 12011.912
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t006",
+          "text": "Spitäler und Pflegeheime könnten alte und kranke Menschen nicht mehr wie gewohnt behandeln und pflegen.",
+          "quote": "Spitäler und Pflegeheime könnten alte und kranke Menschen nicht mehr wie gewohnt behandeln und pflegen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 18,
+              "text": "18                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Bundesrat und Parlament\n\n                    Die Initiative gefährdet den Wohlstand, das Funktionieren der\n                      Gesellschaft, die innere Sicherheit und die humanitäre Tradi­\n                      tion der Schweiz. In politisch instabilen Zeiten ist die Schweiz\n                    auf verlässliche Partnerschaften angewiesen. Der Bundesrat\n                        will deshalb den bewährten bilateralen Weg mit der EU fort­\n                     führen. Auf das Bevölkerungswachstum reagiert er mit geziel­\n                    ten Massnahmen. Bundesrat und Parlament lehnen die Vor­\n                    lage insbesondere aus folgenden Gründen ab:\n\nWeniger                 Die Initiative schadet dem Wohlstand. Schweizer Unter­\nWohlstand        nehmen sind auf ausländische Arbeitskräfte angewiesen. Bei\n                     einer Begrenzung der ständigen Wohnbevölkerung könnten\n                         sie Arbeitskräfte nur noch eingeschränkt in der EU rekrutieren.\n                    Die Wirtschaft und der Wohlstand der Schweiz würden leiden.\n\nGesellschaftliche         Die Initiative gefährdet das Funktionieren der Gesell­\nProbleme             schaft. Spitäler und Pflegeheime könnten alte und kranke\n                 Menschen nicht mehr wie gewohnt behandeln und pflegen.\n                 Auch andere Branchen, z.B. das Baugewerbe, stünden vor\n                    grossen Pro­blemen; dies würde den Infrastrukturen schaden.\n\nUnsichere                Die Initiative gefährdet den bilateralen Weg mit der EU in\nBeziehungen         einer unsicheren Zeit. Der Bundesrat sieht darin ein grosses\nzur EU                 Risiko. Die EU ist die wichtigste politische und wirtschaftliche\n                     Partnerin der Schweiz. Deshalb will der Bundesrat den bilatera­\n                     len Weg fortführen und so den Wohlstand langfristig sichern.\n\nWeniger Sicherheit       Die Initiative würde den Kampf gegen Kriminalität und\n                     Terrorismus erschweren. Bei einer Beendigung der Schengen-\n                  Zusammenarbeit könnte die Schweiz nicht mehr auf Datenban­\n                  ken der EU zugreifen, die für den Schutz der Bevölkerung\n                     wichtig sind.\n\nMehr Asylgesuche        Die Schweiz müsste bei einem Wegfall des Dublin-Ab­\n                kommens mit mehr Asylgesuchen rechnen. Asylsuchende, die\n                       in einem EU-Staat abgewiesen wurden, könnten in der Schweiz\n                     ein neues Gesuch stellen. Bund und Kantone hätten im Asylbe­\n                       reich und bei der inneren Sicherheit jährliche Mehrkosten von\n                   hunderten Millionen Franken."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30627,
+            "output_tokens": 1396,
+            "inference_time_ms": 22395.786
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "This turn poses questions without asserting any factual propositions; it only requests information."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "This turn poses a question without presenting any factual assertions."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "This turn poses a question without stating any factual propositions."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Und welche Argumente bringen Bundesrat und Parlament gegen die Initiative vor? Was befürchten sie für die Wirtschaft?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Schweizer Unternehmen sind laut Bundesrat und Parlament auf ausländische Arbeitskräfte angewiesen."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was würde es aus Sicht von Bundesrat und Parlament für die Schweizer Wirtschaft und für den Wohlstand der Bevölkerung bedeuten, wenn die Initiative angenommen würde?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Aus Sicht von Bundesrat und Parlament würden die Wirtschaft und der Wohlstand der Schweiz leiden."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Welche Folgen hätte die Initiative aus Sicht von Bundesrat und Parlament für Menschen, die Pflege brauchen?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Spitäler und Pflegeheime könnten alte und kranke Menschen nicht mehr wie gewohnt behandeln und pflegen."
+    }
+  ],
+  "section": {
+    "title": "Argumente dagegen",
+    "brief": "Fairly explain the central arguments against, attributing them to their authors.",
+    "previous_dialogue": [],
+    "target_words": 140
+  }
+}

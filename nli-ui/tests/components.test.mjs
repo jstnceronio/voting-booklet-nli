@@ -69,6 +69,14 @@ test('shadcn views preserve results, recovery and form accessibility', async t =
     assert.doesNotMatch(html, /<script>/);
   });
 
+  await t.test('new podcasts verify claims before recording', () => {
+    const html = render(PodcastResult, {
+      job: { vote: proposals[0], status: 'running', stage: 'verification', strict: true, artifacts: {} },
+    });
+    assert.match(html, /Dialog schreiben und prüfen.*Audio aufnehmen/);
+    assert.doesNotMatch(html, /<audio|Aufnahme ist bereit/);
+  });
+
   await t.test('finished audio with a partial review stays incomplete and offers resume', () => {
     const html = render(PodcastResult, {
       job: {

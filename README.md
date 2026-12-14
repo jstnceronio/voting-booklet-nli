@@ -40,7 +40,7 @@ Help and version work without API credentials.
 
 For a local browser alternative, run `npm --prefix nli-ui install` once, then
 `make ui` and open <http://127.0.0.1:8765>. The UI checks claims with original
-page evidence and generates a podcast of at least eight minutes, with
+page evidence and generates an 8–12-minute podcast, with
 audio playback/download, a transcript, factual review and checkpoint resume.
 It uses the same root `.env` as the CLI, reports configuration readiness and keeps
 claim results and podcasts in a local history across restarts. Claim results can
@@ -101,11 +101,29 @@ original turn instead, so extraction cannot silently correct a spoken mistake or
 change its meaning. Every assertion in that turn must be supported. A model-added
 full stop at a source clause boundary is removed while copying the original span; words, numbers and units
 are never rewritten. An entailed dialogue claim is checked
-again against just its selected citations; disagreement is conservatively treated as
-unsupported. These extra checks apply to dialogue, leaving Tasks A/B unchanged.
-Neutral or contradicted assertions trigger revision,
-followed by fresh extraction and verification of the entire excerpt. Two revision
-rounds are allowed. Claim checks use up to four workers and completed results are
+again against just its selected citations. If a citation is missing or the
+citation check is neutral, the verifier can check one locally ranked passage
+against the original claim. The new verdict must agree with the original
+booklet verdict. A neutral booklet verdict or directly conflicting citation
+cannot be overridden by retrieval. Each claim's `verification` record contains
+the reason, original label and any retry page and verdict. These extra checks
+apply to dialogue only.
+
+Unsupported claims trigger up to two revisions. The verifier ranks booklet
+sentences by character trigram overlap, using the surrounding turn for short
+fragments. For one rejected sentence with a close source match (at least
+90% character sequence similarity), it first tries replacing that sentence
+directly. Otherwise the model selects a source ID from the candidates for the
+affected turn. Python resolves the page and quote. Without a citation, the
+replacement must be a shorter contiguous span of the original turn.
+Previously supported statements in that turn must remain verbatim.
+
+The log preserves `revision_candidates`, `revision_method` and `revision_sources`.
+After each revision the entire section or excerpt is extracted and verified
+again. If a claim belongs to a different turn, the extractor gets a repair
+request. If extraction skips part of a revised explainer answer, the verifier
+checks the whole answer. A source match alone cannot approve a claim.
+Claim checks use up to four workers and completed results are
 saved independently. A verification or API failure prevents finalization.
 
 Each run requires a new output directory, preserving previous runs. Artifacts:
@@ -133,7 +151,7 @@ same extraction, retrieval and verification steps; `--draft` and `--resume` are
 mutually exclusive.
 
 `verified` describes model-extracted claims checked against retrieved source
-passages. Missing retrieval is conservatively recorded as neutral and prevents
+passages. If local recovery also finds no evidence, the claim stays neutral and prevents
 approval; it does not prove the entire booklet omits the information. Extraction
 can miss facts and NLI can be wrong. Review the transcript and evidence before
 presenting it as fact-checked.
@@ -174,8 +192,14 @@ transcript, log and audio separately when preparing the assignment submission.
 
 ## On-demand podcast
 
-The CLI generates ten sections, extracts factual claims, verifies them against the
-booklet, revises unsupported turns and rechecks them before synthesizing speech.
+The [verified German example](data/examples/verified-podcast/README.md) covers
+the Sustainability Initiative. [Listen to the 8:26 episode](data/examples/verified-podcast/podcast.wav)
+or [inspect the final dialogue and citations](data/examples/verified-podcast/review.html).
+This supervised run used an edited draft and a supplemental check for one
+sentence missed during extraction.
+
+The CLI and browser generate ten sections, extract factual claims, verify them against the
+booklet, revise unsupported turns and recheck them before synthesizing speech.
 Choose the spoken language with `--language de|fr|it|en` (default `de`).
 
 ```sh
@@ -189,7 +213,9 @@ The run produces `final-script.md`, `verification.json` and `podcast.wav`.
 Individual section logs preserve earlier drafts, corrections and source evidence.
 The audio renderer checks the measured duration before publishing the WAV.
 Repeat with `--resume` after a service interruption to reuse completed verification
-and cached speech. The web interface uses its separate post-recording review workflow.
+and cached speech. The browser uses the same verification and recording workflow.
+The HTML review shows the final claims and their booklet citations. Older advisory
+recordings remain available in history. Start a new job to verify before recording.
 
 ## Reference NLI
 
@@ -369,10 +395,10 @@ arguments and handler through `add_commands(commands)`.
   prompts. Edit wording here without changing workflow or checkpoint logic.
 - `dialogue/podcast.py` defines the full podcast's section plan, reuses the excerpt
   workflow per section and combines verified results with unique turn/claim IDs.
-- `dialogue/pipeline.py` generates the full draft, renders and measures speech, extends
-  short recordings, then starts advisory review. It checkpoints completed work.
-- `dialogue/review.py` checks the recorded text once, preserves partial results and
-  writes an escaped HTML transcript with contradicted, unsupported and unchecked highlights.
+- `dialogue/pipeline.py` runs the shared verification and speech workflow for the browser
+  and CLI, recording checkpoints and enforcing the 8–12-minute duration limit.
+- `dialogue/review.py` renders the final verification results as an HTML transcript
+  with citations and retains support for older advisory review data.
 - `dialogue/transcript.py` separates speech-structure validation from the verification
   gate used by the strict audio command. It checks claim labels, original turn text, evidence and coverage.
 - `dialogue/audio.py` loads verified turns, obtains cached or generated PCM frames,

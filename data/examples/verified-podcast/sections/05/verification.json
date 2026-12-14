@@ -1,0 +1,397 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1149,
+        "output_tokens": 462,
+        "inference_time_ms": 6860.099
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"Turn contains questions only (inquiries about future job growth and content of voting booklet).\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        {\n          \"text\": \"Es müssen immer mehr alte Menschen gepflegt werden.\"\n        }\n      ],\n      \"reason\": \"Single factual assertion answers the previous question about future healthcare job growth.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"Turn contains questions only (inquiries about personnel search and measures in the booklet).\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        {\n          \"text\": \"Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können.\"\n        }\n      ],\n      \"reason\": \"Single factual assertion answers the previous question about where required workforce will be found.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"Turn contains questions only (inquiries about the impact on housing demand when population grows).\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        {\n          \"text\": \"Das Bevölkerungswachstum erhöht die Nachfrage nach Wohnraum.\"\n        }\n      ],\n      \"reason\": \"Single factual assertion answers the previous question about the effect of population growth on housing demand.\"\n    },\n    {\n      \"id\": \"t007\",\n      \"claims\": [],\n      \"reason\": \"Turn contains questions only (inquiries about federal council response and specific housing construction measures).\"\n    },\n    {\n      \"id\": \"t008\",\n      \"claims\": [\n        {\n          \"text\": \"Der Bundesrat fördert den Bau günstiger Wohnungen.\"\n        }\n      ],\n      \"reason\": \"Single factual assertion answers the previous question about federal council measures in housing construction.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Schauen wir als Nächstes auf den Arbeitsmarkt. In welchem Bereich des Gesundheitswesens wird es in Zukunft mehr Arbeit geben? Was steht dazu im Abstimmungsbüchlein?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Es müssen immer mehr alte Menschen gepflegt werden."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was bedeutet die Lage auf dem Arbeitsmarkt für die Suche nach Personal? Wo finden zum Beispiel Spitäler und Pflegeheime die nötigen Arbeitskräfte?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Gehen wir von der Arbeit zum Wohnen. Wenn die Bevölkerung in der Schweiz wächst, welche Auswirkungen hat das auf die Nachfrage nach Wohnraum?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Das Bevölkerungswachstum erhöht die Nachfrage nach Wohnraum."
+        },
+        {
+          "id": "t007",
+          "speaker": "host",
+          "text": "Wie reagiert der Bundesrat auf diese Entwicklung? Gibt es eine konkrete Massnahme im Wohnungsbau, die er unterstützt?"
+        },
+        {
+          "id": "t008",
+          "speaker": "explainer",
+          "text": "Der Bundesrat fördert den Bau günstiger Wohnungen."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Es müssen immer mehr alte Menschen gepflegt werden.",
+          "quote": "Es müssen immer mehr alte Menschen gepflegt werden.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            },
+            {
+              "page": 25,
+              "text": "                                                                                    25\n\n\n\nAusgangslage          Wer den Militärdienst nicht mit seinem Gewissen verein­\n                   baren kann, hat seit 1996 die Möglichkeit, Zivildienst zu leis­\n                      ten. Er muss dafür ein Gesuch stellen.1 Zu Beginn hat eine\n                  Kommission geprüft, ob der Gewissenskonflikt glaubhaft war.\n                        Seit 2009 weisen Gesuchsteller ihren Gewissenskonflikt mit\n                       ihrer Bereitschaft nach, im Zivildienst 1,5-mal so viele Dienst­\n                   tage zu leisten wie im Militär. Seit 2009 werden jährlich durch­\n                        schnittlich über 6000 Personen zum Zivildienst zugelassen.\n                   2025 waren es 7211 Personen. Das ist der höchste Wert seit\n                    Einführung des Zivildienstes.\n\n\nZulassungen zum Zivildienst\nAnzahl Zulassungen pro Jahr seit der Einführung des Zivildienstes am 1. Oktober 1996\n\n\n\n                                     Ab 2009 ohne Gewissensprüfung *\n7000\n\n6000\n\n5000\n\n4000\n\n3000\n\n2000\n\n1000\n\n0\n\n       1996                           2008                                        2025\n\n   Anzahl Zulassungen pro Jahr\n\nLesebeispiele: 1996 wurden 96 Personen zum Zivildienst zugelassen. 2025 waren es 7211 Zulassungen.\n\n* Wer statt Militär- Zivildienst leisten wollte, musste bis 2008 vor einer Kommission seinen Gewissens-\nkonflikt glaubhaft machen. Seit 2009 gilt die Bereitschaft, einen 1,5-mal so langen zivilen Dienst zu\nleisten, als Nachweis für den Gewissenskonflikt.\n\nQuelle: Jahresstatistik des Bundesamtes für Zivildienst ZIVI\n\n\n\n\n\n                      1     Die Vorlage betrifft fast nur Männer. Frauen sind nur betroffen,\n                       wenn sie sich freiwillig zum Militärdienst gemeldet haben und\n                               später den Militärdienst nicht mehr mit ihrem Gewissen vereinba­\n                             ren können. Deshalb wird hier nur die männliche Form verwendet."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31902,
+            "output_tokens": 882,
+            "inference_time_ms": 13953.439999999999
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t004",
+          "text": "Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können.",
+          "quote": "Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31418,
+            "output_tokens": 431,
+            "inference_time_ms": 7513.2429999999995
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t006",
+          "text": "Das Bevölkerungswachstum erhöht die Nachfrage nach Wohnraum.",
+          "quote": "Das Bevölkerungswachstum erhöht die Nachfrage nach Wohnraum.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31352,
+            "output_tokens": 663,
+            "inference_time_ms": 10848.649000000001
+          }
+        },
+        {
+          "id": "c004",
+          "turn_id": "t008",
+          "text": "Der Bundesrat fördert den Bau günstiger Wohnungen.",
+          "quote": "Der Bundesrat fördert den Bau günstiger Wohnungen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 9,
+              "text": "                                                                                      9\n\n\n\nAusgangslage           Ende 2025 lebten etwas mehr als 9,1 Millionen Personen\nBevölkerungs­        dauerhaft in der Schweiz. Seit Einführung der Personenfreizü­\nentwicklung           gigkeit im Jahr 2002 ist die Bevölkerung um rund 1,7 Millionen\n                   Personen gewachsen. 80 Prozent davon sind auf die Zuwande­\n                   rung zurückzuführen, insbesondere aus den EU/EFTA-Staaten.1\n                 Von der Zuwanderung profitieren Wirtschaft, Gesellschaft und\n                     die Sozialwerke. Rasches Bevölkerungswachstum ist aber auch\n                    mit Herausforderungen verbunden.\n\nWirtschaft und          Wie viele Menschen in die Schweiz zuwandern, hängt vor\nGesellschaft          allem vom Arbeitsmarkt ab. Bei guter Wirtschaftslage finden\n                     die Unternehmen nicht genügend Arbeitskräfte in der\n                     Schweiz. Sie rekrutieren diese dann auch im Ausland. Dank der\n                     Personenfreizügigkeit können Unternehmen des privaten und\n                    des öffentlichen Sektors wie Spitäler und Pflegeheime im EU/\n                 EFTA-Raum rasch und unbürokratisch ausländische Arbeitskräf­\n                      te rekrutieren. Diese Möglichkeit ist auch volkswirtschaftlich\n                   bedeutsam. Die Wirtschaftsleistung der Schweiz nahm seit\n                  2002 pro Kopf um 24 Prozent zu. Die Personenfreizügigkeit hat\n                  dazu beigetragen.2\n\n\n\n\n\n                      1     Statistiken Zuwanderung, Staatssekretariat für Migration (SEM)\n                                               (  sem.admin.ch > Publikationen & Service > Statistiken > Auslän­\n                                  derstatistik > Statistik Zuwanderung)\n                      2    Wachstum des Bruttoinlandprodukts pro Kopf (BIP/Kopf) von 2002\n                                   bis 2024 (kaufkraftbereinigt); «Bruttoinlandprodukt pro Kopf»,\n                          Bundesamt für Statistik (BFS) (  bfs.admin.ch > Statistiken >\n                               Volkswirtschaft > Volkswirtschaftliche Gesamtrechnung >\n                             Bruttoinlandprodukt > Weiterführende Informationen > Tabellen);\n                                  21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)"
+            },
+            {
+              "page": 10,
+              "text": "10                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nSozialversiche­rungen       Insgesamt tragen die Arbeitskräfte aus dem Ausland\n                 mehr zur Finanzierung der Sozialversicherungen bei, als sie an\n                    Leistungen daraus beanspruchen. Zwar beziehen sie mehr\n                    Leistungen der Arbeitslosenversicherung (ALV), als sie Beiträge\n                    bezahlen. Doch leisten sie deutlich mehr Beiträge an AHV, IV\n                 und Erwerbsersatzordnung (EO), als sie daraus beziehen.3\n\nBedarf an ausländi­         Die Schweizer Unternehmen und öffentliche Einrichtun­\nschen Arbeitskräften   gen wie Spitäler und Pflegeheime werden weiterhin auf aus­\n                     ländische Arbeitskräfte angewiesen sein, um offene Stellen\n                    besetzen zu können. Die Zahl der Menschen, die in Pension\n                   gehen, ist bereits heute grösser als die Zahl jener, die neu in\n                 den Arbeitsmarkt eintreten.4 Hinzu kommt, dass immer mehr\n                       alte Menschen gepflegt werden müssen.5\n\nHerausforderungen        Das Bevölkerungswachstum erhöht die Nachfrage nach\nBevölkerungs-       Wohnraum. Dem begegnet der Bundesrat, indem er den Bau\nwachstum            günstiger Wohnungen fördert. Darüber hinaus geht er die\n                   Herausforderungen bei Raumplanung, Verkehr, Energie oder\n                 Umwelt mit einer Vielzahl von Massnahmen an. Dazu gehören\n                 etwa der Ausbau des Strassen- und Schienennetzes oder der\n                   Umweltschutz.\n\n\n\n\n\n                      3     21. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2025 (  seco.admin.ch/observatoriumsberichte)\n                      4     19. Bericht des Observatoriums zum Freizügigkeitsabkommen\n                            Schweiz – EU 2023 (  seco.admin.ch/observatoriumsberichte)\n                      5    «Bedarf an Alters- und Langzeitpflege in der Schweiz», Obsan\n                                Bericht 09/2025, Schweizerisches Gesundheitsobservatorium\n                             (Obsan) (  obsan.admin.ch > Publikationen)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31355,
+            "output_tokens": 272,
+            "inference_time_ms": 4889.221999999999
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "Turn contains questions only (inquiries about future job growth and content of voting booklet)."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "Turn contains questions only (inquiries about personnel search and measures in the booklet)."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "Turn contains questions only (inquiries about the impact on housing demand when population grows)."
+        },
+        {
+          "turn_id": "t007",
+          "reason": "Turn contains questions only (inquiries about federal council response and specific housing construction measures)."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Schauen wir als Nächstes auf den Arbeitsmarkt. In welchem Bereich des Gesundheitswesens wird es in Zukunft mehr Arbeit geben? Was steht dazu im Abstimmungsbüchlein?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Es müssen immer mehr alte Menschen gepflegt werden."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was bedeutet die Lage auf dem Arbeitsmarkt für die Suche nach Personal? Wo finden zum Beispiel Spitäler und Pflegeheime die nötigen Arbeitskräfte?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Die Schweizer Unternehmen und öffentliche Einrichtungen wie Spitäler und Pflegeheime werden weiterhin auf ausländische Arbeitskräfte angewiesen sein, um offene Stellen besetzen zu können."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Gehen wir von der Arbeit zum Wohnen. Wenn die Bevölkerung in der Schweiz wächst, welche Auswirkungen hat das auf die Nachfrage nach Wohnraum?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Das Bevölkerungswachstum erhöht die Nachfrage nach Wohnraum."
+    },
+    {
+      "id": "t007",
+      "speaker": "host",
+      "text": "Wie reagiert der Bundesrat auf diese Entwicklung? Gibt es eine konkrete Massnahme im Wohnungsbau, die er unterstützt?"
+    },
+    {
+      "id": "t008",
+      "speaker": "explainer",
+      "text": "Der Bundesrat fördert den Bau günstiger Wohnungen."
+    }
+  ],
+  "section": {
+    "title": "Praktische Bedeutung",
+    "brief": "Explain who is affected and source-supported practical consequences; distinguish forecasts from facts.",
+    "previous_dialogue": [],
+    "target_words": 140
+  }
+}

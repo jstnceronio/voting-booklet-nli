@@ -1,0 +1,326 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1084,
+        "output_tokens": 389,
+        "inference_time_ms": 6471.436
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"Turn is a question about official voting recommendations, containing no factual assertions about the proposal or authorities.\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        {\n          \"text\": \"Das Initiativkomitee empfiehlt ein Ja zur Nachhaltigkeitsinitiative.\"\n        }\n      ],\n      \"reason\": \"Turn contains a factual assertion about recommendation attributed to the Initiativkomitee.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"Turn is a question asking for recommendations from Bundesrat and Parlament, containing no factual assertions.\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        {\n          \"text\": \"Bundesrat und Parlament empfehlen, die Nachhaltigkeitsinitiative abzulehnen. Aus ihrer Sicht bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz.\"\n        }\n      ],\n      \"reason\": \"Turn contains factual assertions attributing recommendations and negative characterization of the initiative to Bundesrat and Parlament.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"Turn is a question about measures to react to population growth, containing no factual assertions.\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        {\n          \"text\": \"Der Bundesrat will das inländische Potenzial an Arbeitskräften besser ausschöpfen, den gemeinnützigen Wohnungsbau fördern und die Zahl der Asylgesuche deutlich reduzieren.\"\n        }\n      ],\n      \"reason\": \"Turn contains factual assertions about measures proposed by the Bundesrat.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Wir haben die Argumente beider Seiten gehört. Wie lauten nun die offiziellen Empfehlungen zur Abstimmung über die Nachhaltigkeitsinitiative? Beginnen wir beim Initiativkomitee."
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Das Initiativkomitee empfiehlt ein Ja zur Nachhaltigkeitsinitiative."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Und wenn ich mich jetzt an Bundesrat und Parlament orientieren möchte, was empfehlen diese beiden den Stimmberechtigten?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Bundesrat und Parlament empfehlen, die Nachhaltigkeitsinitiative abzulehnen. Aus ihrer Sicht bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Wie will der Bundesrat denn auf die Herausforderungen des Bevölkerungswachstums reagieren? Welche Massnahmen führt er an?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Der Bundesrat will das inländische Potenzial an Arbeitskräften besser ausschöpfen, den gemeinnützigen Wohnungsbau fördern und die Zahl der Asylgesuche deutlich reduzieren."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Das Initiativkomitee empfiehlt ein Ja zur Nachhaltigkeitsinitiative.",
+          "quote": "Das Initiativkomitee empfiehlt ein Ja zur Nachhaltigkeitsinitiative.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 17,
+              "text": "                                                                                       17\n\n\n\nKeine                    Die Nachhaltigkeits-Initiative sorgt für eine vernünftige\n10-Millionen-       Zuwanderung: Die ständige Wohnbevölkerung darf bis 2050\nSchweiz             die 10-Millionen-Grenze nicht überschreiten. Das heisst:\n                      Es könnten immer noch rund 40  000 Personen und Fachkräfte\n                   pro Jahr einwandern.\n\nJa zu einer               Die Initiative verpflichtet die Politik zu einer massvollen\nnachhaltigen       Zuwanderung in die Schweiz:\nEntwicklung\n                           Ja zu einer nachhaltigen Bevölkerungsentwicklung statt\n                       zu einer ungebremsten Zuwanderung.\n\n                           Ja zum Schutz der Umwelt und der Landschaft.\n\n                           Ja zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                             (Nachhaltigkeitsinitiative)»\n\nEmpfehlung des        Darum empfiehlt das Initiativkomitee:\nInitiativkomitees\n         Ja\n\n                               nachhaltigkeitsinitiative.ch\n\n\n\n\n\n                      Der Text auf dieser Doppelseite stammt vom Initiativkomitee.\n                          Es ist für den Inhalt und die Wortwahl verantwortlich."
+            },
+            {
+              "page": 18,
+              "text": "18                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Bundesrat und Parlament\n\n                    Die Initiative gefährdet den Wohlstand, das Funktionieren der\n                      Gesellschaft, die innere Sicherheit und die humanitäre Tradi­\n                      tion der Schweiz. In politisch instabilen Zeiten ist die Schweiz\n                    auf verlässliche Partnerschaften angewiesen. Der Bundesrat\n                        will deshalb den bewährten bilateralen Weg mit der EU fort­\n                     führen. Auf das Bevölkerungswachstum reagiert er mit geziel­\n                    ten Massnahmen. Bundesrat und Parlament lehnen die Vor­\n                    lage insbesondere aus folgenden Gründen ab:\n\nWeniger                 Die Initiative schadet dem Wohlstand. Schweizer Unter­\nWohlstand        nehmen sind auf ausländische Arbeitskräfte angewiesen. Bei\n                     einer Begrenzung der ständigen Wohnbevölkerung könnten\n                         sie Arbeitskräfte nur noch eingeschränkt in der EU rekrutieren.\n                    Die Wirtschaft und der Wohlstand der Schweiz würden leiden.\n\nGesellschaftliche         Die Initiative gefährdet das Funktionieren der Gesell­\nProbleme             schaft. Spitäler und Pflegeheime könnten alte und kranke\n                 Menschen nicht mehr wie gewohnt behandeln und pflegen.\n                 Auch andere Branchen, z.B. das Baugewerbe, stünden vor\n                    grossen Pro­blemen; dies würde den Infrastrukturen schaden.\n\nUnsichere                Die Initiative gefährdet den bilateralen Weg mit der EU in\nBeziehungen         einer unsicheren Zeit. Der Bundesrat sieht darin ein grosses\nzur EU                 Risiko. Die EU ist die wichtigste politische und wirtschaftliche\n                     Partnerin der Schweiz. Deshalb will der Bundesrat den bilatera­\n                     len Weg fortführen und so den Wohlstand langfristig sichern.\n\nWeniger Sicherheit       Die Initiative würde den Kampf gegen Kriminalität und\n                     Terrorismus erschweren. Bei einer Beendigung der Schengen-\n                  Zusammenarbeit könnte die Schweiz nicht mehr auf Datenban­\n                  ken der EU zugreifen, die für den Schutz der Bevölkerung\n                     wichtig sind.\n\nMehr Asylgesuche        Die Schweiz müsste bei einem Wegfall des Dublin-Ab­\n                kommens mit mehr Asylgesuchen rechnen. Asylsuchende, die\n                       in einem EU-Staat abgewiesen wurden, könnten in der Schweiz\n                     ein neues Gesuch stellen. Bund und Kantone hätten im Asylbe­\n                       reich und bei der inneren Sicherheit jährliche Mehrkosten von\n                   hunderten Millionen Franken."
+            },
+            {
+              "page": 19,
+              "text": "                                                                                      19\n\n\n\nHumanitäre              Die Initiative gefährdet die humanitäre Tradition. Wenn\nTradition             die Schweiz Abkommen zum Schutz der Menschenrechte nicht\ngefährdet         mehr wie bisher respektieren würde, würde sie sich aussenpoli­\n                        tisch isolieren und ihre Glaubwürdigkeit verlieren.\n\nProbleme statt           Die Initiative schafft Probleme und liefert keine Lösun­\nLösungen           gen. Der Bundesrat hingegen geht die Herausforderungen des\n                   Bevölkerungswachstums an. Er will das inländische Potenzial\n                  an Arbeitskräften besser ausschöpfen, den gemeinnützigen\n                 Wohnungsbau fördern und die Zahl der Asylgesuche deutlich\n                     reduzieren. Im Paket Schweiz – EU (Bilaterale III) hat er eine\n                     Schutzklausel ausgehandelt, mit der die Zuwanderung bei\n                  schwerwiegenden Problemen vorübergehend eingeschränkt\n                 werden kann.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Nachhaltigkeitsinitiative abzulehnen.\nund Parlament\n        Nein\n\n                              admin.ch/nachhaltigkeitsinitiative"
+            },
+            {
+              "page": 33,
+              "text": "                                                                                    33\n\n\n\nArmeebestand           Die Armee wird in Zukunft voraussichtlich nicht über\nsichern            genügend Personal und insbesondere nicht über ausreichend\n                     Fachkräfte verfügen. Die Vorlage soll dazu führen, dass nicht\n                 mehr so viele gut ausgebildete Angehörige der Armee in den\n                        Zivildienst wechseln. Das trägt dazu bei, dass die Armee lang­\n                          fristig über genügend geeignete Soldaten und Kader verfügt.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Änderung des Zivildienstgesetzes anzunehmen.\nund Parlament\n         Ja\n\n                            admin.ch/aenderung-zivildienst"
+            },
+            {
+              "page": 32,
+              "text": "32                     Zweite Vorlage: Zivildienstgesetz\n\nArgumente  Bundesrat und Parlament\n\n                  Der Zivildienst ist die Ausnahme von der Regel, dass alle\n                   Schweizer Männer Militärdienst leisten müssen. Mit der Vor­\n                    lage wird dieser Grundsatz konsequent durchgesetzt. Vor\n                    allem die vielen späten Wechsel aus der Armee in den Zivil­\n                     dienst sind ein Problem, das gelöst werden soll. Zudem ist der\n                       Zivildienst heute zu attraktiv. Deshalb sollen Vorteile für\n                       Zivildienstpflichtige beseitigt werden. Bundesrat und Parla­\n                 ment befürworten die Vorlage insbesondere aus folgenden\n                   Gründen:\n\nMilitärdienst­            Die Verfassung ist klar: Es gibt keine freie Wahl zwischen\npflicht gilt             Militär- und Zivildienst. Der Zivildienst ist ein ziviler Ersatz­\n                      dienst für Personen, die aus Gewissensgründen keinen Militär­\n                      dienst leisten können. Die Vorlage stärkt diesen Grundsatz.\n\nLängere                    Zivildienstpflichtige weisen ihren Gewissenskonflikt\nDienstdauer        dadurch nach, dass sie im Zivildienst 1,5-mal so viele Dienstta­\n                  ge leisten, wie sie im Militär noch leisten müssten. Wenn je­\n               mand schon viele Diensttage im Militär geleistet hat, ist dieser\n                   Nachweis aber schwach, weil nur noch wenige zusätzliche\n                    Diensttage hinzukommen. Daher soll der Zivildienst neu min­\n                    destens 150 Diensttage dauern, auch wenn jemand spät in den\n                        Zivildienst wechselt. Das macht späte Wechsel aus der Armee\n                   weniger attraktiv als heute.\n\nBesserstellung              Zivildienstpflichtige können im heutigen System ihre\nverhindern           Einsätze flexibler planen, als dies im Militär der Fall ist. Medizi­\n                    ner und Medizinstudenten haben zudem einen Vorteil, weil sie\n                     ihren Zivildiensteinsatz für ihren Berufsweg oft besser nutzen\n                 können als einen Einsatz im Militär. Die Vorlage beseitigt diese\n                  unerwünschten Besserstellungen im Zivildienst."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31979,
+            "output_tokens": 719,
+            "inference_time_ms": 12652.633
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t004",
+          "text": "Bundesrat und Parlament empfehlen, die Nachhaltigkeitsinitiative abzulehnen. Aus ihrer Sicht bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz.",
+          "quote": "Bundesrat und Parlament empfehlen, die Nachhaltigkeitsinitiative abzulehnen. Aus ihrer Sicht bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 19,
+              "text": "                                                                                      19\n\n\n\nHumanitäre              Die Initiative gefährdet die humanitäre Tradition. Wenn\nTradition             die Schweiz Abkommen zum Schutz der Menschenrechte nicht\ngefährdet         mehr wie bisher respektieren würde, würde sie sich aussenpoli­\n                        tisch isolieren und ihre Glaubwürdigkeit verlieren.\n\nProbleme statt           Die Initiative schafft Probleme und liefert keine Lösun­\nLösungen           gen. Der Bundesrat hingegen geht die Herausforderungen des\n                   Bevölkerungswachstums an. Er will das inländische Potenzial\n                  an Arbeitskräften besser ausschöpfen, den gemeinnützigen\n                 Wohnungsbau fördern und die Zahl der Asylgesuche deutlich\n                     reduzieren. Im Paket Schweiz – EU (Bilaterale III) hat er eine\n                     Schutzklausel ausgehandelt, mit der die Zuwanderung bei\n                  schwerwiegenden Problemen vorübergehend eingeschränkt\n                 werden kann.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Nachhaltigkeitsinitiative abzulehnen.\nund Parlament\n        Nein\n\n                              admin.ch/nachhaltigkeitsinitiative"
+            },
+            {
+              "page": 5,
+              "text": "                                                                                      5\n\n\nAbstimmungsfrage Wollen Sie die Volksinitiative\n             «Keine 10-Millionen-Schweiz!\n               (Nachhaltigkeitsinitiative)» annehmen?\n\n\n\n\n\nEmpfehlung von\nBundesrat und        Nein\nParlament\n                      Aus Sicht von Bundesrat und Parlament bringt die Initia­\n                        tive Unsicherheit und gefährdet die Stabilität der Schweiz. Sie\n                    schadet der Wirtschaft, bedroht den Wohlstand und die innere\n                      Sicherheit und führt zu erheblichen Kosten für Bund und\n                   Kantone. Zudem stellt sie den bilateralen Weg mit der EU und\n                     die humanitäre Tradition in Frage.\n\n                              admin.ch/nachhaltigkeitsinitiative\n\n\nEmpfehlung des\nInitiativkomitees         Ja\n\n                       Das Komitee hält die Zuwanderung heute für massiv zu\n                    hoch. Sie führe zu Wohnungsnot, höheren Mieten, Zubetonie­\n                   rung der Landschaft, Stau und überfüllten Zügen, steigender\n                       Kriminalität, einem Gesundheitswesen am Anschlag und\n                    sinkender Bildungsqualität. Die Initiative beschränke die\n                 Zuwanderung auf ein vernünftiges Mass.\n\n                               nachhaltigkeitsinitiative.ch\n\nAbstimmung                                     123 Nein\nim Nationalrat                      67 Ja\n                     6 Enthaltungen\n\nAbstimmung               30 Nein\nim Ständerat          9 Ja\n                    5 Enthaltungen"
+            },
+            {
+              "page": 40,
+              "text": "               Bundesrat und Parlament empfehlen,\n           am 14. Juni 2026 wie folgt zu stimmen:\n\n\n                  Volksinitiative «Keine 10-Millionen-Schweiz!Nein      (Nachhaltigkeitsinitiative)»\n\n\n\n\n\n             Änderung des ZivildienstgesetzesJa\n\n\n\n\n\n                    VoteInfoVoteInfo\n                    DieDie AppApp zuzu denden AbstimmungenAbstimmungen\n                   MitMit ErklärvideosErklärvideos undund ResultatenResultaten"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30990,
+            "output_tokens": 135,
+            "inference_time_ms": 2806.1639999999998
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t006",
+          "text": "Der Bundesrat will das inländische Potenzial an Arbeitskräften besser ausschöpfen, den gemeinnützigen Wohnungsbau fördern und die Zahl der Asylgesuche deutlich reduzieren.",
+          "quote": "Der Bundesrat will das inländische Potenzial an Arbeitskräften besser ausschöpfen, den gemeinnützigen Wohnungsbau fördern und die Zahl der Asylgesuche deutlich reduzieren.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 18,
+              "text": "18                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Bundesrat und Parlament\n\n                    Die Initiative gefährdet den Wohlstand, das Funktionieren der\n                      Gesellschaft, die innere Sicherheit und die humanitäre Tradi­\n                      tion der Schweiz. In politisch instabilen Zeiten ist die Schweiz\n                    auf verlässliche Partnerschaften angewiesen. Der Bundesrat\n                        will deshalb den bewährten bilateralen Weg mit der EU fort­\n                     führen. Auf das Bevölkerungswachstum reagiert er mit geziel­\n                    ten Massnahmen. Bundesrat und Parlament lehnen die Vor­\n                    lage insbesondere aus folgenden Gründen ab:\n\nWeniger                 Die Initiative schadet dem Wohlstand. Schweizer Unter­\nWohlstand        nehmen sind auf ausländische Arbeitskräfte angewiesen. Bei\n                     einer Begrenzung der ständigen Wohnbevölkerung könnten\n                         sie Arbeitskräfte nur noch eingeschränkt in der EU rekrutieren.\n                    Die Wirtschaft und der Wohlstand der Schweiz würden leiden.\n\nGesellschaftliche         Die Initiative gefährdet das Funktionieren der Gesell­\nProbleme             schaft. Spitäler und Pflegeheime könnten alte und kranke\n                 Menschen nicht mehr wie gewohnt behandeln und pflegen.\n                 Auch andere Branchen, z.B. das Baugewerbe, stünden vor\n                    grossen Pro­blemen; dies würde den Infrastrukturen schaden.\n\nUnsichere                Die Initiative gefährdet den bilateralen Weg mit der EU in\nBeziehungen         einer unsicheren Zeit. Der Bundesrat sieht darin ein grosses\nzur EU                 Risiko. Die EU ist die wichtigste politische und wirtschaftliche\n                     Partnerin der Schweiz. Deshalb will der Bundesrat den bilatera­\n                     len Weg fortführen und so den Wohlstand langfristig sichern.\n\nWeniger Sicherheit       Die Initiative würde den Kampf gegen Kriminalität und\n                     Terrorismus erschweren. Bei einer Beendigung der Schengen-\n                  Zusammenarbeit könnte die Schweiz nicht mehr auf Datenban­\n                  ken der EU zugreifen, die für den Schutz der Bevölkerung\n                     wichtig sind.\n\nMehr Asylgesuche        Die Schweiz müsste bei einem Wegfall des Dublin-Ab­\n                kommens mit mehr Asylgesuchen rechnen. Asylsuchende, die\n                       in einem EU-Staat abgewiesen wurden, könnten in der Schweiz\n                     ein neues Gesuch stellen. Bund und Kantone hätten im Asylbe­\n                       reich und bei der inneren Sicherheit jährliche Mehrkosten von\n                   hunderten Millionen Franken."
+            },
+            {
+              "page": 19,
+              "text": "                                                                                      19\n\n\n\nHumanitäre              Die Initiative gefährdet die humanitäre Tradition. Wenn\nTradition             die Schweiz Abkommen zum Schutz der Menschenrechte nicht\ngefährdet         mehr wie bisher respektieren würde, würde sie sich aussenpoli­\n                        tisch isolieren und ihre Glaubwürdigkeit verlieren.\n\nProbleme statt           Die Initiative schafft Probleme und liefert keine Lösun­\nLösungen           gen. Der Bundesrat hingegen geht die Herausforderungen des\n                   Bevölkerungswachstums an. Er will das inländische Potenzial\n                  an Arbeitskräften besser ausschöpfen, den gemeinnützigen\n                 Wohnungsbau fördern und die Zahl der Asylgesuche deutlich\n                     reduzieren. Im Paket Schweiz – EU (Bilaterale III) hat er eine\n                     Schutzklausel ausgehandelt, mit der die Zuwanderung bei\n                  schwerwiegenden Problemen vorübergehend eingeschränkt\n                 werden kann.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Nachhaltigkeitsinitiative abzulehnen.\nund Parlament\n        Nein\n\n                              admin.ch/nachhaltigkeitsinitiative"
+            },
+            {
+              "page": 20,
+              "text": "20                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n         Abstimmungstext\n\n                   Bundesbeschluss\n                     zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                       (Nachhaltigkeitsinitiative)»\n\n               vom 19. Dezember 2025\n\n\n       Die Bundesversammlung der Schweizerischen Eidgenossenschaft,\n        gestützt auf Artikel 139 Absatz 5 der Bundesverfassung1,\n       nach Prüfung der am 3. April 20242 eingereichten Volksinitiative\n      «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)»,\n       nach Einsicht in die Botschaft des Bundesrates vom 21. März 20253,\n        beschliesst:\n\n\n       Art. 1\n         1 Die Volksinitiative vom 3. April 2024 «Keine 10-Millionen-Schweiz! (Nachhaltig-\n        keitsinitiative)» ist gültig und wird Volk und Ständen zur Abstimmung unterbreitet.\n         2 Sie lautet:\n\n       Die Bundesverfassung wird wie folgt geändert:\n\n        Art. 73a       Nachhaltige Bevölkerungsentwicklung\n         1 Die ständige Wohnbevölkerung der Schweiz darf zehn Millionen Menschen vor dem\n        Jahr 2050 nicht überschreiten. Ab 2050 kann der Bundesrat den Grenzwert jährlich\n       durch Verordnung um den Geburtenüberschuss anpassen. Der Bund stellt sicher, dass\n       der Grenzwert eingehalten wird.\n         2 Bund und Kantone treffen im Rahmen ihrer Zuständigkeiten Massnahmen für eine\n       nachhaltige Bevölkerungsentwicklung, insbesondere zum Schutz der Umwelt und im\n        Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen, der Leistungs-\n        fähigkeit der Infrastrukturen, der Gesundheitsversorgung und der schweizerischen\n       Sozialversicherungen.\n         3 Die ständige Wohnbevölkerung umfasst alle schweizerischen Staatsangehörigen mit\n      einem Hauptwohnsitz in der Schweiz sowie alle ausländischen Staatsangehörigen mit\n      einem Aufenthaltstitel für mindestens zwölf Monate oder mit einer Aufenthaltsdauer\n        in der Schweiz von mindestens zwölf Monaten.\n\n\n\n         1   SR 101\n         2   BBl 2024 1036\n         3   BBl 2025 1262"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31661,
+            "output_tokens": 1955,
+            "inference_time_ms": 31975.989
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "Turn is a question about official voting recommendations, containing no factual assertions about the proposal or authorities."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "Turn is a question asking for recommendations from Bundesrat and Parlament, containing no factual assertions."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "Turn is a question about measures to react to population growth, containing no factual assertions."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Wir haben die Argumente beider Seiten gehört. Wie lauten nun die offiziellen Empfehlungen zur Abstimmung über die Nachhaltigkeitsinitiative? Beginnen wir beim Initiativkomitee."
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Das Initiativkomitee empfiehlt ein Ja zur Nachhaltigkeitsinitiative."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Und wenn ich mich jetzt an Bundesrat und Parlament orientieren möchte, was empfehlen diese beiden den Stimmberechtigten?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Bundesrat und Parlament empfehlen, die Nachhaltigkeitsinitiative abzulehnen. Aus ihrer Sicht bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Wie will der Bundesrat denn auf die Herausforderungen des Bevölkerungswachstums reagieren? Welche Massnahmen führt er an?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Der Bundesrat will das inländische Potenzial an Arbeitskräften besser ausschöpfen, den gemeinnützigen Wohnungsbau fördern und die Zahl der Asylgesuche deutlich reduzieren."
+    }
+  ],
+  "section": {
+    "title": "Offizielle Empfehlungen",
+    "brief": "State the official recommendations and their source-supported reasoning; distinguish the positions.",
+    "previous_dialogue": [],
+    "target_words": 140
+  }
+}

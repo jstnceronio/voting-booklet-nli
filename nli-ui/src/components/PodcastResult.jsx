@@ -5,10 +5,15 @@ import { active, formatDuration, podcastStages } from '../api.js';
 import { Alert, AlertDescription } from './ui/alert';
 import { Button } from './ui/button';
 
-const stages = [
+const legacyStages = [
   { id: 'dialogue', title: 'Dialog schreiben' },
   { id: 'audio', title: 'Audio aufnehmen' },
   { id: 'review', title: 'Aussagen prüfen' },
+];
+
+const verifiedStages = [
+  { id: 'verification', title: 'Dialog schreiben und prüfen' },
+  { id: 'audio', title: 'Audio aufnehmen' },
 ];
 
 export function PodcastResult({ job, onResume, onRetry, canStart }) {
@@ -24,6 +29,7 @@ export function PodcastResult({ job, onResume, onRetry, canStart }) {
   }
 
   const audio = job.artifacts['podcast.wav'];
+  const stages = job.strict || job.stage === 'verification' ? verifiedStages : legacyStages;
   const currentStage = stages.findIndex(stage => stage.id === job.stage);
   const failed = ['failed', 'interrupted'].includes(job.status);
   let message = podcastStages[job.stage] || 'Der Auftrag wird vorbereitet.';

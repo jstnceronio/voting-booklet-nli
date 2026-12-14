@@ -1,0 +1,381 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1076,
+        "output_tokens": 429,
+        "inference_time_ms": 6812.067
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"The turn is a question asking for a summary of effects, not a factual assertion.\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        \"Die Initiative verlangt, dass die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten darf.\"\n      ],\n      \"reason\": \"This sentence states a specific condition and quantity proposed by the initiative, which is a factual assertion about the proposal's content.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"The turn is a question asking about the primary concern of supporters; it contains no factual assertions.\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        \"Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen.\"\n      ],\n      \"reason\": \"This sentence attributes a specific purpose and motivation to the proposers of the initiative, which is a factual assertion regarding the initiative's stated goals.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"The turn is a question asking for reasoning behind a recommendation; it contains no factual assertions.\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        \"Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit.\",\n        \"Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage.\"\n      ],\n      \"reason\": \"These sentences present factual claims about the stated consequences of the initiative from the perspective of the Federal Council and Parliament, including economic impact, threats to prosperity and security, and foreign policy implications.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Fassen wir zusammen. Was würde sich mit einem Ja zur Nachhaltigkeitsinitiative für die ständige Wohnbevölkerung der Schweiz ändern?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Die Initiative verlangt, dass die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten darf."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Welches Anliegen steht für die Befürworterinnen und Befürworter im Vordergrund?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Und wie begründen Bundesrat und Parlament ihre Empfehlung für ein Nein?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit. Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Die Initiative verlangt, dass die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten darf.",
+          "quote": "Die Initiative verlangt, dass die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten darf.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 11,
+              "text": "                                                                                         11\n\n\n\nForderungen             Die Initiative «Keine 10-Millionen-Schweiz! (Nachhaltig­\nder Initiative          keitsinitiative)» verlangt, die ständige Wohnbevölkerung\nBis 2050 maximal     zu begrenzen: Sie darf vor 2050 10 Millionen Menschen nicht\n10 Millionen          überschreiten. Die Initiantinnen und Initianten wollen die\nMenschen          Zuwanderung zum Schutz der Umwelt und im Interesse der\n                   dauerhaften Erhaltung der natürlichen Lebensgrundlagen\n                  begrenzen und die Leistungsfähigkeit der Infrastrukturen, der\n                   Gesundheitsversorgung sowie der Sozialversicherungen erhal­\n                      ten. Bund und Kantone müssen nach Annahme der Initiative\n                 Massnahmen ergreifen, insbesondere wenn gewisse Grenzwer­\n                      te überschritten werden.\n\nMassnahmen          Wenn vor 2050 die ständige Wohnbevölkerung der\nbei 9,5 Millionen      Schweiz die 9,5-Millionen-Grenze überschreitet, sieht die\nMenschen              Initiative Folgendes vor:\n                     –    Der Bundesrat und das Parlament müssen insbesondere\n                      im Asylbereich und beim Familiennachzug handeln.\n                      Welche weiteren Massnahmen ergriffen werden müssen,\n                             präzisiert die Initiative nicht.\n                     –    Vorläufig aufgenommene Personen dürfen keine Aufent­\n                              halts- oder Niederlassungsbewilligung und auch kein\n                        anderes Bleiberecht mehr erhalten und können sich auch\n                           nicht einbürgern lassen.\n                     –    Der Bundesrat muss bei internationalen Abkommen, die\n                   zum Bevölkerungswachstum beitragen, Ausnahme- oder\n                          Schutzklauseln anrufen oder aushandeln oder diese\n                   Abkommen neu verhandeln. Davon könnten zum Beispiel\n                         das Abkommen über die Personenfreizügigkeit mit der\n                         EU, die Europäische Menschenrechtskonvention, die\n                        Genfer Flüchtlingskonvention oder die UNO-Kinderrechts­\n                        konvention betroffen sein."
+            },
+            {
+              "page": 12,
+              "text": "12                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n                      Gemäss Vorausschätzungen des Bundes dürfte die\n                    Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschrit­\n                    ten werden.6\n\nMassnahmen          Wenn die ständige Wohnbevölkerung der Schweiz die\nbei 10 Millionen       10-Millionen-Grenze überschreitet, sieht die Initiative Folgen­\nMenschen           des vor:\n                     –    Bundesrat und Parlament müssen alle zur Verfügung\n                        stehenden Massnahmen ergreifen, damit die ständige\n                      Wohnbevölkerung wieder unter die 10-Millionen-Grenze\n                                    fällt.\n                     –    Internationale Abkommen, die zum Bevölkerungswachs­\n                    tum beitragen, müssen auf den nächstmöglichen Termin\n                        gekündigt werden.\n\n                   Ab 2050 kann der Bundesrat den Grenzwert von\n                   10 Millionen um einen allfälligen Geburtenüberschuss erhöhen.\n\nKündigung                     Falls die ständige Wohnbevölkerung zwei Jahre nach dem\nder Personen-         erstmaligen Überschreiten der 10-Millionen-Grenze noch\nfreizügigkeit        immer über diesem Wert liegt, muss das Abkommen über die\n                     Personenfreizügigkeit mit der EU gekündigt werden. Die\n                   Schweiz könnte von einer Kündigung absehen, wenn bis dahin\n                 Ausnahme- oder Schutzklauseln angewendet oder angerufen\n                 werden konnten, mit denen die Einhaltung dieser 10-Millionen-\n                   Grenze erreicht wird.\n\n\n\n\n\n                      6    Das Bundesamt für Statistik berechnet jeweils drei Szenarien zur\n                             Bevölkerungsentwicklung. Das Referenzszenario schreibt die\n                            Entwicklungen der letzten Jahre fort und gemäss diesem Szenario\n                              dürfte die Schwelle von 9,5 Millionen im Jahr 2031 überschritten\n                            werden. Das «hohe» Szenario enthält mehr Annahmen, die zu einem\n                               stärkeren Bevölkerungswachstum führen würden, und das «tiefe»\n                              Szenario solche, die zu einem geringeren Bevölkerungswachstum\n                               führen. «Szenarien zur Bevölkerungsentwicklung der Schweiz»,\n                          Bundesamt für Statistik, April 2025 (  bfs.admin.ch > Statistiken >\n                            Bevölkerung > Zukünftige Entwicklung > Schweiz-Szenarien)"
+            },
+            {
+              "page": 17,
+              "text": "                                                                                       17\n\n\n\nKeine                    Die Nachhaltigkeits-Initiative sorgt für eine vernünftige\n10-Millionen-       Zuwanderung: Die ständige Wohnbevölkerung darf bis 2050\nSchweiz             die 10-Millionen-Grenze nicht überschreiten. Das heisst:\n                      Es könnten immer noch rund 40  000 Personen und Fachkräfte\n                   pro Jahr einwandern.\n\nJa zu einer               Die Initiative verpflichtet die Politik zu einer massvollen\nnachhaltigen       Zuwanderung in die Schweiz:\nEntwicklung\n                           Ja zu einer nachhaltigen Bevölkerungsentwicklung statt\n                       zu einer ungebremsten Zuwanderung.\n\n                           Ja zum Schutz der Umwelt und der Landschaft.\n\n                           Ja zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                             (Nachhaltigkeitsinitiative)»\n\nEmpfehlung des        Darum empfiehlt das Initiativkomitee:\nInitiativkomitees\n         Ja\n\n                               nachhaltigkeitsinitiative.ch\n\n\n\n\n\n                      Der Text auf dieser Doppelseite stammt vom Initiativkomitee.\n                          Es ist für den Inhalt und die Wortwahl verantwortlich."
+            },
+            {
+              "page": 18,
+              "text": "18                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Bundesrat und Parlament\n\n                    Die Initiative gefährdet den Wohlstand, das Funktionieren der\n                      Gesellschaft, die innere Sicherheit und die humanitäre Tradi­\n                      tion der Schweiz. In politisch instabilen Zeiten ist die Schweiz\n                    auf verlässliche Partnerschaften angewiesen. Der Bundesrat\n                        will deshalb den bewährten bilateralen Weg mit der EU fort­\n                     führen. Auf das Bevölkerungswachstum reagiert er mit geziel­\n                    ten Massnahmen. Bundesrat und Parlament lehnen die Vor­\n                    lage insbesondere aus folgenden Gründen ab:\n\nWeniger                 Die Initiative schadet dem Wohlstand. Schweizer Unter­\nWohlstand        nehmen sind auf ausländische Arbeitskräfte angewiesen. Bei\n                     einer Begrenzung der ständigen Wohnbevölkerung könnten\n                         sie Arbeitskräfte nur noch eingeschränkt in der EU rekrutieren.\n                    Die Wirtschaft und der Wohlstand der Schweiz würden leiden.\n\nGesellschaftliche         Die Initiative gefährdet das Funktionieren der Gesell­\nProbleme             schaft. Spitäler und Pflegeheime könnten alte und kranke\n                 Menschen nicht mehr wie gewohnt behandeln und pflegen.\n                 Auch andere Branchen, z.B. das Baugewerbe, stünden vor\n                    grossen Pro­blemen; dies würde den Infrastrukturen schaden.\n\nUnsichere                Die Initiative gefährdet den bilateralen Weg mit der EU in\nBeziehungen         einer unsicheren Zeit. Der Bundesrat sieht darin ein grosses\nzur EU                 Risiko. Die EU ist die wichtigste politische und wirtschaftliche\n                     Partnerin der Schweiz. Deshalb will der Bundesrat den bilatera­\n                     len Weg fortführen und so den Wohlstand langfristig sichern.\n\nWeniger Sicherheit       Die Initiative würde den Kampf gegen Kriminalität und\n                     Terrorismus erschweren. Bei einer Beendigung der Schengen-\n                  Zusammenarbeit könnte die Schweiz nicht mehr auf Datenban­\n                  ken der EU zugreifen, die für den Schutz der Bevölkerung\n                     wichtig sind.\n\nMehr Asylgesuche        Die Schweiz müsste bei einem Wegfall des Dublin-Ab­\n                kommens mit mehr Asylgesuchen rechnen. Asylsuchende, die\n                       in einem EU-Staat abgewiesen wurden, könnten in der Schweiz\n                     ein neues Gesuch stellen. Bund und Kantone hätten im Asylbe­\n                       reich und bei der inneren Sicherheit jährliche Mehrkosten von\n                   hunderten Millionen Franken."
+            },
+            {
+              "page": 20,
+              "text": "20                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n         Abstimmungstext\n\n                   Bundesbeschluss\n                     zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                       (Nachhaltigkeitsinitiative)»\n\n               vom 19. Dezember 2025\n\n\n       Die Bundesversammlung der Schweizerischen Eidgenossenschaft,\n        gestützt auf Artikel 139 Absatz 5 der Bundesverfassung1,\n       nach Prüfung der am 3. April 20242 eingereichten Volksinitiative\n      «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)»,\n       nach Einsicht in die Botschaft des Bundesrates vom 21. März 20253,\n        beschliesst:\n\n\n       Art. 1\n         1 Die Volksinitiative vom 3. April 2024 «Keine 10-Millionen-Schweiz! (Nachhaltig-\n        keitsinitiative)» ist gültig und wird Volk und Ständen zur Abstimmung unterbreitet.\n         2 Sie lautet:\n\n       Die Bundesverfassung wird wie folgt geändert:\n\n        Art. 73a       Nachhaltige Bevölkerungsentwicklung\n         1 Die ständige Wohnbevölkerung der Schweiz darf zehn Millionen Menschen vor dem\n        Jahr 2050 nicht überschreiten. Ab 2050 kann der Bundesrat den Grenzwert jährlich\n       durch Verordnung um den Geburtenüberschuss anpassen. Der Bund stellt sicher, dass\n       der Grenzwert eingehalten wird.\n         2 Bund und Kantone treffen im Rahmen ihrer Zuständigkeiten Massnahmen für eine\n       nachhaltige Bevölkerungsentwicklung, insbesondere zum Schutz der Umwelt und im\n        Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen, der Leistungs-\n        fähigkeit der Infrastrukturen, der Gesundheitsversorgung und der schweizerischen\n       Sozialversicherungen.\n         3 Die ständige Wohnbevölkerung umfasst alle schweizerischen Staatsangehörigen mit\n      einem Hauptwohnsitz in der Schweiz sowie alle ausländischen Staatsangehörigen mit\n      einem Aufenthaltstitel für mindestens zwölf Monate oder mit einer Aufenthaltsdauer\n        in der Schweiz von mindestens zwölf Monaten.\n\n\n\n         1   SR 101\n         2   BBl 2024 1036\n         3   BBl 2025 1262"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 32615,
+            "output_tokens": 1255,
+            "inference_time_ms": 20945.968999999997
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t004",
+          "text": "Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen.",
+          "quote": "Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 11,
+              "text": "                                                                                         11\n\n\n\nForderungen             Die Initiative «Keine 10-Millionen-Schweiz! (Nachhaltig­\nder Initiative          keitsinitiative)» verlangt, die ständige Wohnbevölkerung\nBis 2050 maximal     zu begrenzen: Sie darf vor 2050 10 Millionen Menschen nicht\n10 Millionen          überschreiten. Die Initiantinnen und Initianten wollen die\nMenschen          Zuwanderung zum Schutz der Umwelt und im Interesse der\n                   dauerhaften Erhaltung der natürlichen Lebensgrundlagen\n                  begrenzen und die Leistungsfähigkeit der Infrastrukturen, der\n                   Gesundheitsversorgung sowie der Sozialversicherungen erhal­\n                      ten. Bund und Kantone müssen nach Annahme der Initiative\n                 Massnahmen ergreifen, insbesondere wenn gewisse Grenzwer­\n                      te überschritten werden.\n\nMassnahmen          Wenn vor 2050 die ständige Wohnbevölkerung der\nbei 9,5 Millionen      Schweiz die 9,5-Millionen-Grenze überschreitet, sieht die\nMenschen              Initiative Folgendes vor:\n                     –    Der Bundesrat und das Parlament müssen insbesondere\n                      im Asylbereich und beim Familiennachzug handeln.\n                      Welche weiteren Massnahmen ergriffen werden müssen,\n                             präzisiert die Initiative nicht.\n                     –    Vorläufig aufgenommene Personen dürfen keine Aufent­\n                              halts- oder Niederlassungsbewilligung und auch kein\n                        anderes Bleiberecht mehr erhalten und können sich auch\n                           nicht einbürgern lassen.\n                     –    Der Bundesrat muss bei internationalen Abkommen, die\n                   zum Bevölkerungswachstum beitragen, Ausnahme- oder\n                          Schutzklauseln anrufen oder aushandeln oder diese\n                   Abkommen neu verhandeln. Davon könnten zum Beispiel\n                         das Abkommen über die Personenfreizügigkeit mit der\n                         EU, die Europäische Menschenrechtskonvention, die\n                        Genfer Flüchtlingskonvention oder die UNO-Kinderrechts­\n                        konvention betroffen sein."
+            },
+            {
+              "page": 16,
+              "text": "16                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Initiativkomitee\n\n                   Wir alle sehen und spüren die Folgen der massiven Zuwande­\n                     rung: Wohnungsnot, die Mieten werden immer teurer. Die\n                   Zubetonierung der Landschaft. Stau und überfüllte Züge.\n                    Steigende Kriminalität. Das Gesundheitswesen ist am Anschlag.\n                       In den Schulen sinkt die Bildungsqualität. Viele fühlen sich\n                 zunehmend fremd im eigenen Land.\n\nSehr hohe               Die Schweiz hatte Ende 2025 rund 9,1 Millionen Einwoh­\nZuwanderung       nerinnen und Einwohner. Die ständige Wohnbevölkerung hat\n                     innerhalb von 12 Jahren um 1 Million Menschen zugenommen.\n                  Der Hauptgrund ist die massive Zuwanderung. Aktuell kom­\n               men pro Jahr über 100  000 Personen zusätzlich in die Schweiz:\n                    aus der EU, aus Drittstaaten oder über das Asylsystem: viele\n                    aus fremden, islamischen Kulturen. Viele wandern in unseren\n                       Sozialstaat ein. Meldungen über Einbrüche, Gewaltverbrechen\n                 und Messerangriffe sind alltäglich geworden.\n\nWohnungsnot            Die Mieten werden immer teurer. Die meisten Schweize­\n                    rinnen und Schweizer können sich kein Wohneigentum mehr\n                       leisten – obwohl viel mehr gebaut wird. Für die Wohnungsnot\n                             ist die massive Zuwanderung hauptverantwortlich.\n\nNatur und             Auch das Landschaftsbild verändert sich. Unsere schöne\nLandwirtschaft      Schweiz wird jeden Tag mehr und mehr zubetoniert. Grün­\nunter Druck          flächen und Wiesen verschwinden. Es wird immer enger und\n                  höher gebaut. Natur und Ökologie sind unter Druck.\n                    Die Lebensqualität nimmt ab.\n\nSchule am               Die Schweiz war immer stolz auf ihr Bildungssystem. Doch\nAnschlag             die Entwicklung an den Schulen bereitet grosse Sorgen. Studien\n                     zeigen: Je mehr fremdsprachige Kinder in einer Schulklasse\n                        sind, desto tiefer ist das durchschnittliche Bildungsniveau. Ein\n                       Viertel der Schweizer Schulabgängerinnen und -abgänger\n                  kann nicht richtig lesen.\n\nZuwanderung            Die Zuwanderung sorgt für noch mehr Zuwanderung.\nverschärft            100  000 Zuwanderinnen und Zuwanderer brauchen zusätzlich\nFachkräftemangel   rund 45  000 Wohnungen und rund 2200 Ärztinnen, Ärzte und\n                    Pflegende. Jahr für Jahr. Diese Endlosspirale ist nicht\n                      nachhaltig."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31291,
+            "output_tokens": 807,
+            "inference_time_ms": 13993.925
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t006",
+          "text": "Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit.",
+          "quote": "Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit. Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 18,
+              "text": "18                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Bundesrat und Parlament\n\n                    Die Initiative gefährdet den Wohlstand, das Funktionieren der\n                      Gesellschaft, die innere Sicherheit und die humanitäre Tradi­\n                      tion der Schweiz. In politisch instabilen Zeiten ist die Schweiz\n                    auf verlässliche Partnerschaften angewiesen. Der Bundesrat\n                        will deshalb den bewährten bilateralen Weg mit der EU fort­\n                     führen. Auf das Bevölkerungswachstum reagiert er mit geziel­\n                    ten Massnahmen. Bundesrat und Parlament lehnen die Vor­\n                    lage insbesondere aus folgenden Gründen ab:\n\nWeniger                 Die Initiative schadet dem Wohlstand. Schweizer Unter­\nWohlstand        nehmen sind auf ausländische Arbeitskräfte angewiesen. Bei\n                     einer Begrenzung der ständigen Wohnbevölkerung könnten\n                         sie Arbeitskräfte nur noch eingeschränkt in der EU rekrutieren.\n                    Die Wirtschaft und der Wohlstand der Schweiz würden leiden.\n\nGesellschaftliche         Die Initiative gefährdet das Funktionieren der Gesell­\nProbleme             schaft. Spitäler und Pflegeheime könnten alte und kranke\n                 Menschen nicht mehr wie gewohnt behandeln und pflegen.\n                 Auch andere Branchen, z.B. das Baugewerbe, stünden vor\n                    grossen Pro­blemen; dies würde den Infrastrukturen schaden.\n\nUnsichere                Die Initiative gefährdet den bilateralen Weg mit der EU in\nBeziehungen         einer unsicheren Zeit. Der Bundesrat sieht darin ein grosses\nzur EU                 Risiko. Die EU ist die wichtigste politische und wirtschaftliche\n                     Partnerin der Schweiz. Deshalb will der Bundesrat den bilatera­\n                     len Weg fortführen und so den Wohlstand langfristig sichern.\n\nWeniger Sicherheit       Die Initiative würde den Kampf gegen Kriminalität und\n                     Terrorismus erschweren. Bei einer Beendigung der Schengen-\n                  Zusammenarbeit könnte die Schweiz nicht mehr auf Datenban­\n                  ken der EU zugreifen, die für den Schutz der Bevölkerung\n                     wichtig sind.\n\nMehr Asylgesuche        Die Schweiz müsste bei einem Wegfall des Dublin-Ab­\n                kommens mit mehr Asylgesuchen rechnen. Asylsuchende, die\n                       in einem EU-Staat abgewiesen wurden, könnten in der Schweiz\n                     ein neues Gesuch stellen. Bund und Kantone hätten im Asylbe­\n                       reich und bei der inneren Sicherheit jährliche Mehrkosten von\n                   hunderten Millionen Franken."
+            },
+            {
+              "page": 19,
+              "text": "                                                                                      19\n\n\n\nHumanitäre              Die Initiative gefährdet die humanitäre Tradition. Wenn\nTradition             die Schweiz Abkommen zum Schutz der Menschenrechte nicht\ngefährdet         mehr wie bisher respektieren würde, würde sie sich aussenpoli­\n                        tisch isolieren und ihre Glaubwürdigkeit verlieren.\n\nProbleme statt           Die Initiative schafft Probleme und liefert keine Lösun­\nLösungen           gen. Der Bundesrat hingegen geht die Herausforderungen des\n                   Bevölkerungswachstums an. Er will das inländische Potenzial\n                  an Arbeitskräften besser ausschöpfen, den gemeinnützigen\n                 Wohnungsbau fördern und die Zahl der Asylgesuche deutlich\n                     reduzieren. Im Paket Schweiz – EU (Bilaterale III) hat er eine\n                     Schutzklausel ausgehandelt, mit der die Zuwanderung bei\n                  schwerwiegenden Problemen vorübergehend eingeschränkt\n                 werden kann.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Nachhaltigkeitsinitiative abzulehnen.\nund Parlament\n        Nein\n\n                              admin.ch/nachhaltigkeitsinitiative"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31028,
+            "output_tokens": 475,
+            "inference_time_ms": 8362.926
+          }
+        },
+        {
+          "id": "c004",
+          "turn_id": "t006",
+          "text": "Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage.",
+          "quote": "Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit. Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 14,
+              "text": "14                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nWegfall von               Die Kündigung der Personenfreizügigkeit würde auch die\nSchengen/Dublin      Beteiligung der Schweiz an den Schengen- und Dublin-Abkom­\n               men der EU gefährden. Deren Wegfall hätte weitreichende\n                  Auswirkungen für den Asylbereich und für die innere Sicher­\n                      heit der Schweiz:\n                     –    Anders als heute müsste die Schweiz Verfahren für Asyl­\n                       suchende durchführen, die bereits in der EU um Asyl\n                          ersucht haben. Die Schweiz könnte diese Asylsuchenden\n                           nicht mehr in andere europäische Staaten überstellen.\n                         Asylsuchende, die in einem EU-Land abgewiesen wurden,\n                       könnten in der Schweiz zudem ein zweites Gesuch stellen.\n                         Die Schweiz müsste deshalb voraussichtlich mehr Asylver­\n                         fahren durchführen.\n                     –    Die Schweizer Polizei- und Grenzschutzbehörden hätten\n                        keinen Zugang mehr zu den europäischen Sicherheits-\n                     und Fahndungsdatenbanken, die heute zentrale Instru­\n                     mente für die innere Sicherheit sind.\n\n                      Im Asylbereich, bei der inneren Sicherheit und beim\n                    Grenzschutz wäre mit mehr Aufwand und zusätzlichen Kosten\n                  von mehreren hundert Millionen Franken pro Jahr zu rechnen.8\n\nSchwächung           Wenn die Schweiz Abkommen zum Schutz der Menschen­\nMenschenrechte       rechte neu aushandeln oder kündigen müsste, könnte das zum\n                   Bruch mit der humanitären Tradition und zur aussenpolitischen\n                      Isolierung der Schweiz führen. Das Ansehen der Schweiz in\n                    der Welt könnte beeinträchtigt und ihre Glaubwürdigkeit in\n                    Frage gestellt werden.\n\n\n\n\n\n                      8     «Die volkswirtschaftlichen und finanziellen Auswirkungen der\n                             Schengen-Assoziierung der Schweiz», Bericht des Bundesrates,\n                             Februar 2018 (  europa.admin.ch -> Aktuell > Publikationen >\n                                Berichte)"
+            },
+            {
+              "page": 19,
+              "text": "                                                                                      19\n\n\n\nHumanitäre              Die Initiative gefährdet die humanitäre Tradition. Wenn\nTradition             die Schweiz Abkommen zum Schutz der Menschenrechte nicht\ngefährdet         mehr wie bisher respektieren würde, würde sie sich aussenpoli­\n                        tisch isolieren und ihre Glaubwürdigkeit verlieren.\n\nProbleme statt           Die Initiative schafft Probleme und liefert keine Lösun­\nLösungen           gen. Der Bundesrat hingegen geht die Herausforderungen des\n                   Bevölkerungswachstums an. Er will das inländische Potenzial\n                  an Arbeitskräften besser ausschöpfen, den gemeinnützigen\n                 Wohnungsbau fördern und die Zahl der Asylgesuche deutlich\n                     reduzieren. Im Paket Schweiz – EU (Bilaterale III) hat er eine\n                     Schutzklausel ausgehandelt, mit der die Zuwanderung bei\n                  schwerwiegenden Problemen vorübergehend eingeschränkt\n                 werden kann.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Nachhaltigkeitsinitiative abzulehnen.\nund Parlament\n        Nein\n\n                              admin.ch/nachhaltigkeitsinitiative"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30904,
+            "output_tokens": 521,
+            "inference_time_ms": 9167.048
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "The turn is a question asking for a summary of effects, not a factual assertion."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "The turn is a question asking about the primary concern of supporters; it contains no factual assertions."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "The turn is a question asking for reasoning behind a recommendation; it contains no factual assertions."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Fassen wir zusammen. Was würde sich mit einem Ja zur Nachhaltigkeitsinitiative für die ständige Wohnbevölkerung der Schweiz ändern?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Die Initiative verlangt, dass die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 zehn Millionen Menschen nicht überschreiten darf."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Welches Anliegen steht für die Befürworterinnen und Befürworter im Vordergrund?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Die Initiantinnen und Initianten wollen die Zuwanderung zum Schutz der Umwelt und im Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen begrenzen."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Und wie begründen Bundesrat und Parlament ihre Empfehlung für ein Nein?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Aus Sicht von Bundesrat und Parlament schadet die Initiative der Wirtschaft und bedroht den Wohlstand und die innere Sicherheit. Zudem stellt sie den bilateralen Weg mit der EU und die humanitäre Tradition in Frage."
+    }
+  ],
+  "section": {
+    "title": "Zusammenfassung",
+    "brief": "Recap the choice and the key tradeoffs on both sides. Close neutrally, without telling listeners how to vote.",
+    "previous_dialogue": [],
+    "target_words": 140
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1098,
+        "output_tokens": 503,
+        "inference_time_ms": 8417.874
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"The turn is purely a question without any factual assertions or presuppositions that assert facts about the proposal.\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        \"Überschreitet die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen Menschen, müssen Bundesrat und Parlament insbesondere im Asylbereich und beim Familiennachzug handeln.\"\n      ],\n      \"reason\": \"The sentence is a factual assertion presented as part of the initiative proposal, containing a condition, actors (Bundesrat und Parlament), targets (Asylbereich, Familiennachzug), quantity (9,5 Millionen), and attribution (explainer describes the initiative).\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"The turn is purely a question without any factual assertions or presuppositions that assert facts about the proposal.\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        \"Bundesrat und Parlament müssen alle zur Verfügung stehenden Massnahmen ergreifen, damit die ständige Wohnbevölkerung wieder unter die Grenze von zehn Millionen fällt.\"\n      ],\n      \"reason\": \"The sentence is a factual assertion presented as part of the initiative proposal: it specifies that if the population exceeds ten million, all available measures must be taken by Bundesrat and Parliament to bring the population back below ten million, including attribution and a condition.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"The turn is purely a question without any factual assertions or presuppositions that assert facts about the proposal.\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        \"Ab 2050 kann der Bundesrat den Grenzwert jährlich durch Verordnung um den Geburtenüberschuss anpassen.\"\n      ],\n      \"reason\": \"The sentence is a factual assertion presented as part of the initiative proposal: it specifies that from 2050 onward, the Bundesrat can adjust the population limit annually via ordinance by the birth surplus, including timeframe, actor, action, and mechanism.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Was sieht die Initiative vor, wenn die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen überschreitet?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Überschreitet die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen Menschen, müssen Bundesrat und Parlament insbesondere im Asylbereich und beim Familiennachzug handeln."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Und wenn die ständige Wohnbevölkerung der Schweiz die Grenze von zehn Millionen überschreitet?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Bundesrat und Parlament müssen alle zur Verfügung stehenden Massnahmen ergreifen, damit die ständige Wohnbevölkerung wieder unter die Grenze von zehn Millionen fällt."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Wie soll es ab dem Jahr 2050 weitergehen? Welche Möglichkeit hätte der Bundesrat, wenn es in der Schweiz mehr Geburten als Todesfälle gibt?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Ab 2050 kann der Bundesrat den Grenzwert jährlich durch Verordnung um den Geburtenüberschuss anpassen."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Überschreitet die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen Menschen, müssen Bundesrat und Parlament insbesondere im Asylbereich und beim Familiennachzug handeln.",
+          "quote": "Überschreitet die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen Menschen, müssen Bundesrat und Parlament insbesondere im Asylbereich und beim Familiennachzug handeln.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 11,
+              "text": "                                                                                         11\n\n\n\nForderungen             Die Initiative «Keine 10-Millionen-Schweiz! (Nachhaltig­\nder Initiative          keitsinitiative)» verlangt, die ständige Wohnbevölkerung\nBis 2050 maximal     zu begrenzen: Sie darf vor 2050 10 Millionen Menschen nicht\n10 Millionen          überschreiten. Die Initiantinnen und Initianten wollen die\nMenschen          Zuwanderung zum Schutz der Umwelt und im Interesse der\n                   dauerhaften Erhaltung der natürlichen Lebensgrundlagen\n                  begrenzen und die Leistungsfähigkeit der Infrastrukturen, der\n                   Gesundheitsversorgung sowie der Sozialversicherungen erhal­\n                      ten. Bund und Kantone müssen nach Annahme der Initiative\n                 Massnahmen ergreifen, insbesondere wenn gewisse Grenzwer­\n                      te überschritten werden.\n\nMassnahmen          Wenn vor 2050 die ständige Wohnbevölkerung der\nbei 9,5 Millionen      Schweiz die 9,5-Millionen-Grenze überschreitet, sieht die\nMenschen              Initiative Folgendes vor:\n                     –    Der Bundesrat und das Parlament müssen insbesondere\n                      im Asylbereich und beim Familiennachzug handeln.\n                      Welche weiteren Massnahmen ergriffen werden müssen,\n                             präzisiert die Initiative nicht.\n                     –    Vorläufig aufgenommene Personen dürfen keine Aufent­\n                              halts- oder Niederlassungsbewilligung und auch kein\n                        anderes Bleiberecht mehr erhalten und können sich auch\n                           nicht einbürgern lassen.\n                     –    Der Bundesrat muss bei internationalen Abkommen, die\n                   zum Bevölkerungswachstum beitragen, Ausnahme- oder\n                          Schutzklauseln anrufen oder aushandeln oder diese\n                   Abkommen neu verhandeln. Davon könnten zum Beispiel\n                         das Abkommen über die Personenfreizügigkeit mit der\n                         EU, die Europäische Menschenrechtskonvention, die\n                        Genfer Flüchtlingskonvention oder die UNO-Kinderrechts­\n                        konvention betroffen sein."
+            },
+            {
+              "page": 12,
+              "text": "12                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n                      Gemäss Vorausschätzungen des Bundes dürfte die\n                    Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschrit­\n                    ten werden.6\n\nMassnahmen          Wenn die ständige Wohnbevölkerung der Schweiz die\nbei 10 Millionen       10-Millionen-Grenze überschreitet, sieht die Initiative Folgen­\nMenschen           des vor:\n                     –    Bundesrat und Parlament müssen alle zur Verfügung\n                        stehenden Massnahmen ergreifen, damit die ständige\n                      Wohnbevölkerung wieder unter die 10-Millionen-Grenze\n                                    fällt.\n                     –    Internationale Abkommen, die zum Bevölkerungswachs­\n                    tum beitragen, müssen auf den nächstmöglichen Termin\n                        gekündigt werden.\n\n                   Ab 2050 kann der Bundesrat den Grenzwert von\n                   10 Millionen um einen allfälligen Geburtenüberschuss erhöhen.\n\nKündigung                     Falls die ständige Wohnbevölkerung zwei Jahre nach dem\nder Personen-         erstmaligen Überschreiten der 10-Millionen-Grenze noch\nfreizügigkeit        immer über diesem Wert liegt, muss das Abkommen über die\n                     Personenfreizügigkeit mit der EU gekündigt werden. Die\n                   Schweiz könnte von einer Kündigung absehen, wenn bis dahin\n                 Ausnahme- oder Schutzklauseln angewendet oder angerufen\n                 werden konnten, mit denen die Einhaltung dieser 10-Millionen-\n                   Grenze erreicht wird.\n\n\n\n\n\n                      6    Das Bundesamt für Statistik berechnet jeweils drei Szenarien zur\n                             Bevölkerungsentwicklung. Das Referenzszenario schreibt die\n                            Entwicklungen der letzten Jahre fort und gemäss diesem Szenario\n                              dürfte die Schwelle von 9,5 Millionen im Jahr 2031 überschritten\n                            werden. Das «hohe» Szenario enthält mehr Annahmen, die zu einem\n                               stärkeren Bevölkerungswachstum führen würden, und das «tiefe»\n                              Szenario solche, die zu einem geringeren Bevölkerungswachstum\n                               führen. «Szenarien zur Bevölkerungsentwicklung der Schweiz»,\n                          Bundesamt für Statistik, April 2025 (  bfs.admin.ch > Statistiken >\n                            Bevölkerung > Zukünftige Entwicklung > Schweiz-Szenarien)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31317,
+            "output_tokens": 593,
+            "inference_time_ms": 10816.212
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t004",
+          "text": "Bundesrat und Parlament müssen alle zur Verfügung stehenden Massnahmen ergreifen, damit die ständige Wohnbevölkerung wieder unter die Grenze von zehn Millionen fällt.",
+          "quote": "Bundesrat und Parlament müssen alle zur Verfügung stehenden Massnahmen ergreifen, damit die ständige Wohnbevölkerung wieder unter die Grenze von zehn Millionen fällt.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 11,
+              "text": "                                                                                         11\n\n\n\nForderungen             Die Initiative «Keine 10-Millionen-Schweiz! (Nachhaltig­\nder Initiative          keitsinitiative)» verlangt, die ständige Wohnbevölkerung\nBis 2050 maximal     zu begrenzen: Sie darf vor 2050 10 Millionen Menschen nicht\n10 Millionen          überschreiten. Die Initiantinnen und Initianten wollen die\nMenschen          Zuwanderung zum Schutz der Umwelt und im Interesse der\n                   dauerhaften Erhaltung der natürlichen Lebensgrundlagen\n                  begrenzen und die Leistungsfähigkeit der Infrastrukturen, der\n                   Gesundheitsversorgung sowie der Sozialversicherungen erhal­\n                      ten. Bund und Kantone müssen nach Annahme der Initiative\n                 Massnahmen ergreifen, insbesondere wenn gewisse Grenzwer­\n                      te überschritten werden.\n\nMassnahmen          Wenn vor 2050 die ständige Wohnbevölkerung der\nbei 9,5 Millionen      Schweiz die 9,5-Millionen-Grenze überschreitet, sieht die\nMenschen              Initiative Folgendes vor:\n                     –    Der Bundesrat und das Parlament müssen insbesondere\n                      im Asylbereich und beim Familiennachzug handeln.\n                      Welche weiteren Massnahmen ergriffen werden müssen,\n                             präzisiert die Initiative nicht.\n                     –    Vorläufig aufgenommene Personen dürfen keine Aufent­\n                              halts- oder Niederlassungsbewilligung und auch kein\n                        anderes Bleiberecht mehr erhalten und können sich auch\n                           nicht einbürgern lassen.\n                     –    Der Bundesrat muss bei internationalen Abkommen, die\n                   zum Bevölkerungswachstum beitragen, Ausnahme- oder\n                          Schutzklauseln anrufen oder aushandeln oder diese\n                   Abkommen neu verhandeln. Davon könnten zum Beispiel\n                         das Abkommen über die Personenfreizügigkeit mit der\n                         EU, die Europäische Menschenrechtskonvention, die\n                        Genfer Flüchtlingskonvention oder die UNO-Kinderrechts­\n                        konvention betroffen sein."
+            },
+            {
+              "page": 12,
+              "text": "12                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n                      Gemäss Vorausschätzungen des Bundes dürfte die\n                    Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschrit­\n                    ten werden.6\n\nMassnahmen          Wenn die ständige Wohnbevölkerung der Schweiz die\nbei 10 Millionen       10-Millionen-Grenze überschreitet, sieht die Initiative Folgen­\nMenschen           des vor:\n                     –    Bundesrat und Parlament müssen alle zur Verfügung\n                        stehenden Massnahmen ergreifen, damit die ständige\n                      Wohnbevölkerung wieder unter die 10-Millionen-Grenze\n                                    fällt.\n                     –    Internationale Abkommen, die zum Bevölkerungswachs­\n                    tum beitragen, müssen auf den nächstmöglichen Termin\n                        gekündigt werden.\n\n                   Ab 2050 kann der Bundesrat den Grenzwert von\n                   10 Millionen um einen allfälligen Geburtenüberschuss erhöhen.\n\nKündigung                     Falls die ständige Wohnbevölkerung zwei Jahre nach dem\nder Personen-         erstmaligen Überschreiten der 10-Millionen-Grenze noch\nfreizügigkeit        immer über diesem Wert liegt, muss das Abkommen über die\n                     Personenfreizügigkeit mit der EU gekündigt werden. Die\n                   Schweiz könnte von einer Kündigung absehen, wenn bis dahin\n                 Ausnahme- oder Schutzklauseln angewendet oder angerufen\n                 werden konnten, mit denen die Einhaltung dieser 10-Millionen-\n                   Grenze erreicht wird.\n\n\n\n\n\n                      6    Das Bundesamt für Statistik berechnet jeweils drei Szenarien zur\n                             Bevölkerungsentwicklung. Das Referenzszenario schreibt die\n                            Entwicklungen der letzten Jahre fort und gemäss diesem Szenario\n                              dürfte die Schwelle von 9,5 Millionen im Jahr 2031 überschritten\n                            werden. Das «hohe» Szenario enthält mehr Annahmen, die zu einem\n                               stärkeren Bevölkerungswachstum führen würden, und das «tiefe»\n                              Szenario solche, die zu einem geringeren Bevölkerungswachstum\n                               führen. «Szenarien zur Bevölkerungsentwicklung der Schweiz»,\n                          Bundesamt für Statistik, April 2025 (  bfs.admin.ch > Statistiken >\n                            Bevölkerung > Zukünftige Entwicklung > Schweiz-Szenarien)"
+            },
+            {
+              "page": 18,
+              "text": "18                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Bundesrat und Parlament\n\n                    Die Initiative gefährdet den Wohlstand, das Funktionieren der\n                      Gesellschaft, die innere Sicherheit und die humanitäre Tradi­\n                      tion der Schweiz. In politisch instabilen Zeiten ist die Schweiz\n                    auf verlässliche Partnerschaften angewiesen. Der Bundesrat\n                        will deshalb den bewährten bilateralen Weg mit der EU fort­\n                     führen. Auf das Bevölkerungswachstum reagiert er mit geziel­\n                    ten Massnahmen. Bundesrat und Parlament lehnen die Vor­\n                    lage insbesondere aus folgenden Gründen ab:\n\nWeniger                 Die Initiative schadet dem Wohlstand. Schweizer Unter­\nWohlstand        nehmen sind auf ausländische Arbeitskräfte angewiesen. Bei\n                     einer Begrenzung der ständigen Wohnbevölkerung könnten\n                         sie Arbeitskräfte nur noch eingeschränkt in der EU rekrutieren.\n                    Die Wirtschaft und der Wohlstand der Schweiz würden leiden.\n\nGesellschaftliche         Die Initiative gefährdet das Funktionieren der Gesell­\nProbleme             schaft. Spitäler und Pflegeheime könnten alte und kranke\n                 Menschen nicht mehr wie gewohnt behandeln und pflegen.\n                 Auch andere Branchen, z.B. das Baugewerbe, stünden vor\n                    grossen Pro­blemen; dies würde den Infrastrukturen schaden.\n\nUnsichere                Die Initiative gefährdet den bilateralen Weg mit der EU in\nBeziehungen         einer unsicheren Zeit. Der Bundesrat sieht darin ein grosses\nzur EU                 Risiko. Die EU ist die wichtigste politische und wirtschaftliche\n                     Partnerin der Schweiz. Deshalb will der Bundesrat den bilatera­\n                     len Weg fortführen und so den Wohlstand langfristig sichern.\n\nWeniger Sicherheit       Die Initiative würde den Kampf gegen Kriminalität und\n                     Terrorismus erschweren. Bei einer Beendigung der Schengen-\n                  Zusammenarbeit könnte die Schweiz nicht mehr auf Datenban­\n                  ken der EU zugreifen, die für den Schutz der Bevölkerung\n                     wichtig sind.\n\nMehr Asylgesuche        Die Schweiz müsste bei einem Wegfall des Dublin-Ab­\n                kommens mit mehr Asylgesuchen rechnen. Asylsuchende, die\n                       in einem EU-Staat abgewiesen wurden, könnten in der Schweiz\n                     ein neues Gesuch stellen. Bund und Kantone hätten im Asylbe­\n                       reich und bei der inneren Sicherheit jährliche Mehrkosten von\n                   hunderten Millionen Franken."
+            },
+            {
+              "page": 20,
+              "text": "20                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n         Abstimmungstext\n\n                   Bundesbeschluss\n                     zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                       (Nachhaltigkeitsinitiative)»\n\n               vom 19. Dezember 2025\n\n\n       Die Bundesversammlung der Schweizerischen Eidgenossenschaft,\n        gestützt auf Artikel 139 Absatz 5 der Bundesverfassung1,\n       nach Prüfung der am 3. April 20242 eingereichten Volksinitiative\n      «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)»,\n       nach Einsicht in die Botschaft des Bundesrates vom 21. März 20253,\n        beschliesst:\n\n\n       Art. 1\n         1 Die Volksinitiative vom 3. April 2024 «Keine 10-Millionen-Schweiz! (Nachhaltig-\n        keitsinitiative)» ist gültig und wird Volk und Ständen zur Abstimmung unterbreitet.\n         2 Sie lautet:\n\n       Die Bundesverfassung wird wie folgt geändert:\n\n        Art. 73a       Nachhaltige Bevölkerungsentwicklung\n         1 Die ständige Wohnbevölkerung der Schweiz darf zehn Millionen Menschen vor dem\n        Jahr 2050 nicht überschreiten. Ab 2050 kann der Bundesrat den Grenzwert jährlich\n       durch Verordnung um den Geburtenüberschuss anpassen. Der Bund stellt sicher, dass\n       der Grenzwert eingehalten wird.\n         2 Bund und Kantone treffen im Rahmen ihrer Zuständigkeiten Massnahmen für eine\n       nachhaltige Bevölkerungsentwicklung, insbesondere zum Schutz der Umwelt und im\n        Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen, der Leistungs-\n        fähigkeit der Infrastrukturen, der Gesundheitsversorgung und der schweizerischen\n       Sozialversicherungen.\n         3 Die ständige Wohnbevölkerung umfasst alle schweizerischen Staatsangehörigen mit\n      einem Hauptwohnsitz in der Schweiz sowie alle ausländischen Staatsangehörigen mit\n      einem Aufenthaltstitel für mindestens zwölf Monate oder mit einer Aufenthaltsdauer\n        in der Schweiz von mindestens zwölf Monaten.\n\n\n\n         1   SR 101\n         2   BBl 2024 1036\n         3   BBl 2025 1262"
+            },
+            {
+              "page": 21,
+              "text": "                                                                               21\n\n\n\nArt. 197 Ziff. 154\n15. Übergangsbestimmungen zu Art. 73a (Nachhaltige Bevölkerungsentwicklung)\n1 Überschreitet die ständige Wohnbevölkerung der Schweiz vor dem Jahr 2050 neun-\neinhalb Millionen Menschen, so treffen der Bundesrat und die Bundesversammlung\nim Rahmen ihrer Zuständigkeiten Massnahmen im Hinblick auf die Einhaltung des\nGrenzwertes gemäss Artikel 73a Absatz 1, insbesondere im Asylbereich und beim\nFamiliennachzug. Der Bundesrat unterbreitet der Bundesversammlung einen entspre-\nchenden Gesetzesentwurf. Ab dem Zeitpunkt der Überschreitung erhalten vorläufig\nAufgenommene keine Aufenthalts- oder Niederlassungsbewilligung, kein Schweizer\nBürgerrecht und kein anderweitiges Bleiberecht. Vorbehalten sind die zwingenden\nBestimmungen des Völkerrechts. Der Bundesrat strebt ausserdem im Hinblick auf die\nEinhaltung des Grenzwertes gemäss Artikel 73a Absatz 1 die Neuverhandlung bevöl-\nkerungswachstumstreibender internationaler Übereinkommen, seien sie rechtsver-\nbindlich oder nicht, oder die Aushandlung von Ausnahme- oder Schutzklauseln an.\nSehen Übereinkommen solche Klauseln vor, so ruft der Bundesrat sie an.\n2 Überschreitet die ständige Wohnbevölkerung der Schweiz den Grenzwert gemäss\nArtikel 73a Absatz 1, so treffen der Bundesrat und die Bundesversammlung alle ihnen\nzur Verfügung stehenden Massnahmen zur Einhaltung des Grenzwertes. Absatz 1 gilt\nentsprechend. Jedoch sind internationale Übereinkommen im Sinn von Absatz 1 auf\nden nächstmöglichen Termin zu kündigen, insbesondere der Globale Pakt vom\n19. Dezember 2018 für eine sichere, geordnete und reguläre Migration (UNO-Migra-\ntionspakt), falls die Schweiz diesen unterzeichnet hat. Ist der Grenzwert gemäss Arti-\nkel 73a Absatz 1 nach Ablauf von zwei Jahren seit seiner erstmaligen Überschreitung\nnoch nicht wieder eingehalten und konnten bis dahin keine Ausnahme- oder Schutz-\nklauseln ausgehandelt oder angerufen werden, mit denen die Einhaltung des Grenz-\nwertes gemäss Artikel 73a Absatz 1 erreicht wird, so ist auch das Abkommen vom\n21. Juni 19995 zwischen der Schweizerischen Eidgenossenschaft einerseits und der\nEuropäischen Gemeinschaft und ihren Mitgliedstaaten andererseits über die Freizü-\ngigkeit (Personenfreizügigkeitsabkommen) auf den nächstmöglichen Termin zu kün-\ndigen.\n\n\n\n\n\n4    Die endgültige Ziffer dieser Übergangsbestimmungen wird nach der Volksabstimmung\n    von der Bundeskanzlei festgelegt.\n5   SR 0.142.112.681"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 33091,
+            "output_tokens": 420,
+            "inference_time_ms": 7479.467000000001
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t006",
+          "text": "Ab 2050 kann der Bundesrat den Grenzwert jährlich durch Verordnung um den Geburtenüberschuss anpassen.",
+          "quote": "Ab 2050 kann der Bundesrat den Grenzwert jährlich durch Verordnung um den Geburtenüberschuss anpassen.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 12,
+              "text": "12                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n                      Gemäss Vorausschätzungen des Bundes dürfte die\n                    Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschrit­\n                    ten werden.6\n\nMassnahmen          Wenn die ständige Wohnbevölkerung der Schweiz die\nbei 10 Millionen       10-Millionen-Grenze überschreitet, sieht die Initiative Folgen­\nMenschen           des vor:\n                     –    Bundesrat und Parlament müssen alle zur Verfügung\n                        stehenden Massnahmen ergreifen, damit die ständige\n                      Wohnbevölkerung wieder unter die 10-Millionen-Grenze\n                                    fällt.\n                     –    Internationale Abkommen, die zum Bevölkerungswachs­\n                    tum beitragen, müssen auf den nächstmöglichen Termin\n                        gekündigt werden.\n\n                   Ab 2050 kann der Bundesrat den Grenzwert von\n                   10 Millionen um einen allfälligen Geburtenüberschuss erhöhen.\n\nKündigung                     Falls die ständige Wohnbevölkerung zwei Jahre nach dem\nder Personen-         erstmaligen Überschreiten der 10-Millionen-Grenze noch\nfreizügigkeit        immer über diesem Wert liegt, muss das Abkommen über die\n                     Personenfreizügigkeit mit der EU gekündigt werden. Die\n                   Schweiz könnte von einer Kündigung absehen, wenn bis dahin\n                 Ausnahme- oder Schutzklauseln angewendet oder angerufen\n                 werden konnten, mit denen die Einhaltung dieser 10-Millionen-\n                   Grenze erreicht wird.\n\n\n\n\n\n                      6    Das Bundesamt für Statistik berechnet jeweils drei Szenarien zur\n                             Bevölkerungsentwicklung. Das Referenzszenario schreibt die\n                            Entwicklungen der letzten Jahre fort und gemäss diesem Szenario\n                              dürfte die Schwelle von 9,5 Millionen im Jahr 2031 überschritten\n                            werden. Das «hohe» Szenario enthält mehr Annahmen, die zu einem\n                               stärkeren Bevölkerungswachstum führen würden, und das «tiefe»\n                              Szenario solche, die zu einem geringeren Bevölkerungswachstum\n                               führen. «Szenarien zur Bevölkerungsentwicklung der Schweiz»,\n                          Bundesamt für Statistik, April 2025 (  bfs.admin.ch > Statistiken >\n                            Bevölkerung > Zukünftige Entwicklung > Schweiz-Szenarien)"
+            },
+            {
+              "page": 22,
+              "text": "2222                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n         3 Der Bundesrat erlässt die Ausführungsbestimmungen in Form einer Verordnung in-\n       nerhalb eines Jahres nach Annahme von Artikel 73a durch Volk und Stände. Die Ver-\n       ordnung gilt bis zum Inkrafttreten der von der Bundesversammlung erlassenen Aus-\n       führungsbestimmungen.\n\n       Art. 2\n       Die Bundesversammlung empfiehlt Volk und Ständen, die Initiative abzulehnen."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30924,
+            "output_tokens": 954,
+            "inference_time_ms": 16202.015
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "The turn is purely a question without any factual assertions or presuppositions that assert facts about the proposal."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "The turn is purely a question without any factual assertions or presuppositions that assert facts about the proposal."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "The turn is purely a question without any factual assertions or presuppositions that assert facts about the proposal."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Was sieht die Initiative vor, wenn die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen überschreitet?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Überschreitet die ständige Wohnbevölkerung der Schweiz vor 2050 die Grenze von 9,5 Millionen Menschen, müssen Bundesrat und Parlament insbesondere im Asylbereich und beim Familiennachzug handeln."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Und wenn die ständige Wohnbevölkerung der Schweiz die Grenze von zehn Millionen überschreitet?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Bundesrat und Parlament müssen alle zur Verfügung stehenden Massnahmen ergreifen, damit die ständige Wohnbevölkerung wieder unter die Grenze von zehn Millionen fällt."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Wie soll es ab dem Jahr 2050 weitergehen? Welche Möglichkeit hätte der Bundesrat, wenn es in der Schweiz mehr Geburten als Todesfälle gibt?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Ab 2050 kann der Bundesrat den Grenzwert jährlich durch Verordnung um den Geburtenüberschuss anpassen."
+    }
+  ],
+  "section": {
+    "title": "Vorgeschlagene Änderungen",
+    "brief": "Explain the central changes in the proposal precisely and accessibly.",
+    "previous_dialogue": [],
+    "target_words": 140
+  }
+}

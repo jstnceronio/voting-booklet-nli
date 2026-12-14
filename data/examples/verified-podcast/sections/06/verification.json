@@ -1,0 +1,420 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1066,
+        "output_tokens": 407,
+        "inference_time_ms": 6374.744
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"The sentence is a question posed by the host. It contains no factual statement about the proposal, current situation, or committee position.\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        \"Das Komitee hält die Zuwanderung heute für massiv zu hoch.\",\n        \"Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft.\"\n      ],\n      \"reason\": \"Explicit assertions made by the explainer regarding the committee's evaluation of current immigration levels and its alleged consequences.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"The sentence is a question posed by the host. It contains no factual statement about the proposal or current situation.\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        \"Das Komitee nennt Stau und überfüllte Züge.\",\n        \"Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität.\"\n      ],\n      \"reason\": \"Explicit assertions made by the explainer regarding additional alleged consequences of current immigration levels cited by the committee.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"The sentence is a question posed by the host. It contains no factual statement about the proposal or current situation.\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        \"Nach Angaben des Initiativkomitees könnten immer noch rund 40 000 Personen und Fachkräfte pro Jahr einwandern.\"\n      ],\n      \"reason\": \"Explicit assertion made by the explainer regarding a proposed immigration quota as claimed by the initiative's committee.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Kommen wir zu den Argumenten für ein Ja. Wie beurteilt das Initiativkomitee die heutige Zuwanderung?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Das Komitee hält die Zuwanderung heute für massiv zu hoch. Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Was führt das Komitee sonst noch an? Wie sieht es zum Beispiel die Situation auf den Strassen und in den Zügen?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Das Komitee nennt Stau und überfüllte Züge. Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Wie viel Zuwanderung wäre nach Einschätzung des Komitees mit der Initiative weiterhin möglich?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Nach Angaben des Initiativkomitees könnten immer noch rund 40 000 Personen und Fachkräfte pro Jahr einwandern."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Das Komitee hält die Zuwanderung heute für massiv zu hoch.",
+          "quote": "Das Komitee hält die Zuwanderung heute für massiv zu hoch. Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 16,
+              "text": "16                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Initiativkomitee\n\n                   Wir alle sehen und spüren die Folgen der massiven Zuwande­\n                     rung: Wohnungsnot, die Mieten werden immer teurer. Die\n                   Zubetonierung der Landschaft. Stau und überfüllte Züge.\n                    Steigende Kriminalität. Das Gesundheitswesen ist am Anschlag.\n                       In den Schulen sinkt die Bildungsqualität. Viele fühlen sich\n                 zunehmend fremd im eigenen Land.\n\nSehr hohe               Die Schweiz hatte Ende 2025 rund 9,1 Millionen Einwoh­\nZuwanderung       nerinnen und Einwohner. Die ständige Wohnbevölkerung hat\n                     innerhalb von 12 Jahren um 1 Million Menschen zugenommen.\n                  Der Hauptgrund ist die massive Zuwanderung. Aktuell kom­\n               men pro Jahr über 100  000 Personen zusätzlich in die Schweiz:\n                    aus der EU, aus Drittstaaten oder über das Asylsystem: viele\n                    aus fremden, islamischen Kulturen. Viele wandern in unseren\n                       Sozialstaat ein. Meldungen über Einbrüche, Gewaltverbrechen\n                 und Messerangriffe sind alltäglich geworden.\n\nWohnungsnot            Die Mieten werden immer teurer. Die meisten Schweize­\n                    rinnen und Schweizer können sich kein Wohneigentum mehr\n                       leisten – obwohl viel mehr gebaut wird. Für die Wohnungsnot\n                             ist die massive Zuwanderung hauptverantwortlich.\n\nNatur und             Auch das Landschaftsbild verändert sich. Unsere schöne\nLandwirtschaft      Schweiz wird jeden Tag mehr und mehr zubetoniert. Grün­\nunter Druck          flächen und Wiesen verschwinden. Es wird immer enger und\n                  höher gebaut. Natur und Ökologie sind unter Druck.\n                    Die Lebensqualität nimmt ab.\n\nSchule am               Die Schweiz war immer stolz auf ihr Bildungssystem. Doch\nAnschlag             die Entwicklung an den Schulen bereitet grosse Sorgen. Studien\n                     zeigen: Je mehr fremdsprachige Kinder in einer Schulklasse\n                        sind, desto tiefer ist das durchschnittliche Bildungsniveau. Ein\n                       Viertel der Schweizer Schulabgängerinnen und -abgänger\n                  kann nicht richtig lesen.\n\nZuwanderung            Die Zuwanderung sorgt für noch mehr Zuwanderung.\nverschärft            100  000 Zuwanderinnen und Zuwanderer brauchen zusätzlich\nFachkräftemangel   rund 45  000 Wohnungen und rund 2200 Ärztinnen, Ärzte und\n                    Pflegende. Jahr für Jahr. Diese Endlosspirale ist nicht\n                      nachhaltig."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30737,
+            "output_tokens": 1033,
+            "inference_time_ms": 197127.215
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t002",
+          "text": "Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft.",
+          "quote": "Das Komitee hält die Zuwanderung heute für massiv zu hoch. Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 16,
+              "text": "16                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Initiativkomitee\n\n                   Wir alle sehen und spüren die Folgen der massiven Zuwande­\n                     rung: Wohnungsnot, die Mieten werden immer teurer. Die\n                   Zubetonierung der Landschaft. Stau und überfüllte Züge.\n                    Steigende Kriminalität. Das Gesundheitswesen ist am Anschlag.\n                       In den Schulen sinkt die Bildungsqualität. Viele fühlen sich\n                 zunehmend fremd im eigenen Land.\n\nSehr hohe               Die Schweiz hatte Ende 2025 rund 9,1 Millionen Einwoh­\nZuwanderung       nerinnen und Einwohner. Die ständige Wohnbevölkerung hat\n                     innerhalb von 12 Jahren um 1 Million Menschen zugenommen.\n                  Der Hauptgrund ist die massive Zuwanderung. Aktuell kom­\n               men pro Jahr über 100  000 Personen zusätzlich in die Schweiz:\n                    aus der EU, aus Drittstaaten oder über das Asylsystem: viele\n                    aus fremden, islamischen Kulturen. Viele wandern in unseren\n                       Sozialstaat ein. Meldungen über Einbrüche, Gewaltverbrechen\n                 und Messerangriffe sind alltäglich geworden.\n\nWohnungsnot            Die Mieten werden immer teurer. Die meisten Schweize­\n                    rinnen und Schweizer können sich kein Wohneigentum mehr\n                       leisten – obwohl viel mehr gebaut wird. Für die Wohnungsnot\n                             ist die massive Zuwanderung hauptverantwortlich.\n\nNatur und             Auch das Landschaftsbild verändert sich. Unsere schöne\nLandwirtschaft      Schweiz wird jeden Tag mehr und mehr zubetoniert. Grün­\nunter Druck          flächen und Wiesen verschwinden. Es wird immer enger und\n                  höher gebaut. Natur und Ökologie sind unter Druck.\n                    Die Lebensqualität nimmt ab.\n\nSchule am               Die Schweiz war immer stolz auf ihr Bildungssystem. Doch\nAnschlag             die Entwicklung an den Schulen bereitet grosse Sorgen. Studien\n                     zeigen: Je mehr fremdsprachige Kinder in einer Schulklasse\n                        sind, desto tiefer ist das durchschnittliche Bildungsniveau. Ein\n                       Viertel der Schweizer Schulabgängerinnen und -abgänger\n                  kann nicht richtig lesen.\n\nZuwanderung            Die Zuwanderung sorgt für noch mehr Zuwanderung.\nverschärft            100  000 Zuwanderinnen und Zuwanderer brauchen zusätzlich\nFachkräftemangel   rund 45  000 Wohnungen und rund 2200 Ärztinnen, Ärzte und\n                    Pflegende. Jahr für Jahr. Diese Endlosspirale ist nicht\n                      nachhaltig."
+            },
+            {
+              "page": 17,
+              "text": "                                                                                       17\n\n\n\nKeine                    Die Nachhaltigkeits-Initiative sorgt für eine vernünftige\n10-Millionen-       Zuwanderung: Die ständige Wohnbevölkerung darf bis 2050\nSchweiz             die 10-Millionen-Grenze nicht überschreiten. Das heisst:\n                      Es könnten immer noch rund 40  000 Personen und Fachkräfte\n                   pro Jahr einwandern.\n\nJa zu einer               Die Initiative verpflichtet die Politik zu einer massvollen\nnachhaltigen       Zuwanderung in die Schweiz:\nEntwicklung\n                           Ja zu einer nachhaltigen Bevölkerungsentwicklung statt\n                       zu einer ungebremsten Zuwanderung.\n\n                           Ja zum Schutz der Umwelt und der Landschaft.\n\n                           Ja zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                             (Nachhaltigkeitsinitiative)»\n\nEmpfehlung des        Darum empfiehlt das Initiativkomitee:\nInitiativkomitees\n         Ja\n\n                               nachhaltigkeitsinitiative.ch\n\n\n\n\n\n                      Der Text auf dieser Doppelseite stammt vom Initiativkomitee.\n                          Es ist für den Inhalt und die Wortwahl verantwortlich."
+            },
+            {
+              "page": 15,
+              "text": "15"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31043,
+            "output_tokens": 380,
+            "inference_time_ms": 6661.532
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t004",
+          "text": "Das Komitee nennt Stau und überfüllte Züge.",
+          "quote": "Das Komitee nennt Stau und überfüllte Züge. Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 16,
+              "text": "16                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Initiativkomitee\n\n                   Wir alle sehen und spüren die Folgen der massiven Zuwande­\n                     rung: Wohnungsnot, die Mieten werden immer teurer. Die\n                   Zubetonierung der Landschaft. Stau und überfüllte Züge.\n                    Steigende Kriminalität. Das Gesundheitswesen ist am Anschlag.\n                       In den Schulen sinkt die Bildungsqualität. Viele fühlen sich\n                 zunehmend fremd im eigenen Land.\n\nSehr hohe               Die Schweiz hatte Ende 2025 rund 9,1 Millionen Einwoh­\nZuwanderung       nerinnen und Einwohner. Die ständige Wohnbevölkerung hat\n                     innerhalb von 12 Jahren um 1 Million Menschen zugenommen.\n                  Der Hauptgrund ist die massive Zuwanderung. Aktuell kom­\n               men pro Jahr über 100  000 Personen zusätzlich in die Schweiz:\n                    aus der EU, aus Drittstaaten oder über das Asylsystem: viele\n                    aus fremden, islamischen Kulturen. Viele wandern in unseren\n                       Sozialstaat ein. Meldungen über Einbrüche, Gewaltverbrechen\n                 und Messerangriffe sind alltäglich geworden.\n\nWohnungsnot            Die Mieten werden immer teurer. Die meisten Schweize­\n                    rinnen und Schweizer können sich kein Wohneigentum mehr\n                       leisten – obwohl viel mehr gebaut wird. Für die Wohnungsnot\n                             ist die massive Zuwanderung hauptverantwortlich.\n\nNatur und             Auch das Landschaftsbild verändert sich. Unsere schöne\nLandwirtschaft      Schweiz wird jeden Tag mehr und mehr zubetoniert. Grün­\nunter Druck          flächen und Wiesen verschwinden. Es wird immer enger und\n                  höher gebaut. Natur und Ökologie sind unter Druck.\n                    Die Lebensqualität nimmt ab.\n\nSchule am               Die Schweiz war immer stolz auf ihr Bildungssystem. Doch\nAnschlag             die Entwicklung an den Schulen bereitet grosse Sorgen. Studien\n                     zeigen: Je mehr fremdsprachige Kinder in einer Schulklasse\n                        sind, desto tiefer ist das durchschnittliche Bildungsniveau. Ein\n                       Viertel der Schweizer Schulabgängerinnen und -abgänger\n                  kann nicht richtig lesen.\n\nZuwanderung            Die Zuwanderung sorgt für noch mehr Zuwanderung.\nverschärft            100  000 Zuwanderinnen und Zuwanderer brauchen zusätzlich\nFachkräftemangel   rund 45  000 Wohnungen und rund 2200 Ärztinnen, Ärzte und\n                    Pflegende. Jahr für Jahr. Diese Endlosspirale ist nicht\n                      nachhaltig."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30728,
+            "output_tokens": 987,
+            "inference_time_ms": 16697.275999999998
+          }
+        },
+        {
+          "id": "c004",
+          "turn_id": "t004",
+          "text": "Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität.",
+          "quote": "Das Komitee nennt Stau und überfüllte Züge. Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 16,
+              "text": "16                        Erste Vorlage: Nachhaltigkeitsinitiative\n\nArgumente  Initiativkomitee\n\n                   Wir alle sehen und spüren die Folgen der massiven Zuwande­\n                     rung: Wohnungsnot, die Mieten werden immer teurer. Die\n                   Zubetonierung der Landschaft. Stau und überfüllte Züge.\n                    Steigende Kriminalität. Das Gesundheitswesen ist am Anschlag.\n                       In den Schulen sinkt die Bildungsqualität. Viele fühlen sich\n                 zunehmend fremd im eigenen Land.\n\nSehr hohe               Die Schweiz hatte Ende 2025 rund 9,1 Millionen Einwoh­\nZuwanderung       nerinnen und Einwohner. Die ständige Wohnbevölkerung hat\n                     innerhalb von 12 Jahren um 1 Million Menschen zugenommen.\n                  Der Hauptgrund ist die massive Zuwanderung. Aktuell kom­\n               men pro Jahr über 100  000 Personen zusätzlich in die Schweiz:\n                    aus der EU, aus Drittstaaten oder über das Asylsystem: viele\n                    aus fremden, islamischen Kulturen. Viele wandern in unseren\n                       Sozialstaat ein. Meldungen über Einbrüche, Gewaltverbrechen\n                 und Messerangriffe sind alltäglich geworden.\n\nWohnungsnot            Die Mieten werden immer teurer. Die meisten Schweize­\n                    rinnen und Schweizer können sich kein Wohneigentum mehr\n                       leisten – obwohl viel mehr gebaut wird. Für die Wohnungsnot\n                             ist die massive Zuwanderung hauptverantwortlich.\n\nNatur und             Auch das Landschaftsbild verändert sich. Unsere schöne\nLandwirtschaft      Schweiz wird jeden Tag mehr und mehr zubetoniert. Grün­\nunter Druck          flächen und Wiesen verschwinden. Es wird immer enger und\n                  höher gebaut. Natur und Ökologie sind unter Druck.\n                    Die Lebensqualität nimmt ab.\n\nSchule am               Die Schweiz war immer stolz auf ihr Bildungssystem. Doch\nAnschlag             die Entwicklung an den Schulen bereitet grosse Sorgen. Studien\n                     zeigen: Je mehr fremdsprachige Kinder in einer Schulklasse\n                        sind, desto tiefer ist das durchschnittliche Bildungsniveau. Ein\n                       Viertel der Schweizer Schulabgängerinnen und -abgänger\n                  kann nicht richtig lesen.\n\nZuwanderung            Die Zuwanderung sorgt für noch mehr Zuwanderung.\nverschärft            100  000 Zuwanderinnen und Zuwanderer brauchen zusätzlich\nFachkräftemangel   rund 45  000 Wohnungen und rund 2200 Ärztinnen, Ärzte und\n                    Pflegende. Jahr für Jahr. Diese Endlosspirale ist nicht\n                      nachhaltig."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30752,
+            "output_tokens": 568,
+            "inference_time_ms": 9801.675
+          }
+        },
+        {
+          "id": "c005",
+          "turn_id": "t006",
+          "text": "Nach Angaben des Initiativkomitees könnten immer noch rund 40 000 Personen und Fachkräfte pro Jahr einwandern.",
+          "quote": "Nach Angaben des Initiativkomitees könnten immer noch rund 40 000 Personen und Fachkräfte pro Jahr einwandern.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 17,
+              "text": "                                                                                       17\n\n\n\nKeine                    Die Nachhaltigkeits-Initiative sorgt für eine vernünftige\n10-Millionen-       Zuwanderung: Die ständige Wohnbevölkerung darf bis 2050\nSchweiz             die 10-Millionen-Grenze nicht überschreiten. Das heisst:\n                      Es könnten immer noch rund 40  000 Personen und Fachkräfte\n                   pro Jahr einwandern.\n\nJa zu einer               Die Initiative verpflichtet die Politik zu einer massvollen\nnachhaltigen       Zuwanderung in die Schweiz:\nEntwicklung\n                           Ja zu einer nachhaltigen Bevölkerungsentwicklung statt\n                       zu einer ungebremsten Zuwanderung.\n\n                           Ja zum Schutz der Umwelt und der Landschaft.\n\n                           Ja zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                             (Nachhaltigkeitsinitiative)»\n\nEmpfehlung des        Darum empfiehlt das Initiativkomitee:\nInitiativkomitees\n         Ja\n\n                               nachhaltigkeitsinitiative.ch\n\n\n\n\n\n                      Der Text auf dieser Doppelseite stammt vom Initiativkomitee.\n                          Es ist für den Inhalt und die Wortwahl verantwortlich."
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30437,
+            "output_tokens": 683,
+            "inference_time_ms": 11534.232
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "The sentence is a question posed by the host. It contains no factual statement about the proposal, current situation, or committee position."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "The sentence is a question posed by the host. It contains no factual statement about the proposal or current situation."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "The sentence is a question posed by the host. It contains no factual statement about the proposal or current situation."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Kommen wir zu den Argumenten für ein Ja. Wie beurteilt das Initiativkomitee die heutige Zuwanderung?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Das Komitee hält die Zuwanderung heute für massiv zu hoch. Sie führe zu Wohnungsnot, höheren Mieten und zur Zubetonierung der Landschaft."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Was führt das Komitee sonst noch an? Wie sieht es zum Beispiel die Situation auf den Strassen und in den Zügen?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Das Komitee nennt Stau und überfüllte Züge. Es spricht auch von einem Gesundheitswesen am Anschlag und von sinkender Bildungsqualität."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Wie viel Zuwanderung wäre nach Einschätzung des Komitees mit der Initiative weiterhin möglich?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Nach Angaben des Initiativkomitees könnten immer noch rund 40 000 Personen und Fachkräfte pro Jahr einwandern."
+    }
+  ],
+  "section": {
+    "title": "Argumente dafür",
+    "brief": "Fairly explain the central arguments in favour, attributing them to their authors.",
+    "previous_dialogue": [],
+    "target_words": 140
+  }
+}

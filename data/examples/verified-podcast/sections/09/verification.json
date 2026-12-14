@@ -1,0 +1,314 @@
+{
+  "status": "verified",
+  "language": "de",
+  "target_seconds": 60,
+  "source": {
+    "path": "data/booklets/2026_06_14_de.pdf",
+    "sha256": "13c434202d63d32ca57f03311fb9de5fc7477d5c49ea14b06984f5d3a8591115"
+  },
+  "vote": "Nachhaltigkeitsinitiative",
+  "model": "swiss-ai/Apertus-v1.5-70B-thinking",
+  "verification_method": "full_booklet_spans_v2",
+  "verification_scope": "Model-extracted claims checked against the full booklet; not an independent factual guarantee.",
+  "model_calls": [
+    {
+      "stage": "extraction round 0",
+      "metrics": {
+        "input_tokens": 1078,
+        "output_tokens": 365,
+        "inference_time_ms": 5742.621
+      },
+      "response": "{\n  \"turns\": [\n    {\n      \"id\": \"t001\",\n      \"claims\": [],\n      \"reason\": \"This is a question without a factual assertion.\"\n    },\n    {\n      \"id\": \"t002\",\n      \"claims\": [\n        \"Gemäss Vorausschätzungen des Bundes dürfte die Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschritten werden.\"\n      ],\n      \"reason\": \"Contains a factual assertion about a projection from the federal government.\"\n    },\n    {\n      \"id\": \"t003\",\n      \"claims\": [],\n      \"reason\": \"This is a question without a factual assertion.\"\n    },\n    {\n      \"id\": \"t004\",\n      \"claims\": [\n        \"Falls die ständige Wohnbevölkerung zwei Jahre nach dem erstmaligen Überschreiten der Grenze von zehn Millionen noch immer über diesem Wert liegt, muss das Abkommen über die Personenfreizügigkeit mit der EU gekündigt werden.\"\n      ],\n      \"reason\": \"Contains a factual assertion regarding the condition under which the free movement agreement with the EU would be terminated.\"\n    },\n    {\n      \"id\": \"t005\",\n      \"claims\": [],\n      \"reason\": \"This is a question without a factual assertion.\"\n    },\n    {\n      \"id\": \"t006\",\n      \"claims\": [\n        \"Die Schweiz könnte von einer Kündigung absehen, wenn bis dahin Ausnahme- oder Schutzklauseln angewendet oder angerufen werden konnten, mit denen die Einhaltung dieser Grenze erreicht wird.\"\n      ],\n      \"reason\": \"Contains a factual assertion describing an exception to the agreement termination condition.\"\n    }\n  ]\n}"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 0,
+      "turns": [
+        {
+          "id": "t001",
+          "speaker": "host",
+          "text": "Wann könnte die Schweiz die Schwelle von 9,5 Millionen Menschen überschreiten? Was sagen die Prognosen dazu?"
+        },
+        {
+          "id": "t002",
+          "speaker": "explainer",
+          "text": "Gemäss Vorausschätzungen des Bundes dürfte die Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschritten werden."
+        },
+        {
+          "id": "t003",
+          "speaker": "host",
+          "text": "Unter welcher Bedingung müsste die Schweiz laut Initiative das Abkommen über die Personenfreizügigkeit mit der EU kündigen?"
+        },
+        {
+          "id": "t004",
+          "speaker": "explainer",
+          "text": "Falls die ständige Wohnbevölkerung zwei Jahre nach dem erstmaligen Überschreiten der Grenze von zehn Millionen noch immer über diesem Wert liegt, muss das Abkommen über die Personenfreizügigkeit mit der EU gekündigt werden."
+        },
+        {
+          "id": "t005",
+          "speaker": "host",
+          "text": "Gibt es dabei eine Ausnahme?"
+        },
+        {
+          "id": "t006",
+          "speaker": "explainer",
+          "text": "Die Schweiz könnte von einer Kündigung absehen, wenn bis dahin Ausnahme- oder Schutzklauseln angewendet oder angerufen werden konnten, mit denen die Einhaltung dieser Grenze erreicht wird."
+        }
+      ],
+      "claims": [
+        {
+          "id": "c001",
+          "turn_id": "t002",
+          "text": "Gemäss Vorausschätzungen des Bundes dürfte die Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschritten werden.",
+          "quote": "Gemäss Vorausschätzungen des Bundes dürfte die Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschritten werden.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 12,
+              "text": "12                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n                      Gemäss Vorausschätzungen des Bundes dürfte die\n                    Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschrit­\n                    ten werden.6\n\nMassnahmen          Wenn die ständige Wohnbevölkerung der Schweiz die\nbei 10 Millionen       10-Millionen-Grenze überschreitet, sieht die Initiative Folgen­\nMenschen           des vor:\n                     –    Bundesrat und Parlament müssen alle zur Verfügung\n                        stehenden Massnahmen ergreifen, damit die ständige\n                      Wohnbevölkerung wieder unter die 10-Millionen-Grenze\n                                    fällt.\n                     –    Internationale Abkommen, die zum Bevölkerungswachs­\n                    tum beitragen, müssen auf den nächstmöglichen Termin\n                        gekündigt werden.\n\n                   Ab 2050 kann der Bundesrat den Grenzwert von\n                   10 Millionen um einen allfälligen Geburtenüberschuss erhöhen.\n\nKündigung                     Falls die ständige Wohnbevölkerung zwei Jahre nach dem\nder Personen-         erstmaligen Überschreiten der 10-Millionen-Grenze noch\nfreizügigkeit        immer über diesem Wert liegt, muss das Abkommen über die\n                     Personenfreizügigkeit mit der EU gekündigt werden. Die\n                   Schweiz könnte von einer Kündigung absehen, wenn bis dahin\n                 Ausnahme- oder Schutzklauseln angewendet oder angerufen\n                 werden konnten, mit denen die Einhaltung dieser 10-Millionen-\n                   Grenze erreicht wird.\n\n\n\n\n\n                      6    Das Bundesamt für Statistik berechnet jeweils drei Szenarien zur\n                             Bevölkerungsentwicklung. Das Referenzszenario schreibt die\n                            Entwicklungen der letzten Jahre fort und gemäss diesem Szenario\n                              dürfte die Schwelle von 9,5 Millionen im Jahr 2031 überschritten\n                            werden. Das «hohe» Szenario enthält mehr Annahmen, die zu einem\n                               stärkeren Bevölkerungswachstum führen würden, und das «tiefe»\n                              Szenario solche, die zu einem geringeren Bevölkerungswachstum\n                               führen. «Szenarien zur Bevölkerungsentwicklung der Schweiz»,\n                          Bundesamt für Statistik, April 2025 (  bfs.admin.ch > Statistiken >\n                            Bevölkerung > Zukünftige Entwicklung > Schweiz-Szenarien)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 30736,
+            "output_tokens": 982,
+            "inference_time_ms": 16822.033
+          }
+        },
+        {
+          "id": "c002",
+          "turn_id": "t004",
+          "text": "Falls die ständige Wohnbevölkerung zwei Jahre nach dem erstmaligen Überschreiten der Grenze von zehn Millionen noch immer über diesem Wert liegt, muss das Abkommen über die Personenfreizügigkeit mit der EU gekündigt werden.",
+          "quote": "Falls die ständige Wohnbevölkerung zwei Jahre nach dem erstmaligen Überschreiten der Grenze von zehn Millionen noch immer über diesem Wert liegt, muss das Abkommen über die Personenfreizügigkeit mit der EU gekündigt werden.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 12,
+              "text": "12                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n                      Gemäss Vorausschätzungen des Bundes dürfte die\n                    Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschrit­\n                    ten werden.6\n\nMassnahmen          Wenn die ständige Wohnbevölkerung der Schweiz die\nbei 10 Millionen       10-Millionen-Grenze überschreitet, sieht die Initiative Folgen­\nMenschen           des vor:\n                     –    Bundesrat und Parlament müssen alle zur Verfügung\n                        stehenden Massnahmen ergreifen, damit die ständige\n                      Wohnbevölkerung wieder unter die 10-Millionen-Grenze\n                                    fällt.\n                     –    Internationale Abkommen, die zum Bevölkerungswachs­\n                    tum beitragen, müssen auf den nächstmöglichen Termin\n                        gekündigt werden.\n\n                   Ab 2050 kann der Bundesrat den Grenzwert von\n                   10 Millionen um einen allfälligen Geburtenüberschuss erhöhen.\n\nKündigung                     Falls die ständige Wohnbevölkerung zwei Jahre nach dem\nder Personen-         erstmaligen Überschreiten der 10-Millionen-Grenze noch\nfreizügigkeit        immer über diesem Wert liegt, muss das Abkommen über die\n                     Personenfreizügigkeit mit der EU gekündigt werden. Die\n                   Schweiz könnte von einer Kündigung absehen, wenn bis dahin\n                 Ausnahme- oder Schutzklauseln angewendet oder angerufen\n                 werden konnten, mit denen die Einhaltung dieser 10-Millionen-\n                   Grenze erreicht wird.\n\n\n\n\n\n                      6    Das Bundesamt für Statistik berechnet jeweils drei Szenarien zur\n                             Bevölkerungsentwicklung. Das Referenzszenario schreibt die\n                            Entwicklungen der letzten Jahre fort und gemäss diesem Szenario\n                              dürfte die Schwelle von 9,5 Millionen im Jahr 2031 überschritten\n                            werden. Das «hohe» Szenario enthält mehr Annahmen, die zu einem\n                               stärkeren Bevölkerungswachstum führen würden, und das «tiefe»\n                              Szenario solche, die zu einem geringeren Bevölkerungswachstum\n                               führen. «Szenarien zur Bevölkerungsentwicklung der Schweiz»,\n                          Bundesamt für Statistik, April 2025 (  bfs.admin.ch > Statistiken >\n                            Bevölkerung > Zukünftige Entwicklung > Schweiz-Szenarien)"
+            },
+            {
+              "page": 13,
+              "text": "                                                                                      13\n\n\n\nFolgen der               Begrenzt die Schweiz die Bevölkerungszahl auf 10 Millio­\nInitiative            nen, wäre es für Unternehmen des privaten und des öffentli­\nEinschränkung       chen Sektors schwierig, weiterhin die nötigen Arbeitskräfte zu\nArbeitsmarkt          rekrutieren. Der Schweizer Wirtschaft und öffentlichen Einrich­\n                  tungen wie Spitälern und Pflegeheimen würden Arbeitskräfte\n                      fehlen. Die Kündigung des Abkommens über die Personenfrei­\n                     zügigkeit würde die Rekrutierung von Arbeitskräften aus\n               dem EU/EFTA-Raum erschweren. Wegen der Kündigung würde\n                      es auch für Schweizerinnen und Schweizer schwieriger, im\n                  EU/EFTA-Raum zu arbeiten.\n\nWegfall der              Das Abkommen über die Personenfreizügigkeit ist mit\nbilateralen          den anderen Abkommen der Bilateralen I verknüpft. Bei einer\nAbkommen         Kündigung des Abkommens über die Personenfreizügigkeit\n                     treten diese automatisch ausser Kraft. Sie betreffen den Abbau\n                  von Handelshemmnissen, den Land- und Luftverkehr, die\n                    Landwirtschaft und das öffentliche Beschaffungswesen. Für\n                     die Unternehmen und auch für die Bäuerinnen und Bauern\n                 würde der Handel mit der EU teurer und komplizierter. Studien\n                     zeigen, dass mit dem Wegfall der Bilateralen I der Schweizer\n                     Wirtschaft Erträge in Milliardenhöhe entgehen würden und\n                     die Bevölkerung weniger Geld zur Verfügung hätte.7\n\n\n\n\n\n                      7     «Volkswirtschaftliche Auswirkungen eines Wegfalls der Bilatera­\n                                     len I», Aktualisierung der Ecoplan-Studie 2015 im Auftrag des\n                                Staatssekretariats für Wirtschaft SECO, Januar 2025 sowie «Die\n                                 mittel- und langfristigen Auswirkungen eines Wegfalls der\n                                Bilateralen I auf die Schweizerische Volkswirtschaft», Studie im\n                            Auftrag des SECO, November 2015 (  seco.admin.ch > SECO –\n                                Staatssekretariat für Wirtschaft > Aussenwirtschaft & Wirtschaft­\n                                  liche Zusammenarbeit > Wirtschaftsbeziehungen > Europäische\n                           Union (EU) > Wirtschaftliche Bedeutung der Bilateralen I >\n                               Volkswirtschaftliche Auswirkungen eines Wegfalls der Bilateralen I)"
+            },
+            {
+              "page": 14,
+              "text": "14                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nWegfall von               Die Kündigung der Personenfreizügigkeit würde auch die\nSchengen/Dublin      Beteiligung der Schweiz an den Schengen- und Dublin-Abkom­\n               men der EU gefährden. Deren Wegfall hätte weitreichende\n                  Auswirkungen für den Asylbereich und für die innere Sicher­\n                      heit der Schweiz:\n                     –    Anders als heute müsste die Schweiz Verfahren für Asyl­\n                       suchende durchführen, die bereits in der EU um Asyl\n                          ersucht haben. Die Schweiz könnte diese Asylsuchenden\n                           nicht mehr in andere europäische Staaten überstellen.\n                         Asylsuchende, die in einem EU-Land abgewiesen wurden,\n                       könnten in der Schweiz zudem ein zweites Gesuch stellen.\n                         Die Schweiz müsste deshalb voraussichtlich mehr Asylver­\n                         fahren durchführen.\n                     –    Die Schweizer Polizei- und Grenzschutzbehörden hätten\n                        keinen Zugang mehr zu den europäischen Sicherheits-\n                     und Fahndungsdatenbanken, die heute zentrale Instru­\n                     mente für die innere Sicherheit sind.\n\n                      Im Asylbereich, bei der inneren Sicherheit und beim\n                    Grenzschutz wäre mit mehr Aufwand und zusätzlichen Kosten\n                  von mehreren hundert Millionen Franken pro Jahr zu rechnen.8\n\nSchwächung           Wenn die Schweiz Abkommen zum Schutz der Menschen­\nMenschenrechte       rechte neu aushandeln oder kündigen müsste, könnte das zum\n                   Bruch mit der humanitären Tradition und zur aussenpolitischen\n                      Isolierung der Schweiz führen. Das Ansehen der Schweiz in\n                    der Welt könnte beeinträchtigt und ihre Glaubwürdigkeit in\n                    Frage gestellt werden.\n\n\n\n\n\n                      8     «Die volkswirtschaftlichen und finanziellen Auswirkungen der\n                             Schengen-Assoziierung der Schweiz», Bericht des Bundesrates,\n                             Februar 2018 (  europa.admin.ch -> Aktuell > Publikationen >\n                                Berichte)"
+            },
+            {
+              "page": 19,
+              "text": "                                                                                      19\n\n\n\nHumanitäre              Die Initiative gefährdet die humanitäre Tradition. Wenn\nTradition             die Schweiz Abkommen zum Schutz der Menschenrechte nicht\ngefährdet         mehr wie bisher respektieren würde, würde sie sich aussenpoli­\n                        tisch isolieren und ihre Glaubwürdigkeit verlieren.\n\nProbleme statt           Die Initiative schafft Probleme und liefert keine Lösun­\nLösungen           gen. Der Bundesrat hingegen geht die Herausforderungen des\n                   Bevölkerungswachstums an. Er will das inländische Potenzial\n                  an Arbeitskräften besser ausschöpfen, den gemeinnützigen\n                 Wohnungsbau fördern und die Zahl der Asylgesuche deutlich\n                     reduzieren. Im Paket Schweiz – EU (Bilaterale III) hat er eine\n                     Schutzklausel ausgehandelt, mit der die Zuwanderung bei\n                  schwerwiegenden Problemen vorübergehend eingeschränkt\n                 werden kann.\n\nEmpfehlung            Aus all diesen Gründen empfehlen Bundesrat und Parla­\nvon Bundesrat      ment, die Nachhaltigkeitsinitiative abzulehnen.\nund Parlament\n        Nein\n\n                              admin.ch/nachhaltigkeitsinitiative"
+            },
+            {
+              "page": 20,
+              "text": "20                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n         Abstimmungstext\n\n                   Bundesbeschluss\n                     zur Volksinitiative «Keine 10-Millionen-Schweiz!\n                       (Nachhaltigkeitsinitiative)»\n\n               vom 19. Dezember 2025\n\n\n       Die Bundesversammlung der Schweizerischen Eidgenossenschaft,\n        gestützt auf Artikel 139 Absatz 5 der Bundesverfassung1,\n       nach Prüfung der am 3. April 20242 eingereichten Volksinitiative\n      «Keine 10-Millionen-Schweiz! (Nachhaltigkeitsinitiative)»,\n       nach Einsicht in die Botschaft des Bundesrates vom 21. März 20253,\n        beschliesst:\n\n\n       Art. 1\n         1 Die Volksinitiative vom 3. April 2024 «Keine 10-Millionen-Schweiz! (Nachhaltig-\n        keitsinitiative)» ist gültig und wird Volk und Ständen zur Abstimmung unterbreitet.\n         2 Sie lautet:\n\n       Die Bundesverfassung wird wie folgt geändert:\n\n        Art. 73a       Nachhaltige Bevölkerungsentwicklung\n         1 Die ständige Wohnbevölkerung der Schweiz darf zehn Millionen Menschen vor dem\n        Jahr 2050 nicht überschreiten. Ab 2050 kann der Bundesrat den Grenzwert jährlich\n       durch Verordnung um den Geburtenüberschuss anpassen. Der Bund stellt sicher, dass\n       der Grenzwert eingehalten wird.\n         2 Bund und Kantone treffen im Rahmen ihrer Zuständigkeiten Massnahmen für eine\n       nachhaltige Bevölkerungsentwicklung, insbesondere zum Schutz der Umwelt und im\n        Interesse der dauerhaften Erhaltung der natürlichen Lebensgrundlagen, der Leistungs-\n        fähigkeit der Infrastrukturen, der Gesundheitsversorgung und der schweizerischen\n       Sozialversicherungen.\n         3 Die ständige Wohnbevölkerung umfasst alle schweizerischen Staatsangehörigen mit\n      einem Hauptwohnsitz in der Schweiz sowie alle ausländischen Staatsangehörigen mit\n      einem Aufenthaltstitel für mindestens zwölf Monate oder mit einer Aufenthaltsdauer\n        in der Schweiz von mindestens zwölf Monaten.\n\n\n\n         1   SR 101\n         2   BBl 2024 1036\n         3   BBl 2025 1262"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 32647,
+            "output_tokens": 1906,
+            "inference_time_ms": 31531.292
+          }
+        },
+        {
+          "id": "c003",
+          "turn_id": "t006",
+          "text": "Die Schweiz könnte von einer Kündigung absehen, wenn bis dahin Ausnahme- oder Schutzklauseln angewendet oder angerufen werden konnten, mit denen die Einhaltung dieser Grenze erreicht wird.",
+          "quote": "Die Schweiz könnte von einer Kündigung absehen, wenn bis dahin Ausnahme- oder Schutzklauseln angewendet oder angerufen werden konnten, mit denen die Einhaltung dieser Grenze erreicht wird.",
+          "passage_ids": [],
+          "verification_passage_ids": [
+            "p1:0",
+            "p2:0",
+            "p3:0",
+            "p4:0",
+            "p5:0",
+            "p6:0",
+            "p7:0",
+            "p8:0",
+            "p9:0",
+            "p10:0",
+            "p11:0",
+            "p12:0",
+            "p13:0",
+            "p14:0",
+            "p15:0",
+            "p16:0",
+            "p17:0",
+            "p18:0",
+            "p19:0",
+            "p20:0",
+            "p21:0",
+            "p22:0",
+            "p23:0",
+            "p24:0",
+            "p25:0",
+            "p26:0",
+            "p27:0",
+            "p28:0",
+            "p29:0",
+            "p30:0",
+            "p31:0",
+            "p32:0",
+            "p33:0",
+            "p34:0",
+            "p35:0",
+            "p36:0",
+            "p37:0",
+            "p40:0"
+          ],
+          "label": 0,
+          "evidence": [
+            {
+              "page": 12,
+              "text": "12                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\n                      Gemäss Vorausschätzungen des Bundes dürfte die\n                    Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschrit­\n                    ten werden.6\n\nMassnahmen          Wenn die ständige Wohnbevölkerung der Schweiz die\nbei 10 Millionen       10-Millionen-Grenze überschreitet, sieht die Initiative Folgen­\nMenschen           des vor:\n                     –    Bundesrat und Parlament müssen alle zur Verfügung\n                        stehenden Massnahmen ergreifen, damit die ständige\n                      Wohnbevölkerung wieder unter die 10-Millionen-Grenze\n                                    fällt.\n                     –    Internationale Abkommen, die zum Bevölkerungswachs­\n                    tum beitragen, müssen auf den nächstmöglichen Termin\n                        gekündigt werden.\n\n                   Ab 2050 kann der Bundesrat den Grenzwert von\n                   10 Millionen um einen allfälligen Geburtenüberschuss erhöhen.\n\nKündigung                     Falls die ständige Wohnbevölkerung zwei Jahre nach dem\nder Personen-         erstmaligen Überschreiten der 10-Millionen-Grenze noch\nfreizügigkeit        immer über diesem Wert liegt, muss das Abkommen über die\n                     Personenfreizügigkeit mit der EU gekündigt werden. Die\n                   Schweiz könnte von einer Kündigung absehen, wenn bis dahin\n                 Ausnahme- oder Schutzklauseln angewendet oder angerufen\n                 werden konnten, mit denen die Einhaltung dieser 10-Millionen-\n                   Grenze erreicht wird.\n\n\n\n\n\n                      6    Das Bundesamt für Statistik berechnet jeweils drei Szenarien zur\n                             Bevölkerungsentwicklung. Das Referenzszenario schreibt die\n                            Entwicklungen der letzten Jahre fort und gemäss diesem Szenario\n                              dürfte die Schwelle von 9,5 Millionen im Jahr 2031 überschritten\n                            werden. Das «hohe» Szenario enthält mehr Annahmen, die zu einem\n                               stärkeren Bevölkerungswachstum führen würden, und das «tiefe»\n                              Szenario solche, die zu einem geringeren Bevölkerungswachstum\n                               führen. «Szenarien zur Bevölkerungsentwicklung der Schweiz»,\n                          Bundesamt für Statistik, April 2025 (  bfs.admin.ch > Statistiken >\n                            Bevölkerung > Zukünftige Entwicklung > Schweiz-Szenarien)"
+            },
+            {
+              "page": 14,
+              "text": "14                        Erste Vorlage: Nachhaltigkeitsinitiative\n\n\n\nWegfall von               Die Kündigung der Personenfreizügigkeit würde auch die\nSchengen/Dublin      Beteiligung der Schweiz an den Schengen- und Dublin-Abkom­\n               men der EU gefährden. Deren Wegfall hätte weitreichende\n                  Auswirkungen für den Asylbereich und für die innere Sicher­\n                      heit der Schweiz:\n                     –    Anders als heute müsste die Schweiz Verfahren für Asyl­\n                       suchende durchführen, die bereits in der EU um Asyl\n                          ersucht haben. Die Schweiz könnte diese Asylsuchenden\n                           nicht mehr in andere europäische Staaten überstellen.\n                         Asylsuchende, die in einem EU-Land abgewiesen wurden,\n                       könnten in der Schweiz zudem ein zweites Gesuch stellen.\n                         Die Schweiz müsste deshalb voraussichtlich mehr Asylver­\n                         fahren durchführen.\n                     –    Die Schweizer Polizei- und Grenzschutzbehörden hätten\n                        keinen Zugang mehr zu den europäischen Sicherheits-\n                     und Fahndungsdatenbanken, die heute zentrale Instru­\n                     mente für die innere Sicherheit sind.\n\n                      Im Asylbereich, bei der inneren Sicherheit und beim\n                    Grenzschutz wäre mit mehr Aufwand und zusätzlichen Kosten\n                  von mehreren hundert Millionen Franken pro Jahr zu rechnen.8\n\nSchwächung           Wenn die Schweiz Abkommen zum Schutz der Menschen­\nMenschenrechte       rechte neu aushandeln oder kündigen müsste, könnte das zum\n                   Bruch mit der humanitären Tradition und zur aussenpolitischen\n                      Isolierung der Schweiz führen. Das Ansehen der Schweiz in\n                    der Welt könnte beeinträchtigt und ihre Glaubwürdigkeit in\n                    Frage gestellt werden.\n\n\n\n\n\n                      8     «Die volkswirtschaftlichen und finanziellen Auswirkungen der\n                             Schengen-Assoziierung der Schweiz», Bericht des Bundesrates,\n                             Februar 2018 (  europa.admin.ch -> Aktuell > Publikationen >\n                                Berichte)"
+            }
+          ],
+          "metrics": {
+            "input_tokens": 31225,
+            "output_tokens": 1269,
+            "inference_time_ms": 21224.783
+          }
+        }
+      ],
+      "non_factual_turns": [
+        {
+          "turn_id": "t001",
+          "reason": "This is a question without a factual assertion."
+        },
+        {
+          "turn_id": "t003",
+          "reason": "This is a question without a factual assertion."
+        },
+        {
+          "turn_id": "t005",
+          "reason": "This is a question without a factual assertion."
+        }
+      ],
+      "revision_sources": []
+    }
+  ],
+  "draft_source": "draft.json",
+  "edited_turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Wann könnte die Schweiz die Schwelle von 9,5 Millionen Menschen überschreiten? Was sagen die Prognosen dazu?"
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Gemäss Vorausschätzungen des Bundes dürfte die Schwelle von 9,5 Millionen Menschen im Jahr 2031 überschritten werden."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Unter welcher Bedingung müsste die Schweiz laut Initiative das Abkommen über die Personenfreizügigkeit mit der EU kündigen?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Falls die ständige Wohnbevölkerung zwei Jahre nach dem erstmaligen Überschreiten der Grenze von zehn Millionen noch immer über diesem Wert liegt, muss das Abkommen über die Personenfreizügigkeit mit der EU gekündigt werden."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Gibt es dabei eine Ausnahme?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Die Schweiz könnte von einer Kündigung absehen, wenn bis dahin Ausnahme- oder Schutzklauseln angewendet oder angerufen werden konnten, mit denen die Einhaltung dieser Grenze erreicht wird."
+    }
+  ],
+  "section": {
+    "title": "Offene Fragen und Grenzen",
+    "brief": "Explain important conditions, uncertainties and caveats from the booklet. Do not invent missing information.",
+    "previous_dialogue": [],
+    "target_words": 140
+  }
+}

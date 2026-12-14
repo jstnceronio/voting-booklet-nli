@@ -2,9 +2,11 @@
 
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from difflib import SequenceMatcher
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 from typing import TypeVar
 
@@ -13,6 +15,8 @@ from voting_nli.dialogue.transcript import PODCAST_VERIFICATION_METHOD, VERIFICA
 from voting_nli.cases import Passage, read_booklet, required_text
 from voting_nli.model import Model
 from voting_nli.nli import Classifier
+from voting_nli.nli.classifier import _character_trigrams, _sum_metrics
+from voting_nli.nli.scoped import printed_proposal_pages
 
 
 MAX_REVISIONS = 2
@@ -79,7 +83,9 @@ def _copy_claim_span(text: str, original: str) -> str | None:
     return None
 
 
-def _validate_extraction(data: object, turns: list[dict]) -> tuple[list[dict], list[dict]]:
+def _validate_extraction(
+    data: object, turns: list[dict], revised: set[str] | None = None,
+) -> tuple[list[dict], list[dict]]:
     entries = data.get("turns") if isinstance(data, dict) else None
     if not isinstance(entries, list) or len(entries) != len(turns):
         expected = [turn["id"] for turn in turns]
@@ -95,6 +101,16 @@ def _validate_extraction(data: object, turns: list[dict]) -> tuple[list[dict], l
         extracted = entry.get("claims")
         if not isinstance(extracted, list):
             raise ValueError("Each extraction entry requires a claims list.")
+        if revised and turn["id"] in revised and turn["speaker"] == "explainer":
+            # A rewritten answer must not lose factual sentences during re-extraction.
+            remaining = turn["text"]
+            for item in extracted:
+                text = item if isinstance(item, str) else required_text(item, "text")
+                if not text.strip():
+                    raise ValueError("A claim cannot be empty.")
+                remaining = remaining.replace(text, "", 1)
+            if any(char.isalnum() for char in remaining):
+                extracted = [turn["text"]]
         if not extracted:
             non_factual.append({"turn_id": turn["id"], "reason": required_text(entry, "reason")})
         first_claim = len(claims)
@@ -104,6 +120,12 @@ def _validate_extraction(data: object, turns: list[dict]) -> tuple[list[dict], l
             text = required_text(item, "text")
             span = _copy_claim_span(text, turn["text"])
             if span is None:
+                for other in turns:
+                    if _copy_claim_span(text, other["text"]):
+                        raise ValueError(
+                            f"Claim assigned to {turn['id']} belongs to {other['id']}. "
+                            "Re-extract each turn separately and preserve its own ID."
+                        )
                 # Check all original assertions when extraction rewrites any of them.
                 del claims[first_claim:]
                 span = turn["text"]
@@ -145,25 +167,96 @@ def _validate_retrieval(data: object, claims: list[dict], passages: list[Passage
     return result
 
 
+def _source_text(text: str) -> str:
+    """Ignore PDF spacing and soft hyphen line breaks while preserving numbers and punctuation."""
+    return " ".join(re.sub(r"\xad\s*", "", text).split())
+
+
+def _rank_sources(claim: dict, passages: list[Passage], vote: str) -> list[dict]:
+    """Rank local sentences for recovery. Only NLI can approve the resulting claims."""
+    scope = printed_proposal_pages(passages, vote)
+    # Short fragments such as a list item need their subject and verb for retrieval.
+    query = _character_trigrams(claim["quote"] if len(claim["text"].split()) < 4 else claim["text"])
+    cited = {item["page"] for item in claim.get("evidence", [])}
+    matches = []
+    for passage in passages:
+        if scope and passage.page not in scope and passage.page not in cited:
+            continue
+        for sentence in re.split(r"(?<!z\.B\.)(?<=[.!?])(?:\d{1,2})?\s+(?=[^a-z])", _source_text(passage.text)):
+            grams = _character_trigrams(sentence)
+            overlap = len(query & grams)
+            if not overlap:
+                continue
+            score = overlap / (len(query) * len(grams)) ** 0.5
+            matches.append((score, {"passage_id": passage.id, "page": passage.page, "text": sentence}))
+    matches.sort(key=lambda item: item[0], reverse=True)
+    return [source for _, source in matches[:6]]
+
+
+def _revision_sources(claims: list[dict], passages: list[Passage], vote: str) -> dict:
+    sources = {}
+    for claim in claims:
+        if claim["label"] == 0:
+            continue
+        choices = sources.setdefault(claim["turn_id"], {})
+        for source in _rank_sources(claim, passages, vote):
+            if source not in choices.values():
+                choices[f"s{len(choices) + 1}"] = source
+    return sources
+
+
+def _source_replacement(claims: list[dict], choices: dict) -> dict | None:
+    """Replace a single rejected sentence only when the source closely matches it."""
+    rejected = [claim for claim in claims if claim["label"] != 0]
+    if len(rejected) != 1:
+        return None
+    claim = rejected[0]
+    turn_id, text, original = claim["turn_id"], claim["text"], claim["quote"]
+    if not text.endswith(".") or original.count(text) != 1 or not choices[turn_id]:
+        return None
+    prefix, _, suffix = original.partition(text)
+    if prefix.strip() and not prefix.rstrip().endswith((".", "?", "!")):
+        return None
+    sentence = choices[turn_id]["s1"]["text"]
+    if sentence == text or not sentence.endswith(".") or SequenceMatcher(None, text, sentence).ratio() < 0.9:
+        return None
+    return {"id": turn_id, "source_id": "s1", "text": prefix + sentence + suffix}
+
+
 def _validate_revision(
-    data: object, turns: list[dict], claims: list[dict], passages: list[Passage], *, mode: str,
+    data: object, turns: list[dict], claims: list[dict], choices: dict, *, mode: str,
 ) -> tuple[list[dict], list[dict]]:
     entries = data.get("replacements") if isinstance(data, dict) else None
-    rejected = {claim["turn_id"] for claim in claims if claim["label"] != 0}
+    rejected = set(choices)
     if not isinstance(entries, list) or len(entries) != len(rejected):
         raise ValueError(f"Return exactly one replacement for each rejected turn: {sorted(rejected)}.")
     replacements = {}
     sources = []
-    source_ids = {passage.id for passage in passages}
+    original = {turn["id"]: turn["text"] for turn in turns}
     for entry in entries:
-        if not isinstance(entry, dict) or not {"id", "text", "passage_ids"} <= entry.keys():
-            raise ValueError("Each replacement requires id, text and passage_ids.")
         turn_id = required_text(entry, "id")
         if turn_id not in rejected or turn_id in replacements:
             raise ValueError("Replace only rejected turns, once each; do not return unaffected turns.")
-        replacements[turn_id] = required_text(entry, "text")
-        ids = _validate_passage_ids(entry["passage_ids"], source_ids)
-        sources.append({"turn_id": turn_id, "passage_ids": ids})
+        source = {"turn_id": turn_id, "passage_ids": []}
+        key = entry.get("source_id")
+        if key is None:
+            text = required_text(entry, "text").strip()
+            if _copy_claim_span(text, original[turn_id]) != text:
+                raise ValueError(f"Without a source_id, keep only a verbatim span of {turn_id}.")
+        else:
+            if not isinstance(key, str) or key not in choices[turn_id]:
+                raise ValueError(f"Select a supplied source_id for {turn_id}.")
+            selected = choices[turn_id][key]
+            source.update(source_id=key, passage_ids=[selected["passage_id"]],
+                          page=selected["page"], source_quote=selected["text"])
+            text = required_text(entry, "text").strip() if "text" in entry else selected["text"]
+        if text == original[turn_id].strip():
+            raise ValueError(f"Revise the rejected turn {turn_id} instead of repeating it.")
+        for claim in claims:
+            if claim["turn_id"] == turn_id and claim["label"] == 0 and claim["text"] not in text:
+                raise ValueError(f"Retain the supported statement in {turn_id}: {claim['text']}")
+        replacements[turn_id] = text
+        sources.append(source)
     merged = [{**turn, "text": replacements.get(turn["id"], turn["text"])} for turn in turns]
     return validate_turns({"turns": merged}, mode=mode), sources
 
@@ -171,8 +264,8 @@ def _validate_revision(
 def _load_failed_run(log_path: Path, expected: dict, passages: list[Passage]) -> dict:
     """Validate a checkpoint before reusing any completed model results."""
     log = json.loads(log_path.read_text(encoding="utf-8"))
-    if not isinstance(log, dict) or log.get("status") != "failed":
-        raise ValueError(f"Only failed runs can resume. Inspect {log_path} or use a new --output-dir.")
+    if not isinstance(log, dict) or log.get("status") not in {"failed", "running"}:
+        raise ValueError(f"Only interrupted or failed runs can resume. Inspect {log_path} or use a new --output-dir.")
     identity_fields = ("source", "vote", "model", "verification_method", "section", "language")
     if any(log.get(field) != expected.get(field) for field in identity_fields):
         raise ValueError("Resume requires the same PDF, proposal, model and verification method.")
@@ -218,8 +311,14 @@ def _verify_claim(
     *, full_booklet: bool = False, claim_context: str | None = None,
 ) -> tuple[int, list[dict], dict]:
     selected = [passages_by_id[passage_id] for passage_id in claim["passage_ids"]]
+    trace = claim["verification"] = {}
     if not selected and not full_booklet:
-        return 1, [], {"input_tokens": 0, "output_tokens": 0, "inference_time_ms": 0}
+        trace["reason"] = "missing_retrieval"
+        matches = _rank_sources(claim, list(passages_by_id.values()), vote)
+        if not matches:
+            return 1, [], {"input_tokens": 0, "output_tokens": 0, "inference_time_ms": 0}
+        selected = [passages_by_id[matches[0]["passage_id"]]]
+        trace["retrieved_page"] = selected[0].page
     # Booklet explanations and recommendations often continue on adjoining pages.
     context = list(passages_by_id.values()) if full_booklet else [
         passage for passage in passages_by_id.values()
@@ -227,9 +326,23 @@ def _verify_claim(
     ]
     claim["verification_passage_ids"] = [passage.id for passage in context]
     reference = "\n\n".join(f"[Page {passage.page}]\n{passage.text}" for passage in context)
-    return classifier.classify_with_evidence(
-        reference, claim["text"], vote, context, claim_context=claim_context or claim.get("quote"),
+    dialogue = claim_context or claim["quote"]
+    label, evidence, metrics = classifier.classify_with_evidence(
+        reference, claim["text"], vote, context, claim_context=dialogue, trace=trace,
     )
+    # A neutral citation can be incomplete. Never override a conflicting verdict.
+    if trace.get("reason") == "missing_evidence" or trace.get("citation_label") == 1:
+        matches = [source for source in _rank_sources(claim, context, vote)
+                   if source["page"] not in trace.get("rejected_pages", [])]
+        if matches:
+            passage = passages_by_id[matches[0]["passage_id"]]
+            cited = f"[Page {passage.page}]\n{passage.text}"
+            retry, usage = classifier.classify(cited, claim["text"], vote, claim_context=dialogue)
+            metrics = _sum_metrics(metrics, usage)
+            trace.update(retry_page=passage.page, retry_label=retry)
+            if retry == trace["initial_label"]:
+                label, evidence = retry, [{"page": passage.page, "text": passage.text}]
+    return label, evidence, metrics
 
 
 def _verify_round(
@@ -359,7 +472,9 @@ def generate_dialogue(
             if not current["claims"]:
                 claims, non_factual = _request_validated(
                     model, prompts.extraction(vote, turns), log, f"extraction round {round_number}",
-                    lambda data: _validate_extraction(data, turns),
+                    lambda data: _validate_extraction(
+                        data, turns, {source["turn_id"] for source in current["revision_sources"]},
+                    ),
                 )
                 if section:
                     claims = [{**claim, "passage_ids": []} for claim in claims]
@@ -383,12 +498,27 @@ def generate_dialogue(
             if round_number == MAX_REVISIONS:
                 log["status"] = "needs_review"
                 raise ValueError(f"Unsupported claims remain after two revisions; inspect {log_path}.")
+            final_attempt = round_number + 1 == MAX_REVISIONS
+            choices = _revision_sources(claims, booklet.passages, vote)
+            current["revision_candidates"] = choices
+            def validate_revision(data):
+                return _validate_revision(data, turns, claims, choices, mode="section" if section else "excerpt")
+
+            direct = _source_replacement(claims, choices)
+            if direct:
+                try:
+                    turns, revision_sources = validate_revision({"replacements": [direct]})
+                    current["revision_method"] = "source_sentence"
+                    continue
+                except ValueError as error:
+                    current["source_replacement_error"] = str(error)
+            current["revision_method"] = "model"
+            prompt = prompts.revision(
+                choices, vote, turns, claims, section,
+                language=prompts.LANGUAGES[language], final_attempt=final_attempt,
+            )
             turns, revision_sources = _request_validated(
-                model, prompts.revision(passage_data, vote, turns, claims, section, language=prompts.LANGUAGES[language]), log,
-                f"revision {round_number + 1}",
-                lambda data: _validate_revision(
-                    data, turns, claims, booklet.passages, mode="section" if section else "excerpt",
-                ),
+                model, prompt, log, f"revision {round_number + 1}", validate_revision,
             )
     except BaseException as error:
         if log["status"] != "needs_review":

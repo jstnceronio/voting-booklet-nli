@@ -1,0 +1,34 @@
+{
+  "turns": [
+    {
+      "id": "t001",
+      "speaker": "host",
+      "text": "Wir haben die Argumente beider Seiten gehört. Wie lauten nun die offiziellen Empfehlungen zur Abstimmung über die Nachhaltigkeitsinitiative? Beginnen wir beim Initiativkomitee."
+    },
+    {
+      "id": "t002",
+      "speaker": "explainer",
+      "text": "Das Initiativkomitee empfiehlt ein Ja zur Nachhaltigkeitsinitiative."
+    },
+    {
+      "id": "t003",
+      "speaker": "host",
+      "text": "Und wenn ich mich jetzt an Bundesrat und Parlament orientieren möchte, was empfehlen diese beiden den Stimmberechtigten?"
+    },
+    {
+      "id": "t004",
+      "speaker": "explainer",
+      "text": "Bundesrat und Parlament empfehlen, die Nachhaltigkeitsinitiative abzulehnen. Aus ihrer Sicht bringt die Initiative Unsicherheit und gefährdet die Stabilität der Schweiz."
+    },
+    {
+      "id": "t005",
+      "speaker": "host",
+      "text": "Wie will der Bundesrat denn auf die Herausforderungen des Bevölkerungswachstums reagieren? Welche Massnahmen führt er an?"
+    },
+    {
+      "id": "t006",
+      "speaker": "explainer",
+      "text": "Der Bundesrat will das inländische Potenzial an Arbeitskräften besser ausschöpfen, den gemeinnützigen Wohnungsbau fördern und die Zahl der Asylgesuche deutlich reduzieren."
+    }
+  ]
+}
