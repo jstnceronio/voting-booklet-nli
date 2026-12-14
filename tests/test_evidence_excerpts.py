@@ -144,6 +144,22 @@ class EvidenceExcerptTest(unittest.TestCase):
         self.assertEqual(evidence[-1], {"page": 4, "text": sentence})
         model.get_response.assert_called_once()
 
+    def test_dialogue_repairs_only_the_malformed_verification_step(self):
+        model = Mock()
+        replies = [None, "0", '["unknown"]', "bad", '["p2:0"]', "0 or 2", "0"]
+        model.get_response.side_effect = [(reply, {"input_tokens": 1}) for reply in replies]
+        result = Classifier(model).classify_with_evidence(
+            "Booklet", "Claim", passages=[Passage("p2:0", 2, "Source.")], claim_context="Dialogue",
+        )
+        self.assertEqual(result, (0, [{"page": 2, "text": "Source."}], {"input_tokens": len(replies)}))
+
+    def test_dialogue_never_accepts_an_ambiguous_verdict(self):
+        model = Mock()
+        model.get_response.return_value = ("0 or 2", {})
+        with self.assertRaisesRegex(ValueError, "Invalid NLI response"):
+            Classifier(model).classify("Booklet", "Claim", claim_context="Dialogue")
+        self.assertEqual(model.get_response.call_count, 3)
+
     def test_empty_evidence_yields_neutral_for_either_direction(self):
         passages = [Passage("p2:0", 2, "Source text.")]
         metrics = {"input_tokens": 10, "output_tokens": 2, "inference_time_ms": 5}

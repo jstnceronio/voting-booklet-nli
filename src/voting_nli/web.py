@@ -140,7 +140,10 @@ class Jobs:
                 if job["status"] == "failed":
                     job.setdefault("error", "Der Auftrag ist fehlgeschlagen. Setzen Sie den gespeicherten Auftrag fort.")
                     calls = state.get("model_calls", [])
-                    if state.get("error_type") == "ValueError" and calls and calls[-1].get("validation_error"):
+                    if job["stage"] == "verification" and state.get("error_type") == "ValueError":
+                        job["error"] = ("Die Prüfung des Podcasts konnte nicht abgeschlossen werden. "
+                                        "Setzen Sie den gespeicherten Auftrag fort.")
+                    elif state.get("error_type") == "ValueError" and calls and calls[-1].get("validation_error"):
                         job["error"] = ("Die KI-Antwort hatte ein ungültiges Dialogformat. "
                                         "Die fertigen Abschnitte sind gespeichert. Setzen Sie den Auftrag fort.")
                 job["can_resume"] = job["status"] not in ACTIVE and (

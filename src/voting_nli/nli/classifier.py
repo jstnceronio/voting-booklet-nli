@@ -15,6 +15,7 @@ from voting_nli.nli.scoped import (
 
 LABEL_NAMES = ["entailment", "neutral", "contradiction"]
 MAX_EVIDENCE_QUOTES = 5
+DIALOGUE_ATTEMPTS = 3
 PAGE_QUOTE_SLOTS = 2
 EXCERPT_BOUNDARY = re.compile(r"(?<=[.!?])\s+|\n\s*\n")
 _SUMMARY_CUE = re.compile(r"\b(?:zusammenfassung|résumé|riassunto)\b", re.IGNORECASE)
@@ -275,7 +276,7 @@ class Classifier:
             {data}
             """
 
-        return self._request_label(prompt)
+        return self._request_label(prompt, attempts=DIALOGUE_ATTEMPTS if claim_context is not None else 1)
 
     def classify_reference(self, reference: str, claim: str, vote: str | None = None) -> tuple[int, dict]:
         """Classify a Task B claim from its supplied premise."""
@@ -309,12 +310,20 @@ Input:
 """
         return self._request_label(prompt, allow_explanation=True)
 
-    def _request_label(self, prompt: str, *, allow_explanation: bool = False) -> tuple[int, dict]:
+    def _request_label(self, prompt: str, *, allow_explanation: bool = False, attempts: int = 1) -> tuple[int, dict]:
         print("Classifying claim...", file=sys.stderr, flush=True)
-        response, metrics = self.model.get_response(prompt, stage="NLI classification")
-        response = (response or "").strip()
         labels = {"0", "1", "2"}
-        if allow_explanation and response not in labels:
+        metrics = None
+        for attempt in range(attempts):
+            request = prompt
+            if attempt:
+                request += "\nInvalid answer format. Reply with a single digit (0, 1 or 2) and nothing else."
+            response, usage = self.model.get_response(request, stage="NLI classification")
+            metrics = usage if metrics is None else _sum_metrics(metrics, usage)
+            response = (response or "").strip()
+            if response in labels:
+                return int(response), metrics
+        if allow_explanation:
             lines = response.splitlines()
             if len(lines) > 2 and lines[0].strip() in labels and not lines[1].strip():
                 explanation = lines[2:]
@@ -322,10 +331,7 @@ Input:
                     line.strip().isdecimal() for line in explanation
                 ):
                     return int(lines[0]), metrics
-        if response not in labels:
-            raise ValueError(f"Invalid NLI response: {response!r}")
-
-        return int(response), metrics
+        raise ValueError(f"Invalid NLI response: {response!r}")
 
     def classify_booklet_joint(
         self, passages: list[Passage], claim: str, vote: str | None = None,
@@ -437,8 +443,9 @@ For a recommendation, cite the named actor's explicit stance on the proposal.
             {json.dumps(inputs, ensure_ascii=False)}
             """
         metrics = None
-        for attempt in range(2):
-            print(f"Selecting evidence (attempt {attempt + 1}/2)...", file=sys.stderr, flush=True)
+        attempts = DIALOGUE_ATTEMPTS if claim_context is not None else 2
+        for attempt in range(attempts):
+            print(f"Selecting evidence (attempt {attempt + 1}/{attempts})...", file=sys.stderr, flush=True)
             response, call_metrics = self.model.get_response(prompt, stage="evidence selection")
             metrics = call_metrics if metrics is None else _sum_metrics(metrics, call_metrics)
             try:
@@ -448,14 +455,14 @@ For a recommendation, cite the named actor's explicit stance on the proposal.
                         item["id"] if isinstance(item, dict) and item.keys() == {"id"} else item
                         for item in ids
                     ]
-                    if attempt == 1 and claim_context is not None and all(isinstance(item, str) for item in ids):
+                    if attempt and claim_context is not None and all(isinstance(item, str) for item in ids):
                         valid_ids = list(dict.fromkeys(item for item in ids if item in source))
                         ids = valid_ids[:MAX_EVIDENCE_QUOTES] or ids
                 ids = _validate_passage_ids(ids, source)
             except ValueError as error:
-                if attempt == 1:
+                if attempt + 1 == attempts:
                     raise ValueError(
-                        "Invalid evidence selection after two attempts. "
+                        f"Invalid evidence selection after {'two' if attempts == 2 else 'three'} attempts. "
                         f"Validation error: {error}. Last response: {response!r:.200}"
                     ) from error
                 prompt += (

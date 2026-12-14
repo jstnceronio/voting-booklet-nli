@@ -333,6 +333,23 @@ class WebTest(unittest.TestCase):
             self.assertEqual(calls, [('2026_11_29_it.pdf', vote, 'it', False),
                                      ('2026_11_29_it.pdf', vote, 'it', True)])
 
+    def test_failed_podcast_verification_offers_resume_without_configuration_warning(self):
+        job_id = 'd' * 32
+        directory = self.root / job_id
+        directory.mkdir()
+        (directory / 'pipeline.json').write_text(json.dumps({
+            'vote': PROPOSALS[0], 'stage': 'verification', 'status': 'failed',
+            'pipeline_version': 4, 'error_type': 'ValueError',
+        }))
+        jobs = Jobs(self.root)
+        with patch('voting_nli.web.create_podcast', side_effect=ValueError('secret-token')):
+            jobs._run(job_id, True)
+        for job in (jobs.snapshot(job_id), Jobs(self.root).snapshot(job_id)):
+            self.assertTrue(job['can_resume'])
+            self.assertIn('Prüfung', job['error'])
+            self.assertNotIn('Serverkonfiguration', job['error'])
+            self.assertNotIn('secret-token', job['error'])
+
     def test_browser_refresh_and_server_restart_recover_saved_podcasts(self):
         job_id = 'a' * 32
         directory = self.root / job_id
