@@ -115,333 +115,171 @@ neutral or contradiction triggers a revision and another check. The workflow
 allows up to two revision rounds and requires source evidence for every
 extracted factual claim before it finalizes the section.
 
-The audio command sends the verified turns to LLMHub's Qwen TTS endpoint. It
-uses a different voice for each speaker and joins the clips into a WAV file
-with short pauses. Generated speech clips are cached, so a later attempt can
-reuse turns that have already been rendered.
+LLMHub's Qwen TTS endpoint renders each verified turn in the speaker's
+voice. The backend caches the clips and joins them with short pauses in a WAV file.
 
 == Browser interface
 
-The browser interface lets a reader submit a claim, see its verdict and open
-the PDF with the matching evidence highlighted. It also has an on-demand
-podcast mode that records the draft first and then checks the recorded text.
-The review highlights claims that were contradicted, unsupported or left
-unchecked. This mode leaves the recording as it was and keeps the review
-separate from the strict workflow shown in @architecture.
+Readers can check a claim and open the PDF with its evidence highlighted.
+The browser's advisory podcast mode records the draft first, then flags
+contradicted, unsupported or unchecked claims without changing the audio.
 
 = Evaluation
-#set par(leading: 0.72em, spacing: 1em)
 
-== Stage 1 NLI on 150 public rows
+== Experimental setup
 
-We used the official HackApertus evaluator and version 1.1 of the Swiss
-voting booklet dataset. The sample contains 150 public rows, with 50 per gold
-label and 16–17 per claim/source language pair. Each row supplied one booklet
-case (Task A) and one reference-passage case (Task B). Both tasks used
-`swiss-ai/Apertus-v1.5-70B-thinking`. The evaluator treats a missing
-prediction as an error and averages F1 equally across the three labels.
-Task A Hit\@5 measures whether any of the first five quotes matches the gold
-passage on the 100 gold entailment and contradiction cases.
+We compared saved predictions for *89 public claims* from the Swiss voting
+booklet dataset v1.1 across all
+nine combinations of German, French and Italian. After excluding 607 previously
+used rows and checking for repeated claims and passages, 29 eligible neutral
+claims remained. We added 30 entailments and 30 contradictions for balance.
 
-#table(
-  columns: (1fr, auto, auto, auto, auto),
-  inset: 5pt,
-  align: (left, right, right, right, right),
-  table.header([*Task*], [*Macro-F1*], [*Accuracy*], [*Hit\@5*], [*Missing*]),
-  [A · Scoped booklet], [0.756], [76%], [85/100], [1/150],
-  [B · Reference passage], [0.806], [82%], [—], [0/150],
+Apertus v1.5 checked each claim against the booklet (Task A) and the supplied
+passage (Task B). The gold labels were held back for scoring.
+
+#figure(
+  {
+    set text(size: 10pt)
+    let node(content) = block(width: 100%, inset: (x: 3pt, y: 5pt),
+      fill: rgb("#f1eff4"), radius: 2pt, align(center, content))
+    grid(
+      columns: (1.1fr, 15pt, 1.08fr, 15pt, 1fr, 15pt, 1fr, 15pt, 1fr),
+      rows: (auto, auto), row-gutter: 4pt, align: center + horizon,
+      grid.cell(rowspan: 2, node([*Public sample* \ 89 claims])),
+      [↗], node([Cases A and B]), [→], node([NLI pipeline]), [→], node([Predictions]),
+      [↘], grid.cell(rowspan: 2, node([*Evaluation*])),
+      [↘], grid.cell(colspan: 5, node([Gold labels and evidence passages])), [↗],
+    )
+  },
+  caption: [The official HackApertus evaluator pairs each prediction with its gold answer by case ID.],
 )
 
-Task B correctly classified all 50 entailment and all 50 contradiction cases.
-It correctly classified 23 of 50 neutrals and called the other 27 contradictions.
-The resulting class F1 scores were 1.000 for entailment, 0.630 for neutral and
-0.787 for contradiction. For example, the French reference for case `v1.1-row-525-B` describes a
-reform of individual income taxation. It gives no evidence about the VAT
-change alleged in the claim. The baseline called this a contradiction.
+== Main benchmark results
 
-#block(sticky: true)[Macro-F1 by language pair, shown as Task A / Task B (cases per task).]
-#table(
-  columns: (auto, 1fr, 1fr, 1fr),
-  inset: 4pt,
-  table.header([*Source*], [*German claim*], [*French claim*], [*Italian claim*]),
-  [German], [0.609 / 0.694 (17)], [0.790 / 0.694 (16)], [0.590 / 0.812 (17)],
-  [French], [0.653 / 0.738 (16)], [0.756 / 0.790 (17)], [0.886 / 0.822 (17)],
-  [Italian], [0.886 / 0.886 (17)], [0.939 / 0.878 (17)], [0.556 / 0.861 (16)],
-)
-
-French claims with Italian sources scored highest for Task A in this sample.
-Italian claims with Italian sources scored lowest for Task A and scored 0.861
-for Task B. Both pairs contain few cases. They show where to inspect errors
-before drawing broader conclusions about languages.
-
-== Evidence retrieval with a fixed verdict
-
-We replayed evidence RAG on the saved Task A verdicts. The original sample
-gained six hits and lost none. A second sample contained 150 fresh Task A
-cases. It gained seven hits and lost one. Both replays kept the original
-labels and response coverage. On the fresh sample, the replacement lost a
-match because it gave the annual share of GDP and omitted the equivalent
-CHF 4–8 billion figure. A new citation in another case directly recorded
-the Federal Assembly's recommendation to reject the initiative. Several
-other gains matched part of the gold passage and supported only part of
-the claim.
-
-#table(
-  columns: (1fr, auto, auto, auto, auto),
-  inset: 4pt,
-  align: (left, right, right, right, right),
-  table.header([*Task A sample*], [*Hit\@5 before*], [*Hit\@5 after*], [*Macro-F1*], [*Missing*]),
-  [Original 150 cases], [85/100], [91/100], [0.756], [1/150],
-  [Fresh 150 cases], [78/100], [84/100], [0.730], [0/150],
-)
-
-On the fresh sample, cross-language matches rose from 50/65 to 54/65 and
-same-language matches rose from 28/35 to 30/35. Recall\@20 was 95/97 for
-eligible cases where retrieval ran. The selection step averaged 1.48 seconds
-and 2,512 input tokens across its 128 model calls.
-
-Earlier experiments used shorter verbatim excerpts and a proposal-summary
-heuristic. On a separate 36-case Task A sample, the summary heuristic
-raised hits from 9/24 to 11/24 with Macro-F1 fixed at 0.772. The result
-and its saved replays are in `evaluation/summary-evidence/`.
-
-== Fresh confirmation on 89 public rows
-
-The confirmation used 89 fresh claims shared across Tasks A and B.
-We screened out 607 prior dataset rows and normalized claim and reference
-text to detect reuse from the earlier experiments. All nine language
-pairs are present. There are 30 entailments, 29 neutrals and 30
-contradictions. Only 29 unique neutral claims remained under the earlier
-reference exclusions. These 29 claims use 17 distinct reference passages.
-The inputs and selection seed are saved in the confirmation archive.
-
-The controlled runs used the same Apertus model, six workers, a
-180-second request timeout and two SDK retries. We used the CLI inference
-path without a browser deadline. Task A replay changes only citations on
-saved scoped verdicts. Task B sends independent requests to Apertus for
-the two prompts. Two 18-case diagnostic pilots preceded confirmation. The
-Task A pilot exposed partial support among improved matches. The Task B
-pilot exposed responses that put a valid label before extra prose.
-
-=== Task A comparison against the existing fifth quote
-
-The evidence selector now compares each proposed replacement with the
-existing fifth quotation. It can keep the original if a new quote omits
-a material figure, qualification or attribution. The first four quotes
-and verdict stay fixed. Duplicate quotes, invalid IDs and selection
-failures leave the original evidence in place.
-
-Hit\@5 rose from *48/60 to 51/60*. Macro-F1 stayed at 0.721 and both
-runs returned all 89 predictions. All three gains were cross-language
-(30/41 to 33/41). Same-language hits stayed at 18/19. We inspected the
-three added quotations against the claims and the booklet pages.
-
-#table(
-  columns: (auto, auto, 1fr),
-  inset: 4pt,
-  table.header([*Case row*], [*PDF page*], [*What the citation establishes*]),
-  [302], [47], [The Italian booklet gives the French claim's 20–40% tariff reduction on Indonesian palm oil and the annual limit of 12,500 tonnes.],
-  [95], [7], [The French proposal summary gives age 65 for both women and men, as the German claim states.],
-  [268], [7], [The German proposal summary gives both VAT changes stated in French, from 2.5% to 2.6% and from 7.7% to 8.1%.],
-)
-
-Recall\@20 was 59/59 on eligible cases where retrieval ran. Of 78
-selector calls, 12 returned invalid replies and kept the original
-quotes. Mean selection time was 1.55 s, with about 2,874 additional
-input tokens per call. Mean local retrieval time was 45 ms. The
-candidate gained three validated hits, lost none and met the release
-gates. It is available through `--evidence-rag` and the browser's
-additional citation search. The CLI defaults to scoped inference.
-
-=== Task B reference-only prompt
-
-We asked Apertus to decide whether the reference explicitly supports
-or conflicts with the claim for the same subject, proposal and time
-period. A passage that merely discusses a different subject supplies
-neither support nor a conflict. The format parser accepts a lone label or
-recovers it when Apertus supplies the label on its own first line followed
-by a blank line and extra prose. This parser and prompt apply only to
-reference cases.
-
-On the fresh 89 cases, Macro-F1 rose from *0.694 to 0.836* and both
-runs returned all 89 predictions. Neutral recall rose from 8/29 to
-17/29. Correct classifications increased from 65 to 75. Fourteen cases
-were corrected and four regressed. The candidate met the release gates
-for Macro-F1, coverage and recall.
-
-#table(
-  columns: (1fr, auto, auto, auto, auto),
-  inset: 4pt,
-  align: (left, right, right, right, right),
-  table.header([*Gold class*], [*Correct before*], [*Correct after*], [*F1 before*], [*F1 after*]),
-  [Entailment], [30/30], [30/30], [0.968], [0.968],
-  [Neutral], [8/29], [17/29], [0.421], [0.739],
-  [Contradiction], [27/30], [28/30], [0.692], [0.800],
-)
-
-Cross-language accuracy rose from 44/55 to 50/55. Same-language
-accuracy rose from 21/34 to 25/34. French sources paired with Italian
-claims declined from 8/8 to 7/8. For `v1.1-row-911-B`, the new prompt
-correctly labels a claim about women's retirement age as neutral
-against a passage about the drinking-water initiative. A persistent
-failure mode is numerical grounding. In `v1.1-row-1117-B`, the candidate
-returned entailment for a claim that says under 16, while the source
-specifies under 14. The baseline had classified it as a contradiction.
-
-Mean input tokens per prediction rose from 2,061 to 2,171, and mean
-output tokens fell from 182 to 71. Median successful model-call time
-was 0.411 s before and 0.416 s after. The mean fell from 7.29 s to
-4.20~s. These measured model times exclude scheduling and local
-work, and the runs were independent.
-
-== Task B across nine language pairs
-
-We tested 216 new claims, eight per label in each pair. Because 177 cases
-reused earlier passages, we kept this sample separate from the confirmation.
-Both prompts returned all 216 predictions.
-
-#block(breakable: false)[
-  Correct predictions out of 24 per pair, from the prior to the revised prompt.
-  #table(
-    columns: (auto, 1fr, 1fr, 1fr),
-    inset: 4pt,
-    table.header([*Source*], [*German claim*], [*French claim*], [*Italian claim*]),
-    [German], [17 → 19], [16 → 19], [17 → 18],
-    [French], [18 → 21], [19 → 20], [20 → 20],
-    [Italian], [20 → 22], [19 → 20], [19 → 20],
-  )
-]
-
-Accuracy rose in eight pairs and held steady in one. Correct predictions
-rose from 110/144 to 120/144 across languages and from 55/72 to 59/72
-within languages. Overall accuracy rose from 76.4% to 82.9% (165 to 179
-correct) and Macro-F1 from *0.742 to 0.824*. The revised prompt identified
-more neutrals (26 to 44) but fewer contradictions (67 to 63). Both prompts
-classified all 72 entailments correctly.
-
-== Browser latency and timeouts
-
-We made fresh predictions on the same 150 Task A cases for each browser
-run. The first comparison uses a 90-second overall limit and 60 seconds
-per request in both modes. The last two rows vary those limits for the
-scoped mode with evidence RAG. SDK retries were disabled.
-
-#table(
-  columns: (1.65fr, auto, auto, auto, auto, auto, auto),
-  inset: 4pt,
-  align: (left, right, right, right, right, right, right),
-  table.header([*Mode*], [*Limits (s)*], [*Macro-F1*], [*Hit\@5*], [*Missing*], [*Median*], [*P90*]),
-  [Scoped + RAG], [90 / 60], [0.695], [74/100], [26], [38.7 s], [60.2 s],
-  [Retrieval first], [90 / 60], [0.652], [47/100], [41], [11.7 s], [60.1 s],
-  [Scoped + RAG], [120 / 90], [0.651], [75/100], [21], [44.5 s], [90.1 s],
-  [Scoped + RAG], [180 / 120], [0.714], [80/100], [17], [37.0 s], [120.1 s],
-)
-
-Latency includes failed attempts and excludes PDF loading and embedding-model
-initialization. Retrieval first used 1,802 reported input tokens per expected
-case versus 51,435 for scoped with RAG. The averages omit usage on failed
-requests and divide by all 150 cases. The retrieval-first speedup came with
-fewer completed predictions and fewer evidence matches. The longer scoped
-limit saw 13 timeouts versus 20 at the 120-second limit. Separate Apertus calls
-can vary, so the change in median latency cannot be isolated from service
-or response variation. We keep scoped inference as the browser default.
-
-== Reproducing the measurements
-
-Use the frozen cases, gold labels and booklet PDFs, and set `MODEL` to the
-Apertus model recorded for the run. The benchmark runner saves predictions,
-failures and official evaluator results. Set the shell paths to the matching
-case file, gold file, and booklet directory before running:
-
-```sh
-python -m voting_nli.evaluation.run_benchmark \
-  --cases "$CASES" --expected "$GOLD" --booklets-dir "$BOOKLETS" \
-  --workers 6 --output-dir runs/scoped
-
-python -m voting_nli.evaluation.run_benchmark \
-  --cases "$CASES" --expected "$GOLD" --booklets-dir "$BOOKLETS" \
-  --workers 6 --evidence-rag --baseline-predictions runs/scoped/predictions.jsonl \
-  --output-dir runs/rag-replay
-
-python -m voting_nli.evaluation.evaluate \
-  --cases "$CASES" --expected "$GOLD" --predictions runs/rag-replay/predictions.jsonl
-```
-
-The archives in `evaluation/benchmark-finish/` include inputs, gold labels
-and predictions for offline scoring. `historical-results.zip` preserves the
-original run names, `confirmation-results.zip` includes the pilots and
-confirmation, and `language-comparison.zip` covers the 216 Task B cases.
-
-For fresh web runs use `--web-mode scoped --evidence-rag` or
-`--web-mode retrieval-first` with a new output directory. Compare
-`latency.json` and `scores.json` and check the `browser_limits` in
-`benchmark.json` before comparing those numbers. The original 90/60
-comparison and the 120/90 timing came from earlier timeout configurations.
-
-== Evaluating the proposal-specific check
-
-We compared the current Task A checker with the full-booklet baseline on 36
-additional public v1.1 claims. The sample had four cases per combination of
-claim language and gold label. Both versions returned all 36 predictions.
-Hit\@5 uses the 24 gold entailment and contradiction cases.
+*Macro-F1* gives the three labels equal weight. Missing predictions count as
+errors. *Hit\@5* counts how often one of the first five quotations matches the
+gold passage. Only the 60 claims labelled entailment or contradiction qualify.
 
 #table(
   columns: (1fr, auto, auto, auto),
-  inset: 4pt,
-  align: (left, right, right, right),
-  table.header([*Task A variant*], [*Macro-F1*], [*Accuracy*], [*Hit\@5*]),
-  [Full-booklet baseline], [0.696], [25/36 (69.4%)], [17/24 (70.8%)],
-  [Current proposal-specific checker], [0.701], [26/36 (72.2%)], [19/24 (79.2%)],
+  inset: 4pt, align: (left, right, right, right),
+  table.header([*Public comparison*], [*Cases*], [*Macro-F1*], [*Hit\@5*]),
+  [A · Scoped booklet (CLI default)], [89], [0.721], [48/60 (80.0%)],
+  [A · Scoped booklet + optional evidence RAG], [89], [0.721], [*51/60 (85.0%)*],
+  [B · Revised reference prompt (default)], [89], [*0.836*], [—],
 )
 
-The current checker gained three evidence matches and lost one. Mean input
-tokens per case rose from 59,144 to 68,205 (+15.3%). It correctly labelled four
-of 12 neutral claims, down from eight with the baseline. The saved results
-and reproduction instructions are in `evaluation/evidence-pipeline/`.
+== Effect of optimisations
 
-== Stage 2 · Dialogue and audio
+*Task A.* Revisiting only the fifth quote added three matches and lost none.
+We checked all three in the PDFs because a match can support only part of a
+claim. One German passage gave both VAT rate changes in a French claim.
 
-#block(breakable: false)[
-  The archived German two-speaker episode on the Sustainability Initiative ran
-  8 minutes and 13 seconds. After recording, the advisory review marked 40 of 42
-  extracted claims as supported and two as unsupported. Both flagged claims
-  remain in the audio. The recording, transcript and review are in
-  `data/examples/podcast/`.
-]
+*Task B.* The revised prompt requires a conflicting fact about the same subject
+and time. Across independent runs, the new prompt and parser corrected 14
+answers and introduced four errors.
 
-We also generated a German two-speaker episode about the proposed amendment to
-the Civil Service Act. The saved WAV was 8 minutes and 22 seconds long, within
-the required 8–12 minutes. The advisory review checked 48 extracted claims.
-It labelled 46 as entailment, one as neutral and one as contradiction.
-The recording and its transcript were saved before the review, so both
-flagged claims are still in that version.
+#table(
+  columns: (1fr, auto, auto),
+  inset: 4pt, align: (left, right, right),
+  table.header([*Task B · Same 89 claims*], [*Original*], [*Revised*]),
+  [Macro-F1], [0.694], [*0.836*],
+  [Neutral recall], [8/29 (27.6%)], [*17/29 (58.6%)*],
+  [Mean output tokens per case], [182], [71],
+)
 
-The repository also includes an 8:13 German Sustainability Initiative
-recording in `data/examples/podcast/`, with the corresponding transcript and
-advisory review. The review marked 40 of 42 extracted claims as supported.
-Those two flags were recorded after speech synthesis. The final demo can
-play saved audio, show the review and demonstrate strict revision separately.
-A full-length recording from the strict workflow would close the verification
-gap in these examples.
+#pagebreak(weak: true)
+#set par(leading: 0.62em, spacing: 0.82em)
+*Cost of the proposal check.* On 36 separate Task A cases, adding the
+proposal check to the full-booklet baseline raised Macro-F1 from 0.696 to
+0.701 and Hit\@5 from 17/24 to 19/24. Mean input tokens per case rose
+from 59,144 to 68,205 (+15.3%).
 
-== Where Apertus fell short
+*Latency.* Local retrieval averaged 45 ms and model selection 1.55 s over
+78 searches. On 150 browser cases with equal time limits, retrieval first
+cut median latency from 38.7 to 11.7 s versus scoped inference with RAG.
+Missing answers rose from 26 to 41 and hits fell from 74/100 to 47/100.
+Timing includes failures and excludes PDF loading and model setup.
 
-*An unrelated reference produced a contradiction verdict.*
-On an earlier Task B development sample, Apertus correctly identified 12 of 30
-neutral claims. It called 16 contradictions. Two requests timed out. One claim
-concerned a CHF 22 minimum wage, while its reference discussed synthetic
-pesticides. Nothing in that passage conflicts with the wage claim. The
-model's verdict would tell a reader that the source refuted something it
-never addressed.
+== Multilingual performance and errors
 
-*Apertus reversed a recommendation across languages.*
-In held-out case `v1.1-row-1311-A`, the French claim said the Federal Council
-and Parliament supported the affordable-housing initiative. The Italian
-reference explicitly says both institutions rejected it. Apertus returned
-entailment and cited pages 15 and 32. The expected label was contradiction.
-The page references let a reader catch the error, but the model had already
-assigned the opposite verdict. The input, gold reference and prediction can
-be compared by case ID in `evaluation/heldout-v1.1/`.
+#table(
+  columns: (1fr, auto, auto),
+  inset: 4pt, align: (left, right, right),
+  table.header([*89 claims · Before → after*], [*Same language*], [*Cross-language*]),
+  [Task A · Evidence hits with RAG], [18/19 → 18/19], [30/41 → *33/41*],
+  [Task B · Correct labels with revised prompt], [21/34 → *25/34*], [44/55 → *50/55*],
+)
+
+*Separate Task B comparison.* We tested 216 new claims, eight per label
+per language pair. Of these, 177 reused earlier passages. Both prompts
+answered every case. The table shows correct answers out of 24 per pair.
+
+#table(
+  columns: (auto, 1fr, 1fr, 1fr), inset: 3pt,
+  table.header([*Source*], [*German claim*], [*French claim*], [*Italian claim*]),
+  [German], [17 → 19], [16 → 19], [17 → 18],
+  [French], [18 → 21], [19 → 20], [20 → 20],
+  [Italian], [20 → 22], [19 → 20], [19 → 20],
+)
+
+Macro-F1 rose from 0.742 to 0.824 and accuracy from 76.4% to 82.9%.
+Cross-language answers improved from 110/144 to 120/144 and same-language
+answers from 55/72 to 59/72. The revised prompt recognised more neutrals
+(26 → 44) but fewer contradictions (67 → 63). Both got all 72 entailments right.
+
+*Two examples from the 89 claims.* The revised prompt correctly treated
+a drinking-water passage as neutral on women's retirement age (911). It
+also introduced an error, accepting a childcare deduction for children
+under 16 when the passage specified under 14 (1117).
+
+== Experimental neutral classification
+
+A proposal check can overturn a correct neutral verdict. Variant G asks
+for an explicit conflict in the full booklet and keeps an initial neutral
+when the proposal check suggests contradiction. We compared it with the
+default classifier on 150 development claims and the same 89 public claims.
+Both used evidence RAG.
+
+#table(
+  columns: (1fr, auto, auto),
+  inset: 4pt, align: (left, right, right),
+  table.header([*Task A · 239 public claims*], [*Default A*], [*Experimental G*]),
+  [Macro-F1], [0.746], [*0.896*],
+  [Accuracy], [182/239 (76.2%)], [*214/239 (89.5%)*],
+  [Correct neutral verdicts], [32/79], [*64/79*],
+  [Evidence hits], [139/160], [139/160],
+)
+
+*Why G remains optional.* To isolate the rule, we kept G's prompt fixed and
+replayed the same responses. Protecting neutral verdicts recovered 30 neutral
+claims but missed five genuine contradictions, leaving them without citations.
+On the 89 claims, G found 50/60 passages, one below our 85% target.
+In a repeat it found 54/60 but recognised only 26/30 entailments (86.7%),
+below our 89% target.
+
+#pagebreak(weak: true)
+#set par(leading: 0.78em, spacing: 1.15em)
+== Dialogue and audio
+
+The *supervised Sustainability Initiative episode* ran for 8 minutes and
+26 seconds. Before speech synthesis, Apertus labelled all 39 checked claims
+as entailment and supplied quotations. The transcript, audio and verification
+log are in `data/examples/verified-podcast/`.
+
+A coding assistant revised the earlier draft using the official booklet and
+edited sections where automatic revision failed. For example, it corrected
+the population threshold from 9 to 9.5 million. Claim `c015` cites pages
+11–12. The assistant also spotted a sentence about recruitment that automatic
+extraction missed. We checked it separately with the same NLI pipeline and
+included it as `c011`. The logs cover accepted drafts. Even 39 positive verdicts cannot establish that
+extraction found every fact.
+
+In two earlier German recordings, the advisory reviewer ran after synthesis.
+The Sustainability Initiative episode (8 min 13 s) had 40 of 42 claims marked
+as supported. In the Civil Service Act episode (8 min 22 s), 46 of 48 claims
+were supported, one was neutral and one was contradicted. Each recording
+retained both flagged claims.
 
 *The draft attached a number to the wrong example.*
 In the opening section of a strict run, the draft gave 43 civil-service
@@ -462,17 +300,15 @@ that require a medical, dental or veterinary degree and explicitly permits
 service in another field. The advisory reviewer correctly flagged the
 statement as contradiction (claim `c020`, pages 25–27). Because this run
 reviewed the script after recording, the overstatement is still audible.
-The transcript and finding are in `runs/podcast-20261201-04/`.
 
 = Limitations
 
-*Benchmark coverage.* The historical 150-row comparison and the 89-row
-confirmation cover all nine language pairs. Each pair has between eight and
-17 cases in these comparisons, so a few errors can move the score substantially.
-Even with 24 cases per pair in the separate Task B comparison, one error
-changes a pair’s accuracy by 4.2 percentage points. Booklets can recur
-across samples. The exam benchmark uses unseen cases from the tagged
-submission. Performance on unseen booklets remains an open question.
+*Benchmark coverage.* These results come from saved public runs. Each of
+the nine language pairs had only 8–14 cases in the 89-claim comparison.
+In the 216-case comparison, one error shifts pair accuracy by 4.2 percentage
+points. Some booklets recur, and we reused those claims to study neutral errors.
+The examiners will evaluate the tagged submission on unseen cases.
+Performance on unseen booklets remains an open question.
 
 *Claim labels and evidence.* The classifier sometimes reads a lack of
 support as a contradiction. It can also confuse who made a statement
@@ -481,6 +317,7 @@ copied accurately from the correct page and still cover only part of the
 claim. PDF extraction adds another source of error, especially when a
 table or chart relies on the layout to connect labels and numbers.
 
+#pagebreak(weak: true)
 *Dialogue verification.* The workflow checks the assertions it extracts.
 It can miss a factual statement or lose some of its meaning when breaking
 a speaker's turn into claims. The same model family drafts and checks the
@@ -499,8 +336,10 @@ review incomplete.
 
 We learned to measure the claim label and the evidence separately. A correct
 label can still come with a quotation that is too broad to help the reader.
-Keeping the original predictions and changing only the excerpt selection let
-us measure that change without paying for another set of model calls.
+By reusing the original verdicts, we could measure the benefit of changing
+a citation without rerunning classification. The neutral experiment also
+showed why we need separate checks for each class. A gain in overall
+Macro-F1 can hide missed contradictions.
 
 We also learned how much the wording of a claim matters. In the civil service
 example, one number came from a different column and a different point in
@@ -558,8 +397,12 @@ revised text made that correction easy to trace.
   numbers with the original booklet, and checking the slides' reported scores
   against the saved evaluator output. For the final benchmark work, Codex
   agents helped implement and test the Task A and Task B changes and update
-  the report and slides. We used frozen evaluation inputs, checked the
-  benchmark calculations and reviewed sample predictions against their sources.
+  the report and slides. We rescored the saved predictions with the official
+  evaluator, checked sample quotations against their sources and compared the
+  reported figures across the report and slides. A coding assistant also
+  rewrote the supervised podcast draft and identified a missed assertion.
+  Apertus checked the edited claims and the additional assertion against
+  the booklet before recording.
 - *Apertus v1.5* was used in the application to classify claims, select
   evidence, and draft and revise dialogue. We evaluated its predictions with
   the official evaluator and checked selected claims and quotations against
