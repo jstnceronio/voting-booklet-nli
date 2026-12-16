@@ -325,6 +325,17 @@ are stored separately. Task A uses the same scoped evidence pipeline as
 `predictions.jsonl` and `scores.json`. Repeat the command with `--resume` to
 reuse saved predictions and run the unfinished or failed cases.
 
+### Task A classification experiments
+
+For scoped `batch`, `check` and benchmark runs, `--classification-variant A` reproduces
+the original classification prompts. B adds explicit rules for contradictions,
+C applies those rules to the proposal pass too, and D checks the original quotes
+when a contradiction conflicts with a neutral proposal verdict. E adds local
+retrieval to that check and needs the retrieval dependencies below.
+F builds on D and G builds on B. Both protect an initial neutral verdict from a scoped contradiction.
+The separate `--evidence-rag` option controls citation selection after classification.
+See the [paired experiment and results](evaluation/neutral-classification/README.md).
+
 ### Optional local evidence retrieval
 
 Install the retrieval dependencies with `uv pip install sentence-transformers rank-bm25`.

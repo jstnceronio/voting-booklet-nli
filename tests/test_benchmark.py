@@ -58,6 +58,23 @@ class BenchmarkTest(unittest.TestCase):
         self.errors = self.enterContext(redirect_stderr(io.StringIO()))
         self.enterContext(redirect_stdout(io.StringIO()))
 
+    def test_variant_review_is_independent_of_citation_augmentation_and_resume(self):
+        self.answer.side_effect = [
+            ("2", METRICS), ('["p4:0"]', METRICS), ('{"label":1,"citations":[]}', METRICS),
+            ("2", METRICS), ("1", METRICS),
+        ]
+        with patch("voting_nli.evaluation.run_benchmark.LocalEvidenceRetriever") as retriever:
+            retriever.return_value.retrieve.return_value = [Passage("extra", 4, "More context.")]
+            main([*self.flags, "--classification-variant", "E"])
+            retriever.return_value.retrieve.assert_called_once()
+            self.assertIn("More context.", self.answer.call_args_list[3].args[0])
+            self.assertEqual(self.answer.call_count, 5)
+            self.assertFalse((self.output / "rag-candidates.jsonl").exists())
+            for options in ([], ["--classification-variant", "E", "--evidence-rag"]):
+                with self.assertRaises(SystemExit):
+                    main([*self.flags, "--resume", *options])
+            self.assertEqual(self.answer.call_count, 5)
+
     def test_scoped_verdict_and_missing_task_b_prediction(self):
         self.answer.side_effect = [
             ("1", METRICS), ('{"label":0,"citations":[1]}', METRICS),

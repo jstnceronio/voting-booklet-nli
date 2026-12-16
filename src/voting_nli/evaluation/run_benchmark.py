@@ -21,7 +21,7 @@ from pydantic import ValidationError
 from voting_nli.cases import Case, load_cases, required_text, resolve_booklet_path
 from voting_nli.model import Model, claim_deadline, claim_timeout_limits
 from voting_nli.nli import Classifier
-from voting_nli.nli.cli import check_case, predict_case
+from voting_nli.nli.cli import add_classification_variant, check_case, predict_case
 from voting_nli.nli.evidence_rag import (
     EMBEDDING_MODEL, EMBEDDING_REVISION, INDEX_VERSION, LocalEvidenceRetriever, augment_evidence,
 )
@@ -211,13 +211,17 @@ def run_benchmark(args: argparse.Namespace) -> None:
         "inputs_sha256": {name: sha256(data).hexdigest() for name, data in inputs.items()},
         "booklets_sha256": pdfs,
     }
+    if args.classification_variant != "A":
+        identity["classification_variant"] = args.classification_variant
+        identity["augment_evidence"] = args.evidence_rag
     budget, request_timeout = claim_timeout_limits(evidence_rag=args.evidence_rag)
     if args.web_mode is not None:
         identity.update(
             booklet_mode=args.web_mode,
             browser_limits={"claim_seconds": budget, "request_seconds": request_timeout},
         )
-    if args.evidence_rag or args.web_mode == "retrieval-first":
+    needs_index = args.evidence_rag or args.web_mode == "retrieval-first" or args.classification_variant == "E"
+    if needs_index:
         identity["evidence_rag"] = {
             "embedding_model": EMBEDDING_MODEL, "revision": EMBEDDING_REVISION, "index_version": INDEX_VERSION,
         }
@@ -253,8 +257,8 @@ def run_benchmark(args: argparse.Namespace) -> None:
         ]
         if args.resume:
             _read_checkpoints(checkpoints, label_of)
-        classifier = Classifier(model)
-        retriever = LocalEvidenceRetriever() if args.evidence_rag or args.web_mode == "retrieval-first" else None
+        classifier = Classifier(model, variant=args.classification_variant)
+        retriever = LocalEvidenceRetriever() if needs_index else None
 
         def predict(case: Case) -> dict:
             if args.web_mode is not None:
@@ -263,11 +267,11 @@ def run_benchmark(args: argparse.Namespace) -> None:
                 )
                 try:
                     return check_case(case, client, booklet_mode=args.web_mode, evidence_rag=args.evidence_rag,
-                                      retriever_factory=lambda: retriever)
+                                      retriever_factory=lambda: retriever, variant=args.classification_variant)
                 finally:
                     client.client.close()
-            prediction = predict_case(classifier, case) if baseline is None else baseline[case.case_id]
-            if retriever is None:
+            prediction = predict_case(classifier, case, retriever=retriever) if baseline is None else baseline[case.case_id]
+            if not args.evidence_rag or retriever is None:
                 return prediction
             result, trace = augment_evidence(model, retriever, case, prediction)
             return {**result, "_rag_trace": trace} if trace is not None else result
@@ -305,7 +309,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--evidence-rag", action="store_true", help="Add a retrieved quote after a scoped verdict.")
     parser.add_argument("--baseline-predictions", type=Path, help="Replay evidence selection on saved verdicts.")
     parser.add_argument("--web-mode", choices=("scoped", "retrieval-first"), help="Benchmark a browser claim mode with interactive model timeouts and wall-clock timings.")
+    add_classification_variant(parser)
     args = parser.parse_args(argv)
+    if args.classification_variant != "A" and (args.baseline_predictions or args.web_mode == "retrieval-first"):
+        parser.error("--classification-variant requires fresh scoped inference")
     if args.workers < 1:
         parser.error("--workers must be at least 1")
     if args.resume and args.output_dir is None:
