@@ -26,7 +26,7 @@ from voting_nli.nli.evidence_rag import (
     EMBEDDING_MODEL, EMBEDDING_REVISION, INDEX_VERSION, LocalEvidenceRetriever, augment_evidence,
 )
 
-DEFAULT_DATA = Path("data/benchmarks")
+DEFAULT_DATA = Path("data")
 
 
 def _write_text(path: Path, text: str) -> None:
@@ -300,8 +300,10 @@ def run_benchmark(args: argparse.Namespace) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cases", type=Path, default=DEFAULT_DATA / "cases.jsonl")
-    parser.add_argument("--expected", type=Path, default=DEFAULT_DATA / "expected-labels.jsonl")
+    parser.add_argument("--cases", type=Path, default=DEFAULT_DATA / "cases.jsonl",
+                        help="Prepared Task A and/or B inputs (default: %(default)s).")
+    parser.add_argument("--expected", type=Path, default=DEFAULT_DATA / "expected-labels.jsonl",
+                        help="Matching gold labels for scoring (default: %(default)s).")
     parser.add_argument("--booklets-dir", type=Path, help="Directory containing the Task A PDFs.")
     parser.add_argument("--output-dir", type=Path, help="New run directory, or an existing run with --resume.")
     parser.add_argument("--workers", type=int, default=6)

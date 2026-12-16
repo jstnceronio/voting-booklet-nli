@@ -310,31 +310,69 @@ uv run --no-editable voting-nli check --pdf data/booklets/2026_06_14_de.pdf --cl
 
 ## Run and score a benchmark
 
-Install the evaluator dependencies after `make setup`.
+To reproduce the report without calling Apertus, follow the
+[offline scoring instructions](evaluation/benchmark-finish/README.md#re-score-without-inference).
+The report compares saved predictions on 89 public claims across all nine
+language pairs. The examiners supply separate unseen cases.
+
+For a new run, complete `make setup` and configure Apertus as above. Prepare
+the first ten rows of the public v1.1 dataset for a quick check. This replaces
+the two JSONL files in `data/`. Each row yields a booklet case (Task A) and
+a reference-passage case (Task B). The first ten rows are not a balanced sample.
 
 ```sh
 uv pip install rapidfuzz scikit-learn
-PYTHONPATH=src uv run --no-sync python -m voting_nli.evaluation.run_benchmark \
+uv run --no-sync python -m voting_nli.evaluation.prepare_cases --limit 10 --download-booklets
+```
+
+Choose **one** workflow below. Both run inference on the same inputs.
+
+### Predict, then score
+
+The prediction CLI reads `data/cases.jsonl` and the Task A PDFs in `data/booklets/`.
+Only the scorer needs `expected-labels.jsonl`, which contains the correct labels
+and gold passages for non-neutral claims. It matches predictions to these answers
+by case ID. Repeat just the second command to rescore saved predictions offline.
+
+```sh
+uv run --no-sync voting-nli --input data/cases.jsonl --output runs/manual/predictions.jsonl
+uv run --no-sync python -m voting_nli.evaluation.evaluate \
+  --cases data/cases.jsonl --expected data/expected-labels.jsonl \
+  --predictions runs/manual/predictions.jsonl --json runs/manual/scores.json
+```
+
+### Predict and score in one resumable run
+
+```sh
+uv run --no-sync python -m voting_nli.evaluation.run_benchmark \
   --output-dir runs/nli-benchmark
 ```
 
-The runner defaults to the case and label JSONL files in `data/benchmarks/`.
-Use `--cases` and `--expected` for a sample, and `--booklets-dir` if the PDFs
-are stored separately. Task A uses the same scoped evidence pipeline as
-`voting-nli batch`. The runner saves each successful prediction and produces
-`predictions.jsonl` and `scores.json`. Repeat the command with `--resume` to
-reuse saved predictions and run the unfinished or failed cases.
+The runner validates the case and gold IDs, runs the same classifier, then calls
+`evaluate.py` automatically. A new run needs a new output directory. It saves
+the scoring inputs, `predictions.jsonl`, `failures.jsonl` and `scores.json`.
+Repeat the command with `--resume` to reuse successful predictions and retry
+unfinished cases. For other datasets, including existing runs prepared under
+`data/benchmarks/`, pass `--cases` and `--expected` explicitly. Use
+`--booklets-dir` when PDFs are stored separately.
+
+### Read the scores
+
+`scores.json` reports label Macro-F1 separately for A and B. Task A Hit@5 is
+the share of gold entailment and contradiction cases where one of the first
+five quotes matches the gold passage. Missing predictions count as errors.
+HackApertus Q&A slide 16 lists a Task B competition minimum of **0.75**.
+The supplied evaluator uses **0.70** for its pass indicator. This difference
+does not change Macro-F1. Neither value determines the course grade on its own.
 
 ### Task A classification experiments
 
-For scoped `batch`, `check` and benchmark runs, `--classification-variant A` reproduces
-the original classification prompts. B adds explicit rules for contradictions,
-C applies those rules to the proposal pass too, and D checks the original quotes
-when a contradiction conflicts with a neutral proposal verdict. E adds local
-retrieval to that check and needs the retrieval dependencies below.
-F builds on D and G builds on B. Both protect an initial neutral verdict from a scoped contradiction.
-The separate `--evidence-rag` option controls citation selection after classification.
-See the [paired experiment and results](evaluation/neutral-classification/README.md).
+Scoped `batch`, `check` and benchmark runs default to classifier A. The optional
+`--classification-variant G` requires an explicit conflict and protects an
+initial neutral verdict when the proposal check suggests a contradiction.
+The [239-claim experiment](evaluation/neutral-classification/README.md) explains
+the trade-offs and intermediate variants. Both classifiers used `--evidence-rag`
+in that comparison. This flag controls citation selection independently.
 
 ### Optional local evidence retrieval
 
@@ -370,9 +408,10 @@ initial embedding model setup occur before per-case timing.
 - `src/voting_nli/nli/`: reference/booklet inference and its CLI commands.
 - `tests/`: automated checks using Python's standard-library unittest.
 - `data/booklets/`: original voting booklets and unofficial English summaries.
-- `data/benchmarks/`: official evaluation inputs (ignored by Git).
+- `data/benchmarks/`: saved public samples and selection manifests.
+- `evaluation/`: archived predictions, scores and experiment instructions.
 - `runs/`: generated predictions, evidence logs, scripts and audio (ignored by Git).
-- `report/`: report, architecture diagram and evaluation summaries.
+- `docs/report/`: report, architecture diagrams and presentation.
 
 ## Reading the code
 

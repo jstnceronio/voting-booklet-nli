@@ -1,6 +1,6 @@
 """Benchmark entry point with real booklet parsing and a mocked Apertus model."""
 
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import chdir, redirect_stderr, redirect_stdout
 from importlib.util import find_spec
 import io
 import json
@@ -13,6 +13,8 @@ from unittest.mock import patch
 import pymupdf
 
 from voting_nli.cases import Passage
+from voting_nli.cli import main as predict
+from voting_nli.evaluation import prepare_cases
 from voting_nli.evaluation.run_benchmark import main
 
 
@@ -57,6 +59,49 @@ class BenchmarkTest(unittest.TestCase):
         self.answer = self.model.return_value.get_response
         self.errors = self.enterContext(redirect_stderr(io.StringIO()))
         self.enterContext(redirect_stdout(io.StringIO()))
+
+    def test_prepared_defaults_feed_both_tasks_and_resume(self):
+        row = {
+            "booklet_publish_date": "2026-06-14", "booklet_url": "https://example.invalid/vote.pdf",
+            "reference_language": "de", "reference_string": "The vote is in June.",
+            "claim_language": "fr", "claim": "The vote is in June.", "vote": "Proposal", "entailment_label": 0,
+        }
+        self.enterContext(chdir(self.cases.parent))
+        with (
+            patch.object(prepare_cases, "download", side_effect=[
+                json.dumps(row).encode(), Path("pdfs/vote.pdf").read_bytes(),
+            ]),
+            patch("sys.argv", ["prepare_cases.py", "--download-booklets"]),
+        ):
+            prepare_cases.main()
+
+        self.answer.side_effect = [
+            ("1", METRICS), ('{"label":0,"citations":[1]}', METRICS), ("0", METRICS), ("0", METRICS),
+        ]
+        flags = ["--output-dir", str(self.output), "--workers", "1"]
+        main(flags)
+        scores = json.loads((self.output / "scores.json").read_text())
+        self.assertEqual(scores["responses"], 2)
+        self.assertEqual(scores["tasks"]["A"]["evidence_score"], 1.0)
+        self.assertEqual(scores["tasks"]["B"]["macro_f1"], 1.0)
+        self.answer.reset_mock()
+        main([*flags, "--resume"])
+        self.answer.assert_not_called()
+
+    def test_mixed_prediction_cli_needs_no_gold_and_g_is_opt_in(self):
+        self.expected.unlink()
+        (self.cases.parent / "pdfs").rename(self.cases.parent / "booklets")
+        for options, expected in [([], 2), (["--classification-variant", "G"], 1)]:
+            with self.subTest(options=options), patch("voting_nli.nli.cli.Model") as model:
+                # Only the default classifier verifies the proposed contradiction.
+                replies = ["1", '{"label":2,"citations":[1]}']
+                if not options:
+                    replies.append("2")
+                replies.append("1")
+                model.return_value.get_response.side_effect = [(reply, METRICS) for reply in replies]
+                predict(["--input", str(self.cases), "--output", str(self.output), *options])
+                rows = [json.loads(line) for line in self.output.read_text().splitlines()]
+                self.assertEqual([(r["id"], r["label"]) for r in rows], [("booklet", expected), ("reference", 1)])
 
     def test_variant_review_is_independent_of_citation_augmentation_and_resume(self):
         self.answer.side_effect = [
