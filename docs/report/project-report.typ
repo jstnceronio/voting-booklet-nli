@@ -130,6 +130,7 @@ unchecked. This mode leaves the recording as it was and keeps the review
 separate from the strict workflow shown in @architecture.
 
 = Evaluation
+#set par(leading: 0.72em, spacing: 1em)
 
 == Stage 1 NLI on 150 public rows
 
@@ -206,7 +207,7 @@ and its saved replays are in `evaluation/summary-evidence/`.
 
 == Fresh confirmation on 89 public rows
 
-The final comparison used 89 fresh claims shared across Tasks A and B.
+The confirmation used 89 fresh claims shared across Tasks A and B.
 We screened out 607 prior dataset rows and normalized claim and reference
 text to detect reuse from the earlier experiments. All nine language
 pairs are present. There are 30 entailments, 29 neutrals and 30
@@ -293,6 +294,31 @@ was 0.411 s before and 0.416 s after. The mean fell from 7.29 s to
 4.20~s. These measured model times exclude scheduling and local
 work, and the runs were independent.
 
+== Task B across nine language pairs
+
+We tested 216 new claims, eight per label in each pair. Because 177 cases
+reused earlier passages, we kept this sample separate from the confirmation.
+Both prompts returned all 216 predictions.
+
+#block(breakable: false)[
+  Correct predictions out of 24 per pair, from the prior to the revised prompt.
+  #table(
+    columns: (auto, 1fr, 1fr, 1fr),
+    inset: 4pt,
+    table.header([*Source*], [*German claim*], [*French claim*], [*Italian claim*]),
+    [German], [17 → 19], [16 → 19], [17 → 18],
+    [French], [18 → 21], [19 → 20], [20 → 20],
+    [Italian], [20 → 22], [19 → 20], [19 → 20],
+  )
+]
+
+Accuracy rose in eight pairs and held steady in one. Correct predictions
+rose from 110/144 to 120/144 across languages and from 55/72 to 59/72
+within languages. Overall accuracy rose from 76.4% to 82.9% (165 to 179
+correct) and Macro-F1 from *0.742 to 0.824*. The revised prompt identified
+more neutrals (26 to 44) but fewer contradictions (67 to 63). Both prompts
+classified all 72 entailments correctly.
+
 == Browser latency and timeouts
 
 We made fresh predictions on the same 150 Task A cases for each browser
@@ -341,12 +367,10 @@ python -m voting_nli.evaluation.evaluate \
   --cases "$CASES" --expected "$GOLD" --predictions runs/rag-replay/predictions.jsonl
 ```
 
-The frozen inputs, predictions, and scores used here are available under
-`evaluation/benchmark-finish/`. The historical archive preserves the
-original run directory names in `historical-results.zip`. Each run includes
-its cases, expected labels, scores and saved predictions.
-`confirmation-results.zip` contains the fresh runs and their diagnostic
-pilots. The archive can be unpacked and rescored without an Apertus call.
+The archives in `evaluation/benchmark-finish/` include inputs, gold labels
+and predictions for offline scoring. `historical-results.zip` preserves the
+original run names, `confirmation-results.zip` includes the pilots and
+confirmation, and `language-comparison.zip` covers the 216 Task B cases.
 
 For fresh web runs use `--web-mode scoped --evidence-rag` or
 `--web-mode retrieval-first` with a new output directory. Compare
@@ -445,7 +469,8 @@ The transcript and finding are in `runs/podcast-20261201-04/`.
 *Benchmark coverage.* The historical 150-row comparison and the 89-row
 confirmation cover all nine language pairs. Each pair has between eight and
 17 cases in these comparisons, so a few errors can move the score substantially.
-Later evidence evaluations excluded earlier rows, while booklets could recur
+Even with 24 cases per pair in the separate Task B comparison, one error
+changes a pair’s accuracy by 4.2 percentage points. Booklets can recur
 across samples. The exam benchmark uses unseen cases from the tagged
 submission. Performance on unseen booklets remains an open question.
 
