@@ -588,4 +588,10 @@
 <use data-text="e" xlink:href="#font_3_9" transform="matrix(12.500001,0,0,-12.500001,907.2251,150.69092)" fill="#514c56"/>
 <use data-text="s" xlink:href="#font_3_5" transform="matrix(12.500001,0,0,-12.500001,914.1752,150.69092)" fill="#514c56"/>
 </g>
+<g font-family="Arial" fill="#514c56">
+<text x="23" y="187" font-size="14" font-weight="bold" fill="#830052">Apertus replies and retries</text>
+<text x="23" y="206" font-size="13">Keep the text after the last &lt;|inner_suffix|&gt; tag.</text>
+<text x="23" y="225" font-size="13">The CLI retries transient failures up to twice.</text>
+<text x="23" y="244" font-size="13">Ask once for corrected evidence or proposal JSON.</text>
+</g>
 </svg>

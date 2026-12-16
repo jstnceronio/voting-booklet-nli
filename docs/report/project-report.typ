@@ -48,7 +48,7 @@ official booklet as the source when a PDF is supplied.
   image(
     "architecture/task-a.svg",
     width: 100%,
-    alt: "Task A parses the PDF, checks the full booklet, and checks the named proposal when its pages can be found. A competing non-neutral verdict must be confirmed using only its cited excerpts. Python returns the verdict and resolves up to five quotations to their source pages.",
+    alt: "Task A parses the PDF, checks the full booklet, and checks the named proposal when its pages can be found. A competing non-neutral verdict must be confirmed using only its cited excerpts. Python keeps the text after the last <|inner_suffix|> tag. The CLI retries transient failures up to twice and allows one correction for invalid evidence or proposal JSON.",
   ),
   caption: [Task A checks the full booklet, then rechecks competing verdicts against the cited excerpts.],
 ) <architecture-task-a>
@@ -57,7 +57,7 @@ official booklet as the source when a PDF is supplied.
   image(
     "architecture/task-b.svg",
     width: 100%,
-    alt: "Task B gives Apertus a claim and a reference passage. Python validates the verdict code and can recover an unambiguous leading digit followed by an explanation. An invalid response raises an error.",
+    alt: "Task B gives Apertus a claim and a reference passage. Python validates the verdict code and can recover an unambiguous leading digit followed by an explanation. Python reads the text after the last <|inner_suffix|> tag. The CLI retries transient failures up to twice. Invalid verdicts raise an error without a format retry.",
   ),
   caption: [Task B accepts one of three verdict codes and raises an error for malformed responses.],
 ) <architecture-task-b>
@@ -75,13 +75,13 @@ official booklet as the source when a PDF is supplied.
 
 == Claim classification and evidence
 
-The classifier uses Apertus v1.5. In our benchmark runs we configured it to use
-`swiss-ai/Apertus-v1.5-70B-thinking`. Task B sends the supplied reference passage
-and claim directly to the model. Task A first extracts the text and page
-boundaries from the PDF with PyMuPDF. It then sends the full booklet text and the
-claim to the same classifier. The prompt allows the claim and source to be in
-different languages and asks the model to use only the supplied source. The
-backend checks that the reply is one of the three allowed labels.
+We benchmarked `swiss-ai/Apertus-v1.5-70B-thinking`. Task A uses PyMuPDF to
+extract the full booklet and page boundaries. Task B uses the supplied passage.
+Both prompts allow different source and claim languages and restrict the model
+to the supplied text. Python reads the reply after the last `<|inner_suffix|>`
+tag, or the entire reply if absent. Only the CLI retries transient failures.
+Task B accepts 0, 1 or 2 alone or followed by a blank line and an explanation
+with letters and no other number-only line.
 
 For a booklet claim labelled entailment or contradiction, a separate model call
 selects passage IDs. The backend checks those IDs and looks up the quotation and
