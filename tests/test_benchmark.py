@@ -60,6 +60,23 @@ class BenchmarkTest(unittest.TestCase):
         self.errors = self.enterContext(redirect_stderr(io.StringIO()))
         self.enterContext(redirect_stdout(io.StringIO()))
 
+    def test_proposal_first_isolated_from_default_and_task_b(self):
+        self.answer.side_effect = [
+            ('{"label":0,"citations":[1]}', METRICS), ("0", METRICS), ("1", METRICS),
+        ]
+        main([*self.flags, "--booklet-mode", "proposal-first"])
+        rows = [json.loads(line) for line in (self.output / "predictions.jsonl").read_text().splitlines()]
+        self.assertEqual([r["label"] for r in rows], [0, 1])
+        self.assertEqual(rows[0]["evidence"][0]["page"], 4)
+        self.assertEqual(rows[0]["metrics"]["input_tokens"], 200)
+        traces = json.loads((self.output / "proposal-traces.json").read_text())
+        self.assertEqual(list(traces), ["booklet"])
+        self.assertFalse(traces["booklet"]["fallback"])
+        self.assertNotIn("_proposal_trace", rows[0])
+        with self.assertRaises(SystemExit):
+            main([*self.flags, "--resume"])
+        self.assertIn("Resume requires", self.errors.getvalue())
+
     def test_prepared_defaults_feed_both_tasks_and_resume(self):
         row = {
             "booklet_publish_date": "2026-06-14", "booklet_url": "https://example.invalid/vote.pdf",

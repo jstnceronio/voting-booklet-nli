@@ -374,6 +374,23 @@ The [239-claim experiment](evaluation/neutral-classification/README.md) explains
 the trade-offs and intermediate variants. Both classifiers used `--evidence-rag`
 in that comparison. This flag controls citation selection independently.
 
+### Proposal-first experiment
+
+Use `--booklet-mode proposal-first` with the batch CLI, `check` or
+`run_benchmark` to try a smaller initial context for Task A. Include the
+proposal title (`--vote` for a single PDF). The classifier locates the
+proposal using bookmarks or printed headings. It accepts entailment or
+contradiction only when a separate check of the cited excerpts agrees.
+A missing scope, neutral verdict, failed proposal check or unconfirmed
+verdict triggers full-booklet inference without another proposal pass.
+The fallback pays for both attempts. A convincing but incomplete quotation
+can still bypass the full booklet.
+
+The default remains `scoped`. Proposal-first uses classifier A and supports
+`--evidence-rag` after the verdict. Task B remains unchanged. For a fresh
+benchmark, use a separate run directory for each mode. The proposal-first
+runner writes per-case decisions and fallback reasons to `proposal-traces.json`.
+
 ### Optional local evidence retrieval
 
 Install the retrieval dependencies with `uv pip install sentence-transformers rank-bm25`.

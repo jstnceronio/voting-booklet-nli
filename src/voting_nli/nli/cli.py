@@ -57,8 +57,8 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     for command in (batch, check):
         add_classification_variant(command)
         command.add_argument(
-            "--booklet-mode", choices=("joint", "scoped"), default="scoped",
-            help="Choose joint or proposal-scoped inference (default: %(default)s).",
+            "--booklet-mode", choices=("joint", "scoped", "proposal-first"), default="scoped",
+            help="Proposal-first checks the named proposal before falling back to the full PDF (default: %(default)s).",
         )
         command.add_argument(
             "--evidence-rag", action="store_true",
@@ -73,6 +73,7 @@ def _run_batch(args: argparse.Namespace) -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print(f"Classifying {len(cases)} cases...", file=sys.stderr)
     classify_batch(cases, args.output, joint_booklet=args.booklet_mode == "joint",
+                   proposal_first=args.booklet_mode == "proposal-first",
                    evidence_rag=args.evidence_rag, variant=args.classification_variant)
     print(f"Wrote {len(cases)} predictions to {args.output}.", file=sys.stderr)
 
@@ -80,7 +81,8 @@ def _run_batch(args: argparse.Namespace) -> None:
 def _run_check(args: argparse.Namespace) -> None:
     result = check_booklet(
         args.pdf, args.claim, vote=args.vote,
-        joint_booklet=args.booklet_mode == "joint", evidence_rag=args.evidence_rag, variant=args.classification_variant,
+        joint_booklet=args.booklet_mode == "joint", proposal_first=args.booklet_mode == "proposal-first",
+        evidence_rag=args.evidence_rag, variant=args.classification_variant,
     )
     print(json.dumps(result, ensure_ascii=False))
 
@@ -111,15 +113,15 @@ def predict_case(
 
 def classify_batch(
     cases: list[Case], output_path: Path, *, joint_booklet: bool = False, evidence_rag: bool = False,
-    variant: str = "A",
+    variant: str = "A", proposal_first: bool = False,
 ) -> None:
     if joint_booklet and variant != "A":
         raise ValueError("--classification-variant requires scoped booklet mode.")
     if joint_booklet and evidence_rag:
-        raise ValueError("--evidence-rag requires scoped booklet mode.")
+        raise ValueError("--evidence-rag requires scoped or proposal-first booklet mode.")
     needs_index = (evidence_rag or variant == "E") and any(case.passages is not None for case in cases)
     retriever = LocalEvidenceRetriever() if needs_index else None
-    classifier = Classifier(Model(), joint_booklet=joint_booklet, variant=variant)
+    classifier = Classifier(Model(), joint_booklet=joint_booklet, variant=variant, proposal_first=proposal_first)
     with TemporaryDirectory(dir=output_path.parent, prefix=f".{output_path.name}.") as directory:
         temporary_path = Path(directory) / "predictions.jsonl"
         with temporary_path.open("w", encoding="utf-8") as outputs:
@@ -138,9 +140,10 @@ def check_case(
 ) -> dict:
     if booklet_mode != "scoped" and variant != "A":
         raise ValueError("--classification-variant requires scoped booklet mode.")
-    if booklet_mode != "scoped" and evidence_rag:
-        raise ValueError("--evidence-rag requires scoped booklet mode.")
-    classifier = Classifier(model, joint_booklet=booklet_mode == "joint", variant=variant)
+    if booklet_mode not in ("scoped", "proposal-first") and evidence_rag:
+        raise ValueError("--evidence-rag requires scoped or proposal-first booklet mode.")
+    classifier = Classifier(model, joint_booklet=booklet_mode == "joint", variant=variant,
+                            proposal_first=booklet_mode == "proposal-first")
     if booklet_mode == "retrieval-first" and case.passages is not None:
         retriever = (retriever_factory or LocalEvidenceRetriever)()
         return predict_case(classifier, case, retrieved=retriever.retrieve(case, []))
@@ -167,16 +170,18 @@ def check_booklet(
     pdf_path: Path, claim: str, *, vote: str | None = None, joint_booklet: bool = False, evidence_rag: bool = False,
     retriever_factory: Callable[[], LocalEvidenceRetriever] | None = None,
     model: Model | None = None, on_scoped_result: Callable[[dict], None] | None = None,
-    retrieval_first: bool = False, variant: str = "A",
+    retrieval_first: bool = False, variant: str = "A", proposal_first: bool = False,
 ) -> dict:
-    if retrieval_first and joint_booklet:
+    if sum((retrieval_first, joint_booklet, proposal_first)) > 1:
         raise ValueError("Select one booklet mode.")
     if evidence_rag and (joint_booklet or retrieval_first):
-        raise ValueError("--evidence-rag requires scoped booklet mode.")
+        raise ValueError("--evidence-rag requires scoped or proposal-first booklet mode.")
     booklet = read_booklet(pdf_path)
     model = model if model is not None else Model()
     case = Case("", booklet.reference, claim, vote=vote, passages=booklet.passages, outline=booklet.outline)
     mode = "retrieval-first" if retrieval_first else "joint" if joint_booklet else "scoped"
+    if proposal_first:
+        mode = "proposal-first"
     prediction = check_case(
         case, model, booklet_mode=mode, evidence_rag=evidence_rag,
         retriever_factory=retriever_factory, on_scoped_result=on_scoped_result, variant=variant,
