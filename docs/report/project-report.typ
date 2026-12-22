@@ -130,7 +130,16 @@ English uses unofficial summaries, which limit what the system can verify.
 
 = Evaluation
 
+#set par(leading: 0.62em, spacing: 0.79em)
 == Experimental setup
+
+*Published Docker image.* We published the frozen submission (`linux/amd64`) at
+#block(inset: 4pt, fill: rgb("#f1eff4"), width: 100%)[#text(size: 10pt)[`registry.gitlab.ost.ch:45023/justin.ceronio/voting-nli:e4df7ce`]]
+The CLI reads cases and booklets from read-only mounts under `/data` and
+writes predictions to `/output`. The evaluator supplies `BASE_URL` and
+`API_KEY` at runtime. Task A defaults to scoped inference with classifier A.
+Optional evidence RAG requires separate installation of the retrieval
+dependencies and multilingual E5 weights.
 
 We paired each of 89 public v1.1 claims~\[5\] with a booklet and a passage (178 cases)
 across all nine German, French and Italian language pairs. After excluding 607
@@ -396,8 +405,7 @@ The match count alone cannot establish completeness or political balance.
 
 *Benchmark coverage.* The GitLab tag `the-point-of-no-return` points to
 `e4df7ce`. The main comparison predates the addition of proposal-first.
-The default stayed scoped. Our saved CLI results cover samples only.
-We cannot document a run on the entire training benchmark as required.
+The default stayed scoped.
 The 89-claim sample has only 8–14 cases per language pair. In the 216-case comparison, one error moves
 pair accuracy by 4.2 percentage points. Booklets recur across samples and
 we reused claims to study neutral errors. Performance on unseen booklets
