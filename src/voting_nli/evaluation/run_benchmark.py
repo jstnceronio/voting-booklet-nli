@@ -205,7 +205,7 @@ def run_benchmark(args: argparse.Namespace) -> None:
     model = Model()
     identity = {
         "version": 1,
-        "booklet_mode": "scoped",
+        "booklet_mode": args.booklet_mode,
         "model": model.settings.model,
         "endpoint_sha256": sha256(model.settings.base_url.encode()).hexdigest(),
         "inputs_sha256": {name: sha256(data).hexdigest() for name, data in inputs.items()},
@@ -257,7 +257,8 @@ def run_benchmark(args: argparse.Namespace) -> None:
         ]
         if args.resume:
             _read_checkpoints(checkpoints, label_of)
-        classifier = Classifier(model, variant=args.classification_variant)
+        classifier = Classifier(model, variant=args.classification_variant,
+                                proposal_first=args.booklet_mode == "proposal-first")
         retriever = LocalEvidenceRetriever() if needs_index else None
 
         def predict(case: Case) -> dict:
@@ -270,7 +271,11 @@ def run_benchmark(args: argparse.Namespace) -> None:
                                       retriever_factory=lambda: retriever, variant=args.classification_variant)
                 finally:
                     client.client.close()
-            prediction = predict_case(classifier, case, retriever=retriever) if baseline is None else baseline[case.case_id]
+            trace = {} if args.booklet_mode == "proposal-first" and case.passages is not None else None
+            prediction = (predict_case(classifier, case, retriever=retriever, trace=trace)
+                          if baseline is None else baseline[case.case_id])
+            if trace is not None:
+                prediction["_proposal_trace"] = trace
             if not args.evidence_rag or retriever is None:
                 return prediction
             result, trace = augment_evidence(model, retriever, case, prediction)
@@ -281,6 +286,10 @@ def run_benchmark(args: argparse.Namespace) -> None:
         predictions = _read_checkpoints(checkpoints, label_of)
         if args.web_mode is not None:
             _write_latency(root, predictions, read_jsonl(failures))
+        if args.booklet_mode == "proposal-first":
+            _write_json(root / "proposal-traces.json", {
+                case_id: row.pop("_proposal_trace") for case_id, row in predictions.items() if "_proposal_trace" in row
+            })
         traces = {case_id: row.pop("_rag_trace") for case_id, row in predictions.items() if "_rag_trace" in row}
         if args.evidence_rag and args.web_mode is None:
             _write_text(root / "rag-candidates.jsonl", "".join(
@@ -310,9 +319,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--resume", action="store_true", help="Continue a run using its saved predictions.")
     parser.add_argument("--evidence-rag", action="store_true", help="Add a retrieved quote after a scoped verdict.")
     parser.add_argument("--baseline-predictions", type=Path, help="Replay evidence selection on saved verdicts.")
+    parser.add_argument("--booklet-mode", choices=("scoped", "proposal-first"), default="scoped",
+                        help="Choose the Task A classification order before optional evidence retrieval.")
     parser.add_argument("--web-mode", choices=("scoped", "retrieval-first"), help="Benchmark a browser claim mode with interactive model timeouts and wall-clock timings.")
     add_classification_variant(parser)
     args = parser.parse_args(argv)
+    if args.booklet_mode == "proposal-first" and (
+        args.web_mode or args.baseline_predictions or args.classification_variant != "A"
+    ):
+        parser.error("proposal-first requires fresh CLI inference with classifier A")
     if args.classification_variant != "A" and (args.baseline_predictions or args.web_mode == "retrieval-first"):
         parser.error("--classification-variant requires fresh scoped inference")
     if args.workers < 1:
