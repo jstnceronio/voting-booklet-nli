@@ -50,7 +50,7 @@ selected source document for booklet checks.
     width: 100%,
     alt: "Task A parses the PDF, checks the full booklet, and checks the named proposal when its pages can be found. A competing non-neutral verdict must be confirmed using only its cited excerpts. Python keeps the text after the last <|inner_suffix|> tag. The CLI retries transient failures up to twice and allows one correction for invalid evidence or proposal JSON.",
   ),
-  caption: [Task A checks the full booklet, then rechecks competing verdicts against the cited excerpts.],
+  caption: [The default Task A workflow checks the full booklet before the proposal.],
 ) <architecture-task-a>
 
 #figure(
@@ -98,7 +98,7 @@ confirms it.
 
 The optional evidence RAG step retrieves passages from the full booklet. It
 combines BM25 and multilingual E5~\[3\] rankings using reciprocal rank fusion. Once
-scoped inference has settled the verdict, Apertus sees up to twenty passages
+the classifier has settled the verdict, Apertus sees up to twenty passages
 and can select one ID. Python looks up the verbatim quote and page. It
 preserves the first four citations and keeps the original evidence when
 selection fails or abstains. The browser also offers retrieval first, which
@@ -183,8 +183,7 @@ of successful model calls per case. It excludes local work and failed attempts.
 80% to 85% without losing a match. We checked all three gains in the PDFs.
 One German passage gave both VAT rate changes in a French claim.
 Retrieval could only improve citations. The classifier still identified just
-10 of 29 neutral claims, compared with 27 of 30 entailments and 29 of 30
-contradictions.
+10 of 29 neutral claims. It classified the other 19 as contradictions.
 
 *Task B.* The revised prompt requires a conflict about the same subject and
 time. Across independent runs, the revised prompt and parser fixed 14 errors
@@ -205,6 +204,64 @@ Mean reported input fell from 51,435 to 1,802 tokens per case across all
 150 inputs. Failed calls can omit usage. Timing includes failures and excludes
 PDF loading and model setup.
 
+== Proposal-first inference
+
+The optional Task A CLI mode `--booklet-mode proposal-first` reverses the order
+in @architecture-task-a. Apertus first reads the proposal pages. It accepts entailment
+or contradiction only if a second check using the citations alone agrees.
+If the pages are missing, the proposal check fails, the result is neutral or
+the citations fail to confirm it, Apertus reads the full booklet once.
+
+#figure(
+  grid(columns: (1fr, auto, 1fr, auto, 1.5fr), gutter: 6pt, align: center + horizon,
+    block(fill: rgb("#f1eff4"), inset: 7pt)[*89 claims* \ Locate proposal],
+    [→], block(fill: rgb("#f1eff4"), inset: 7pt)[Check claim \ and citations],
+    [→], stack(spacing: 4pt,
+      block(fill: rgb("#e0f3ef"), inset: 5pt, width: 100%)[*66* confirmed directly],
+      block(fill: rgb("#f6ebf1"), inset: 5pt, width: 100%)[*23* needed full booklet])),
+  caption: [Proposal-first avoided reading the full booklet for 74.2% of claims.],
+)
+
+We ran both modes again on the same 89 public claims with classifier A.
+Six workers shared the queue. We shuffled the claims and alternated which
+mode went first. Both modes returned all 89 predictions. These fresh calls
+give a different scoped baseline from Section 4.2.
+
+#table(
+  columns: (1fr, auto, auto, auto), inset: 4pt, align: (left, right, right, right),
+  table.header([*Task A with evidence RAG*], [*Scoped*], [*Proposal-first*], [*Change*]),
+  [Macro-F1], [0.6541], [0.7594], [+0.1053],
+  [Correct labels], [62/89], [69/89], [+7],
+  [Correct neutral labels], [6/29], [12/29], [+6],
+  [Hit\@5], [52/60], [50/60], [−2 hits],
+  [Mean input tokens], [64,959], [21,450], [−67.0%],
+  [Mean output tokens], [823], [747], [−9.3%],
+  [Mean total tokens], [65,782], [22,197], [−66.3%],
+  [Median elapsed time], [26.12 s], [21.90 s], [−16.2%],
+  [90th percentile], [89.47 s], [67.50 s], [−24.6%],
+)
+
+Proposal-first corrected eight labels and introduced one error. Six of the
+seven additional correct answers were neutral. With retrieval enabled, switching
+modes gained three gold matches and lost five.
+
+One proposal-first case lacked token counts. Token means use 88 matched
+pairs. All 89 count towards quality and elapsed time, including that 560 s
+case. Times include retrieval, waiting and retries but exclude PDF loading,
+model setup and queueing.
+
+For the 66 confirmed cases, median time fell from 26.4 to 17.7 s. For the
+23 fallbacks it rose from 21.2 to 29.5 s. Fourteen verdicts lacked confirmation,
+five were neutral, three checks failed and one proposal could not be located.
+Without retrieval, hits fell from 51 to 44 of 60. We kept scoped inference as
+the default because it found more gold passages in both comparisons.
+
+Use `run_benchmark` with the Task A confirmation
+cases and `--evidence-rag`. Give each `--booklet-mode` a separate output directory.
+The proposal-first run records fallback reasons in `proposal-traces.json`.
+
+#pagebreak(weak: true)
+#set par(leading: 0.60em, spacing: 0.75em)
 == Multilingual performance and errors
 
 #table(
@@ -236,6 +293,18 @@ answers from 55/72 to 59/72. The revised prompt recognised more neutrals
 a drinking-water passage as neutral on women's retirement age (911). It
 also introduced an error, accepting a childcare deduction for children
 under 16 when the passage specified under 14 (1117).
+
+*Default predictions on the 89 claims.* Task A judged case 911 a contradiction.
+Both tasks classified every missed neutral as a contradiction. Each cell gives
+the counts for Task A / Task B, with predicted labels across the columns.
+
+#table(
+  columns: (1fr, auto, auto, auto), inset: 3pt, align: (left,right,right,right),
+  table.header([*Gold label*], [*Entailment*], [*Neutral*], [*Contradiction*]),
+  [Entailment], [27 / 30], [0 / 0], [3 / 0],
+  [Neutral], [0 / 0], [10 / 17], [*19 / 12*],
+  [Contradiction], [0 / 2], [1 / 0], [29 / 28],
+)
 
 == Experimental neutral classification
 
@@ -312,11 +381,24 @@ took 122 s with one worker and 165 s with four. Both runs accepted all four
 claims. The parallel run generated more tokens (14,280 versus 8,109), so one
 trial cannot isolate the effect of concurrency.
 
+*Topic coverage.* In the earlier 8 min 13 s episode, the checker matched
+eight of nine booklet topics to supported claims
+(`data/examples/podcast/coverage.json`). It flagged the 9.5 million threshold
+on page 11. The transcript gives both nine million in `t016` and
+9.5 million in `t020`. Checking the flag revealed the inconsistency. A match could
+also be too broad. Turn `t028` discusses recruitment without explaining
+the conditions for terminating the free movement agreement on page 12.
+The match count alone cannot establish completeness or political balance.
+
+#pagebreak(weak: true)
+#set par(leading: 0.66em, spacing: 0.88em)
 = Limitations
 
-*Benchmark coverage.* We report public results for the submission tagged
-`the-point-of-no-return` (commit `b5d5a7c`). The 89-claim sample has only
-8–14 cases per language pair. In the 216-case comparison, one error moves
+*Benchmark coverage.* The GitLab tag `the-point-of-no-return` points to
+`e4df7ce`. The main comparison predates the addition of proposal-first.
+The default stayed scoped. Our saved CLI results cover samples only.
+We cannot document a run on the entire training benchmark as required.
+The 89-claim sample has only 8–14 cases per language pair. In the 216-case comparison, one error moves
 pair accuracy by 4.2 percentage points. Booklets recur across samples and
 we reused claims to study neutral errors. Performance on unseen booklets
 remains an open question.
@@ -326,21 +408,18 @@ for a contradiction or attribute an argument to the wrong side. A verbatim
 quote may support only part of a claim. Extracting text from a table can
 also separate a number from its column heading.
 
-#pagebreak(weak: true)
-#set par(leading: 0.78em, spacing: 1.15em)
-*Dialogue verification.* The workflow checks the assertions it extracts.
-It can miss a factual statement or lose some of its meaning when breaking
-a speaker's turn into claims. The same model family drafts and checks the
-dialogue, so the two steps can make similar mistakes. Claim checks also
-leave questions about overall balance and clarity open. A human review can
-compare the whole script with the booklet and assess how it sounds to a
-listener.
+*Proposal-first.* A convincing excerpt can omit a qualification elsewhere
+in the booklet. We reused development claims and ran one paired comparison.
+Model variability and service load may explain some of the differences.
+The paired results come from local logs outside the tagged repository.
 
-*Runtime and reliability.* Booklet checks send the full extracted text to
-the model, which increases token usage. Both inference and speech synthesis
-depend on remote services. Checkpoints and cached audio make it possible to
-resume some interrupted work, but a timeout can still leave a prediction or
-review incomplete.
+*Dialogue verification.* Extraction can miss facts or change their meaning.
+The same model family drafts and checks the dialogue, so errors can recur.
+A listener still needs to assess balance and clarity.
+
+*Runtime and reliability.* Both inference and speech synthesis rely on remote
+services. Checkpoints and cached audio help recovery, but a timeout can
+still leave a prediction or review incomplete.
 
 = Lessons learned
 
@@ -357,6 +436,23 @@ time. Checking the spoken wording against the original page made it possible
 to see exactly what needed to change. Saving the draft, the verdicts and the
 revised text made that correction easy to trace.
 
+= Conclusion
+
+On 89 public claims, Apertus achieved a Macro-F1 of 0.836 with a supplied
+passage and 0.721 with a full booklet. Searching for an additional quotation
+raised booklet Hit\@5 from 80% to 85% while leaving every verdict unchanged.
+The harder problem was recognising when the booklet left a claim unresolved.
+
+Proposal-first cut mean token use by 66.3% with retrieval but lost two
+gold passages in a separate comparison.
+
+The supervised podcast exposed a second gap. All 39 checked claims had
+supporting quotes, yet the extractor initially missed one of them. Reviewing
+the transcript alongside the source remains important even when every
+recorded verdict is positive.
+
+#pagebreak(weak: true)
+#set par(leading: 0.62em, spacing: 0.8em)
 = Team contributions
 
 *Together*
@@ -375,6 +471,8 @@ revised text made that correction easy to trace.
 - Cached repeated PDFs in the benchmark loader and tested recovery from
   malformed model labels. In one local comparison, input preparation fell
   from 684 to 24 seconds and peak memory from 892 to 136 MiB.
+- Implemented proposal-first inference, citation confirmation and fallback
+  to the full booklet. Added tests and logged fallback reasons for the 89-claim comparison.
 
 #block(breakable: false)[
 *Justin Ceronio*
@@ -389,28 +487,13 @@ revised text made that correction easy to trace.
 #set par(leading: 0.62em, spacing: 0.8em)
 = AI usage declaration
 
-- *Herdr and Codex.* We used the Herdr orchestrator to manage
-  Codex sessions while working on the application, report and presentation.
-  We used seven skills in those sessions.
-  - *Prototype* helped build the first browser interface around the existing CLI.
-  - *Ponytail* guided small code changes that reused the existing claim-checking
-    and podcast workflows.
-  - *Impeccable* helped refine the interface layout, controls and PDF viewer.
-  - *Diagnosing Bugs* helped trace podcast failures through saved verification
-    logs and reproduce failures in GitLab CI.
-  - *Writing for Agents* helped document project decisions and development
-    instructions for subsequent sessions.
-  - *PDF* helped check the course requirements, voting booklets, English
-    summaries and placement of evidence highlights.
-  - *Presentations* helped prepare the OST slide deck and its speaker notes.
-
-  Codex helped implement and test both NLI tasks, compare the report with
-  the tagged code and recalculate metrics. We ran the Python and frontend
-  tests, rescored saved predictions locally and compared the results with the
-  report and slides. We checked sample quotations and figures against the
-  booklets. A coding assistant also revised the supervised podcast draft and
-  spotted a missed assertion. Apertus checked the edits and the additional
-  assertion against the booklet before recording.
+- *Codex and Herdr.* Justin Ceronio used Herdr to manage Codex sessions
+  for implementation, debugging, writing and slide preparation. Codex also
+  helped review and revise this report, compare the implementation with the
+  GitLab tag and recalculate the benchmark results. We ran Python and frontend
+  tests, rescored saved predictions and checked selected citations against
+  the booklets. A coding assistant revised the supervised script and identified
+  the missed claim. Apertus checked the changes before synthesis.
 - *Apertus v1.5* was used in the application to classify claims, select
   evidence, and draft and revise dialogue. We evaluated its predictions with
   the local evaluator and checked selected claims and quotations against
@@ -419,18 +502,6 @@ revised text made that correction easy to trace.
 - *Qwen TTS via LLMHub* generated the speaker audio from the transcript.
   The backend checks the audio format and measures the recording duration
   from the audio samples.
-
-= Conclusion
-
-On 89 public claims, Apertus achieved a Macro-F1 of 0.836 with a supplied
-passage and 0.721 with a full booklet. Searching for an additional quotation
-raised booklet Hit\@5 from 80% to 85% while leaving every verdict unchanged.
-The harder problem was recognising when the booklet left a claim unresolved.
-
-The supervised podcast exposed a second gap. All 39 checked claims had
-supporting quotes, yet the extractor initially missed one of them. Reviewing
-the transcript alongside the source remains important even when every
-recorded verdict is positive.
 
 = References
 
