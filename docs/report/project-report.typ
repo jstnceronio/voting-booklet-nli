@@ -131,8 +131,6 @@ English uses unofficial summaries, which limit what the system can verify.
 = Evaluation
 
 #set par(leading: 0.62em, spacing: 0.79em)
-== Experimental setup
-
 *Published Docker image.* We published the frozen submission (`linux/amd64`) at
 #block(inset: 4pt, fill: rgb("#f1eff4"), width: 100%)[#text(size: 10pt)[`registry.gitlab.ost.ch:45023/justin.ceronio/voting-nli:e4df7ce`]]
 The CLI reads cases and booklets from read-only mounts under `/data` and
@@ -140,6 +138,29 @@ writes predictions to `/output`. The evaluator supplies `BASE_URL` and
 `API_KEY` at runtime. Task A defaults to scoped inference with classifier A.
 Optional evidence RAG requires separate installation of the retrieval
 dependencies and multilingual E5 weights.
+
+== Full public benchmark
+
+On 24 December 2026, we ran the default CLI configurations on all 1,488
+public v1.1 rows~\[5\], covering all nine language pairs. Each row yielded a
+full-booklet case (A) and a reference-passage case (B). The local evaluator
+weights the three labels equally in Macro-F1 and counts missing answers as errors.
+
+#table(
+  columns: (1fr, auto, auto, auto, auto),
+  inset: 4pt, align: (left, right, right, right, right),
+  table.header([*Task*], [*Macro-F1*], [*Accuracy*], [*Hit\@5*], [*Missing*]),
+  [A · Full booklet], [0.7201], [73.99%], [863/990 (87.17%)], [6/1,488],
+  [B · Reference passage], [0.8520], [85.55%], [—], [1/1,488],
+)
+
+Both exceeded the local Macro-F1 thresholds (0.60 for A and 0.70 for B).
+Task A identified 167 of 498 neutral claims (33.5%). The run saved 2,969 of
+2,976 predictions. To reproduce it, run `prepare_cases` without a row limit
+and with `--download-booklets`, then run `run_benchmark` with its default
+inference settings. The local score file is `runs/nli-full/scores.json`.
+
+== Sample experiment setup
 
 We paired each of 89 public v1.1 claims~\[5\] with a booklet and a passage (178 cases)
 across all nine German, French and Italian language pairs. After excluding 607
@@ -167,7 +188,8 @@ the cases, labels and predictions in `confirmation-results.zip`.
   caption: [Our local evaluator applies HackApertus scoring rules~\[6\] and matches predictions to gold answers by ID.],
 )
 
-== Main benchmark results
+#pagebreak(weak: true)
+== Sample benchmark results <sample-results>
 
 *Macro-F1* weights all three labels equally. All runs returned 89 answers.
 *Hit\@5* measures whether the first five quotes include a match to the gold
@@ -198,7 +220,6 @@ Retrieval could only improve citations. The classifier still identified just
 time. Across independent runs, the revised prompt and parser fixed 14 errors
 and introduced four. Neutral recall rose from 8/29 to 17/29.
 
-#pagebreak(weak: true)
 #set par(leading: 0.62em, spacing: 0.82em)
 *Cost of the proposal check.* On 36 separate Task A cases, adding the
 proposal check to the full-booklet baseline raised Macro-F1 from 0.696 to
@@ -213,6 +234,7 @@ Mean reported input fell from 51,435 to 1,802 tokens per case across all
 150 inputs. Failed calls can omit usage. Timing includes failures and excludes
 PDF loading and model setup.
 
+#pagebreak(weak: true)
 == Proposal-first inference
 
 The optional Task A CLI mode `--booklet-mode proposal-first` reverses the order
@@ -234,7 +256,7 @@ the citations fail to confirm it, Apertus reads the full booklet once.
 We ran both modes again on the same 89 public claims with classifier A.
 Six workers shared the queue. We shuffled the claims and alternated which
 mode went first. Both modes returned all 89 predictions. These fresh calls
-give a different scoped baseline from Section 4.2.
+give a different scoped baseline from @sample-results.
 
 #table(
   columns: (1fr, auto, auto, auto), inset: 4pt, align: (left, right, right, right),
@@ -404,12 +426,12 @@ The match count alone cannot establish completeness or political balance.
 = Limitations
 
 *Benchmark coverage.* The GitLab tag `the-point-of-no-return` points to
-`e4df7ce`. The main comparison predates the addition of proposal-first.
-The default stayed scoped.
-The 89-claim sample has only 8–14 cases per language pair. In the 216-case comparison, one error moves
-pair accuracy by 4.2 percentage points. Booklets recur across samples and
-we reused claims to study neutral errors. Performance on unseen booklets
-remains an open question.
+`e4df7ce`. The full run used the local CLI with scoped booklet inference
+and covers the public v1.1 benchmark. The optimisation comparisons use
+smaller samples. The 89-claim sample has only 8–14 cases per language pair.
+In the 216-case comparison, one error moves pair accuracy by 4.2 percentage
+points. Booklets recur across samples and we reused claims to study neutral
+errors. Performance on unseen booklets remains an open question.
 
 *Claim labels and evidence.* The classifier can mistake missing information
 for a contradiction or attribute an argument to the wrong side. A verbatim
@@ -446,10 +468,11 @@ revised text made that correction easy to trace.
 
 = Conclusion
 
-On 89 public claims, Apertus achieved a Macro-F1 of 0.836 with a supplied
-passage and 0.721 with a full booklet. Searching for an additional quotation
-raised booklet Hit\@5 from 80% to 85% while leaving every verdict unchanged.
-The harder problem was recognising when the booklet left a claim unresolved.
+Across all 1,488 public claims, Apertus achieved a Macro-F1 of 0.8520 with a
+supplied passage and 0.7201 with a full booklet. Full-booklet Hit\@5 was
+87.17%, while neutral recall was 33.5%. In the separate 89-claim experiment,
+searching for an additional quotation raised booklet Hit\@5 from 80% to 85%
+while leaving every verdict unchanged.
 
 Proposal-first cut mean token use by 66.3% with retrieval but lost two
 gold passages in a separate comparison.
